@@ -4,6 +4,7 @@
 #   usage: import_s2final_level.pl EHZ CPZ ARZ=NGHZ ...      (the zone codes as the files in res/ have them; FINAL=RES where the final's code is another: Aquatic Ruin is Neo Green Hill, NGHZ, here)
 # The object layout is the engine's format already (six bytes an object, the end mark FFFF); the ring layout is groups (a line of up to 8 rings in an entry) and the ring handler (Rings.h) wants one entry for each
 # ring in order by X, with a 4-byte end mark (as tools/import_s2b4_ehz.pl's sort_rings).
+# ACTS=1,2,3 imports other acts (Metropolis has three).
 # Run it in the Sonic 2 folder: import_s2b8_ehz.pl
 use strict;
 use warnings;
@@ -25,7 +26,7 @@ sub sort_rings {
     }
     return join('', map { pack('nn', $_->[0], $_->[1]) } sort { $a->[0] <=> $b->[0] or $a->[2] <=> $b->[2] } @e) . pack('nn', 0xFFFF, 0);
 }
-for my $arg (@ARGV) { my ($fcode, $code) = split /=/, $arg; $code //= $fcode; for my $act (1, 2) {
+for my $arg (@ARGV) { my ($fcode, $code) = split /=/, $arg; $code //= $fcode; for my $act ($ENV{ACTS} ? split(/,/, $ENV{ACTS}) : (1, 2)) {
     my $o = slurp("$src/objects/${fcode}_$act.bin");
     my $end = 0; # (the end mark is on a 6-byte entry boundary)
     $end += 6 while $end + 6 <= length $o && unpack('n', substr($o, $end, 2)) != 0xFFFF;

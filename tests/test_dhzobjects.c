@@ -1147,22 +1147,30 @@ static void MTZ_AfterSevenHitsTheShipDivesAndShootsAndTheEighthEndsIt(void) {
     memset(&boss_move, 0, sizeof(boss_move));
 }
 
-// DynResize_Mz3: X $2980 fixes the left edge and the lower limit; X $2A80 shuts the arena at $2AB0, Boss_Flag 7; the top is held at $400 and $5A frames on the boss is made
+// The final's LevEvents_MTZ3: X $2530 sets the floor to $450 (the camera's own limit $500); X $2980 fixes the left edge and the lower limit; X $2A80 shuts the arena at $2AB0, Boss_Flag 7; the top is held at $400 and $5A frames on the boss is made
 static void MTZ_TheEventsShutTheArenaAndMakeTheBossLast(void) {
     const uint16_t kept_limits[6] = { limit_left2, limit_right2, limit_top2, limit_btm1, limit_btm2, limit_right1 };
     Reset(ZoneId_MTZ);
     dle_routine = 0;
     level_id = LEVEL_ID(ZoneId_MTZ, 2);
-    scrpos_x.f.u = 0x2980 - SCREEN_WIDEADD2 - 1;
+    scrpos_x.f.u = 0x2530 - SCREEN_WIDEADD2 - 1;
     MTZBoss_Events();
     CHECK_EQ(dle_routine, 0);
-    scrpos_x.f.u = 0x2980 - SCREEN_WIDEADD2;
+    scrpos_x.f.u = 0x2530 - SCREEN_WIDEADD2;
     MTZBoss_Events();
     CHECK_EQ(dle_routine, 2);
+    CHECK_EQ(limit_btm1, 0x0450 - SCREEN_TALLADD);
+    CHECK_EQ(limit_btm2, 0x0500 - SCREEN_TALLADD);
+    scrpos_x.f.u = 0x2980 - SCREEN_WIDEADD2 - 1;
+    MTZBoss_Events();
+    CHECK_EQ(dle_routine, 2);
+    scrpos_x.f.u = 0x2980 - SCREEN_WIDEADD2;
+    MTZBoss_Events();
+    CHECK_EQ(dle_routine, 4);
     CHECK_EQ(limit_btm1, 0x0400 - SCREEN_TALLADD);
     scrpos_x.f.u = 0x2A80 - SCREEN_WIDEADD2;
     MTZBoss_Events();
-    CHECK_EQ(dle_routine, 4);
+    CHECK_EQ(dle_routine, 6);
     CHECK_EQ(boss_flag, 7);
     CHECK_EQ(limit_left2, 0x2AB0 - SCREEN_WIDEADD2);
     CHECK_EQ(limit_right2, 0x2AB0 + SCREEN_WIDEADD2);
@@ -1171,9 +1179,9 @@ static void MTZ_TheEventsShutTheArenaAndMakeTheBossLast(void) {
     for (int i = 0; i < 0x59; i++)
         MTZBoss_Events();
     CHECK_EQ(limit_top2, 0x400 - SCREEN_TALLADD);
-    CHECK_EQ(dle_routine, 4);
-    MTZBoss_Events();
     CHECK_EQ(dle_routine, 6);
+    MTZBoss_Events();
+    CHECK_EQ(dle_routine, 8);
     CHECK_EQ(MTZ_Count(0x54, -1), 1);
     ClearPLC();
     boss_flag = 0;

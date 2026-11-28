@@ -74,14 +74,21 @@ void MTZBoss_Reset(void) {
 // and its music starts; when it is beaten, the results card
 void MTZBoss_Events(void) {
     switch (dle_routine) {
-    case 0:
+    case 0: // (the final's first stage: the floor is $450, the camera's own $500 slides up to it)
+        if (Boss_Behind((0x2530 - SCREEN_WIDEADD2)))
+            break;
+        limit_btm2 = 0x0500 - SCREEN_TALLADD;
+        limit_btm1 = 0x0450 - SCREEN_TALLADD;
+        dle_routine += 2;
+        break;
+    case 2:
         if (Boss_Behind((0x2980 - SCREEN_WIDEADD2)))
             break;
         limit_left2 = scrpos_x.f.u;
         limit_btm1 = 0x0400 - SCREEN_TALLADD;
         dle_routine += 2;
         break;
-    case 2:
+    case 4:
         if (Boss_Behind((0x2A80 - SCREEN_WIDEADD2)))
             break;
         limit_left2 = 0x2AB0 - SCREEN_WIDEADD2;
@@ -92,7 +99,7 @@ void MTZBoss_Events(void) {
         boss_flag = 7;
         AddPLC(PlcId_MTZBoss);
         break;
-    case 4:
+    case 6:
         if (scrpos_y.f.u >= (0x400 - SCREEN_TALLADD))
             limit_top2 = 0x400 - SCREEN_TALLADD;
         if (++dle_counter >= 0x5A) {
@@ -103,7 +110,7 @@ void MTZBoss_Events(void) {
             QueueSound1(bgm_Boss);
         }
         break;
-    case 6: // once it is on its way out (Beta 4's last state) the camera cannot go back: the left edge follows it, the right limit stays; the capsule in the layout ends the act
+    case 8: // once it is on its way out (Beta 4's last state) the camera cannot go back: the left edge follows it, the right limit stays; the capsule in the layout ends the act
         if (boss_status) {
             limit_left2 = scrpos_x.f.u;
             limit_right1 = limit_right2;
