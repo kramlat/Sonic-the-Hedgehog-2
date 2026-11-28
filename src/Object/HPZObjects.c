@@ -1,6 +1,7 @@
 // Hidden Palace's own objects for Sonic 2 (Nick Arcade's 12, 13 and 1A): the emerald that is a block to stand on (12), the waterfall that follows the water's height (13), and the collapsing ledge that
 // Green Hill's Sonic 1 one became (1A: Green Hill's and Hidden Palace's). All carry Sonic and Tails.
 #include "Object/HPZObjects.h"
+#include "Object/CPZObjects.h"
 #include "SstLoad.h"
 #include "ObjectSst.h"
 #include "Object.h"
@@ -259,4 +260,148 @@ void Obj_CollapsingLedge(Sst *self) {
         }
         break;
     }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------------
+// Object 2C: the breakable wall (Sonic 1's smashable wall, Obj3C of Green Hill and Star Light, in Hidden Palace's own blocks). It is a wall of the gold stud block (block $29C: tiles $2B8-$2BB, row by row,
+// the third line of the palette) with the width and height in blocks in its subtype (low nibble the width less one, high nibble the height less one; no more than 32 blocks). It is solid; a character
+// who rolls into its side at $480 or faster (speed as it was before the solid stopped him) smashes it: it breaks into one fragment for each block that fly on in his direction, and he goes
+// on through, as in Sonic 1, with his speed.
+// ---------------------------------------------------------------------------------------------------------------------------------------
+#define FOR_EACH_WALL_CHARACTER(chr, who) \
+    for (int who = SolidChar_Sonic; who <= SolidChar_Tails; who++) \
+        for (Sst *chr = Character(who); chr != NULL; chr = NULL)
+
+#define WALL_TILE 0x42B8 // (block $29C's first tile, in the palette's third line; the object's own art tile is 0)
+#define WALL_MAX_BLOCKS 32
+#define WALL_MAP_SIZE (4 + SPRITE_PIECE_SIZE * 4 * WALL_MAX_BLOCKS)
+
+// A wall's sprite, made when it starts: a one-frame mappings (the frame's offset, then its pieces), a piece to each tile: the art is stored for a block's four tiles one row after the other, and
+// a larger piece takes its tiles one column after the other
+static uint8_t wall_maps[SST_COUNT][WALL_MAP_SIZE];
+
+static void Wall_Piece(uint8_t *piece, int y, int x, uint16_t tile) {
+    piece[0] = (uint8_t)(int8_t)y;
+    piece[1] = 0; // one tile
+    piece[2] = (uint8_t)(tile >> 8);
+    piece[3] = (uint8_t)tile;
+    piece[4] = piece[5] = 0; // (the second player's tile)
+    piece[6] = (uint8_t)(x >> 8);
+    piece[7] = (uint8_t)x;
+}
+
+// A fragment: one block, drawn in its own four pieces
+static const uint8_t wall_block_map[2 + 2 + SPRITE_PIECE_SIZE * 4] = {
+    0x00, 0x02, 0x00, 0x04,
+    0xF8, 0x00, 0x42, 0xB8, 0x00, 0x00, 0xFF, 0xF8,
+    0xF8, 0x00, 0x42, 0xB9, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x42, 0xBA, 0x00, 0x00, 0xFF, 0xF8,
+    0x00, 0x00, 0x42, 0xBB, 0x00, 0x00, 0x00, 0x00,
+};
+
+typedef struct {
+    uint8_t subtype; // 0x28
+    uint8_t cols;    // 0x29: its width in blocks
+    uint8_t rows;    // 0x2A: its height
+    uint8_t pad0;
+    int16_t speed;   // 0x2C: the character's speed from before the solid (it can change it)
+} Own_HPZBreakWall;
+
+static void Wall_Build(Sst *self, Own_HPZBreakWall *own) {
+    int cols = (self->subtype & 0x0F) + 1, rows = (self->subtype >> 4) + 1;
+    while (cols * rows > WALL_MAX_BLOCKS)
+        rows--;
+    own->cols = (uint8_t)cols;
+    own->rows = (uint8_t)rows;
+    uint8_t *map = wall_maps[self - sst];
+    map[0] = 0;
+    map[1] = 2;
+    map[2] = 0;
+    map[3] = (uint8_t)(cols * rows * 4);
+    uint8_t *piece = map + 4;
+    for (int r = 0; r < rows; r++)
+        for (int c = 0; c < cols; c++)
+            for (int k = 0; k < 4; k++, piece += SPRITE_PIECE_SIZE)
+                Wall_Piece(piece, -rows * 8 + r * 16 + (k >> 1) * 8, -cols * 8 + c * 16 + (k & 1) * 8, (uint16_t)(WALL_TILE + k));
+    self->mappings = map;
+    self->width_pixels = (uint8_t)(cols * 8);
+    self->height_pixels = (uint8_t)(rows * 8);
+}
+
+// The fragments' speeds (Smab_FragSpd1 and 2, for a wall of two blocks by four, for any size): they go away in the direction the character was going, the column nearest him slowest, the top and the
+// bottom rows the highest and the middle ones the quickest across
+static void Wall_Smash(Sst *self, const Own_HPZBreakWall *own, int dir) {
+    const int cols = own->cols, rows = own->rows;
+    for (int c = 0; c < cols; c++) {
+        const int near = dir > 0 ? c : cols - 1 - c; // 0 for the column nearest the character
+        for (int r = 0; r < rows; r++) {
+            Sst *part = Sst_AllocateAfter(self);
+            if (part == NULL)
+                return;
+            const int row_from_middle = 2 * r - (rows - 1); // -(rows-1) .. rows-1
+            const bool inner = rows > 2 && (r > 0 && r < rows - 1);
+            part->code = self->code;
+            part->routine = 4;
+            part->mappings = wall_block_map;
+            part->art_tile = 0;
+            part->render_flags = SST_RENDER_LEVEL;
+            part->priority = self->priority;
+            part->width_pixels = 8;
+            part->x_pos.f.u = (int16_t)(self->x_pos.f.u - cols * 8 + c * 16 + 8);
+            part->y_pos.f.u = (int16_t)(self->y_pos.f.u - rows * 8 + r * 16 + 8);
+            part->x_vel = (int16_t)(dir * (0x400 + 0x200 * near + (inner ? 0x200 : 0)));
+            part->y_vel = (int16_t)(rows > 1 ? row_from_middle * (0x500 + 0x100 * near) / (rows - 1) : -0x500);
+        }
+    }
+    PlaySound(sfx_WallSmash);
+}
+
+void Obj_HPZBreakWall(Sst *self) {
+    Own_HPZBreakWall *own = (Own_HPZBreakWall *)self->own.u8;
+    if (self->routine == 0) {
+        self->routine += 2;
+        own->subtype = self->subtype;
+        self->art_tile = TILE_MAP(0, 0, 0, 0, 0);
+        self->render_flags = SST_RENDER_LEVEL;
+        self->priority = 4 * 0x80;
+        Wall_Build(self, own);
+    }
+
+    if (self->routine == 4) { // a fragment: it falls on double gravity and goes when it leaves the screen
+        Sst_MoveSprite2(self);
+        self->y_vel += 0x38 * 2;
+        if (!(self->render_flags & SST_RENDER_ON_SCREEN))
+            Sst_Delete(self);
+        else
+            Sst_Draw(self);
+        return;
+    }
+
+    const int16_t hw = (int16_t)(own->cols * 8), hh = (int16_t)(own->rows * 8);
+    int smash_dir = 0;
+    int16_t smash_speed = 0;
+    FOR_EACH_WALL_CHARACTER(chr, who) {
+        const int16_t speed = chr->x_vel; // (before the solid changes it)
+        Solid_Character(self, chr, who, (int16_t)(hw + 0xB), hh, (int16_t)(hh + 1), self->x_pos.f.u, NULL);
+        const uint8_t push = (uint8_t)(0x20 << who);
+        if (!(self->status & push) || chr->anim != SonAnimId_Roll)
+            continue;
+        if ((speed < 0 ? -speed : speed) < 0x480)
+            continue;
+        chr->x_vel = speed; // he goes on through
+        chr->ground_vel = speed;
+        chr->x_pos.f.u = (int16_t)(chr->x_pos.f.u + (speed < 0 ? -4 : 4));
+        self->status &= (uint8_t)~push;
+        chr->status &= (uint8_t)~SST_PSTATUS_PUSHING;
+        smash_dir = speed < 0 ? -1 : 1;
+        smash_speed = speed;
+    }
+    if (smash_dir == 0) {
+        SstOnScreenTest(self);
+        return;
+    }
+    (void)smash_speed;
+    Wall_Smash(self, own, smash_dir);
+    ObjectChainScore(self);
+    Sst_Delete(self); // (the fragments are objects of their own; the wall is not loaded again: it keeps its mark)
 }

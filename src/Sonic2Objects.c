@@ -229,6 +229,7 @@ const SstCode sst_object_codes[0x100] = {
 	[0x20] = Obj_HTZFireball,
 	[0x24] = Obj_OxygenBubbles,
 	[0x2A] = Obj_DHZStomper,
+	[0x2C] = Obj_HPZBreakWall,
 	[0x2D] = Obj_CPZBarrier,
 	[0x2F] = Obj_HTZBreakFloor,
 	[0x30] = Obj_HTZQuakeBlock,

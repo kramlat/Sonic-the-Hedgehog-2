@@ -6,6 +6,7 @@
 #include "Object.h"
 #include "SstLoad.h"
 #include "Object/HTZObjects.h"
+#include "Object/HPZObjects.h"
 #include "Object/Sonic.h"
 
 // Hill Top's breakable floor (Obj_0x2F): it breaks for a roller standing on it who walks the secondary collision path (the solid bits $E/$F that the path swappers give each character), or with subtype
@@ -97,7 +98,81 @@ static void HTZSeesaw_TheBallIsTheBadniksArt(void) {
     }
 }
 
+
+// Hidden Palace's breakable wall (Obj_HPZBreakWall, Sonic 1's smashable wall): a character who rolls into its side at $480 or faster breaks it into a fragment for each block (the subtype is the width less one
+// and the height less one times 16) and goes on through with his speed; a walker, or a slow roller, is stopped by it.
+static Sst *Wall(uint8_t subtype) {
+    scrpos_x.v = scrpos_y.v = 0;
+    for (int i = 0x20; i < 0x50; i++)
+        memset(&sst[i], 0, sizeof(sst[i]));
+    Sst *obj = &sst[0x20];
+    obj->code = sst_object_codes[0x2C];
+    obj->subtype = subtype;
+    obj->x_pos.f.u = 100;
+    obj->y_pos.f.u = 200;
+    Obj_HPZBreakWall(obj); // (its first call sets it up and runs it)
+    obj->render_flags |= SST_RENDER_ON_SCREEN;
+    return obj;
+}
+
+static void WallRunner(uint8_t anim, int16_t speed) {
+    player->x_pos.f.u = 100 - 16 - 9 + 3; // (three pixels into its left side)
+    player->y_pos.f.u = 200;
+    player->x_radius = 9;
+    player->y_radius = 19;
+    player->routine = 2;
+    player->anim = anim;
+    player->status = 0;
+    player->x_vel = speed;
+    player->ground_vel = speed;
+}
+
+static int WallFragments(void) {
+    int n = 0;
+    for (int i = 0x21; i < 0x50; i++)
+        if (sst[i].code == sst_object_codes[0x2C] && sst[i].routine == 4)
+            n++;
+    return n;
+}
+
+static void HPZWall_ARollerAtSpeedBreaksIt(void) {
+    Sst *obj = Wall(0x31); // two blocks across, four down
+    WallRunner(SonAnimId_Roll, 0x600);
+    Obj_HPZBreakWall(obj);
+    CHECK_EQ(obj->code, NULL); // the wall is gone
+    CHECK_EQ(WallFragments(), 8);
+    CHECK_EQ(player->x_vel, 0x600); // he goes on through
+    CHECK_EQ(player->ground_vel, 0x600);
+    for (int i = 0x21; i < 0x50; i++)
+        if (sst[i].code != NULL)
+            CHECK(sst[i].x_vel > 0); // (the fragments go his way)
+}
+
+static void HPZWall_AWalkerOrASlowRollerDoesNot(void) {
+    Sst *obj = Wall(0x31);
+    WallRunner(SonAnimId_Walk, 0x600);
+    Obj_HPZBreakWall(obj);
+    CHECK_EQ(obj->routine, 2);
+    CHECK_EQ(WallFragments(), 0);
+    WallRunner(SonAnimId_Roll, 0x300);
+    Obj_HPZBreakWall(obj);
+    CHECK_EQ(obj->routine, 2);
+    CHECK_EQ(WallFragments(), 0);
+}
+
+static void HPZWall_TheSubtypeSetsTheNumberOfFragments(void) {
+    Sst *obj = Wall(0x00); // one block
+    WallRunner(SonAnimId_Roll, -0x600);
+    player->x_pos.f.u = 100 + 8 + 9 - 3;
+    Obj_HPZBreakWall(obj);
+    CHECK_EQ(WallFragments(), 1);
+    CHECK(sst[0x21].x_vel < 0);
+}
+
 void RegisterHTZFloorTests(void) {
+    RUN_TEST(HPZWall_ARollerAtSpeedBreaksIt);
+    RUN_TEST(HPZWall_AWalkerOrASlowRollerDoesNot);
+    RUN_TEST(HPZWall_TheSubtypeSetsTheNumberOfFragments);
     RUN_TEST(HTZSeesaw_TheBallIsTheBadniksArt);
     RUN_TEST(HTZFloor_ABallOnTheSecondPathBreaksIt);
     RUN_TEST(HTZFloor_ABallOnTheFirstPathDoesNotBreakIt);

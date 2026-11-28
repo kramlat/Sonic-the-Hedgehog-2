@@ -6,5 +6,6 @@
 void Obj_HPZEmerald(Sst *self);
 void Obj_HPZWaterfall(Sst *self);
 void Obj_CollapsingLedge(Sst *self);
+void Obj_HPZBreakWall(Sst *self);
 
 #endif //_HPZOBJECTS_H

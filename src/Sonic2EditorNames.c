@@ -19,6 +19,7 @@ static const char *const object_names[0x100] = {
     [0x11] = "Bridge",
     [0x12] = "HPZ Emerald",
     [0x13] = "HPZ Waterfall",
+    [0x2C] = "HPZ Breakable Wall",
     [0x14] = "HTZ Seesaw",
     [0x15] = "Swing Dispatch",
     [0x16] = "HTZ Lift",
