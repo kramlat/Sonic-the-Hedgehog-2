@@ -23,6 +23,9 @@
 #include "Resource/Mappings/ArrowShooter.h"
 #include "Resource/Mappings/NGHZLeaf.h"
 #include "Resource/Mappings/SSZSwing.h"
+#include "Resource/Mappings/HPZSwing.h"
+extern const uint8_t Mappings_HPZSpikeBall[]; // (defined in HPZObjects.c)
+#include "Object/HPZObjects.h"
 
 // What the object does for each of the two characters: `chr` is NULL for a Tails who is not there
 #define FOR_EACH_CHARACTER(chr, who) \
@@ -377,6 +380,8 @@ static void Swing_Move(Sst *self, Own_NGHZSwing *own) {
 }
 
 static void Swing_Platform(Sst *self, int16_t old_x) {
+    if (self->mappings == Mappings_HPZSpikeBall)
+        return; // (Hidden Palace's spiked ball hurts, it is not stood on)
     FOR_EACH_CHARACTER(chr, who)
         Solid_Platform(self, chr, who, self->width_pixels, (int16_t)(self->y_radius + 1), old_x);
 }
@@ -411,6 +416,11 @@ void Obj_NGHZSwing(Sst *self) {
             self->y_radius = 8;
         } else if (LEVEL_ZONE(level_id) == ZoneId_SSZ) { // Sand Shower (the staged objpatch-swing.asm: drawn from the level's own tiles, $20 wide, $8 high: the platform is tile $264, the links $260 and the fulcrum $25C, see the importer)
             self->mappings = Mappings_SSZSwing;
+            self->art_tile = TILE_MAP(0, 0, 0, 0, 0);
+            self->width_pixels = 0x20;
+            self->y_radius = 8;
+        } else if (LEVEL_ZONE(level_id) == ZoneId_HPZ) { // Hidden Palace: the level's own tiles and the bridge's balls (tools/make_hpz_swing.pl)
+            self->mappings = Mappings_HPZSwing;
             self->art_tile = TILE_MAP(0, 0, 0, 0, 0);
             self->width_pixels = 0x20;
             self->y_radius = 8;
@@ -479,6 +489,8 @@ void Obj_NGHZSwing(Sst *self) {
             self->angle = 0x80;
             self->subtype &= 0x70;
         }
+        if (LEVEL_ZONE(level_id) == ZoneId_HPZ && (self->subtype & 0x70) == 0x40) // the spiked variant (its own angle): a spiked ball at the chain's end (the chain keeps the platform's mappings)
+            HPZSpikeBall_Setup(self);
     }
         // Fallthrough
     case SwingRoutine_Swing: {
@@ -573,7 +585,7 @@ void Obj_NGHZSwing(Sst *self) {
 
 void Obj_SwingDispatch(Sst *self) {
     const int zone = LEVEL_ZONE(level_id);
-    if (zone == ZoneId_ARZ || zone == ZoneId_MCZ || zone == ZoneId_OOZ || zone == ZoneId_SSZ)
+    if (zone == ZoneId_ARZ || zone == ZoneId_MCZ || zone == ZoneId_OOZ || zone == ZoneId_SSZ || zone == ZoneId_HPZ)
         Obj_NGHZSwing(self);
     else
         Obj_SwingingPlatform(self);
@@ -625,7 +637,7 @@ void Obj_NGHZRotator(Sst *self) {
     switch (self->routine) {
     case RotatorRoutine_Init: {
         self->routine += 2;
-        self->mappings = LEVEL_ZONE(level_id) == ZoneId_SSZ ? Mappings_SSZSwing : Mappings_NGHZSwing; // (Sand Shower's: the staged objpatch83.asm, the same mapping as its swing, from the level's own tiles)
+        self->mappings = LEVEL_ZONE(level_id) == ZoneId_SSZ ? Mappings_SSZSwing : LEVEL_ZONE(level_id) == ZoneId_HPZ ? Mappings_HPZSwing : Mappings_NGHZSwing; // (Sand Shower's: the staged objpatch83.asm, the same mapping as its swing, from the level's own tiles)
         self->art_tile = TILE_MAP(0, 0, 0, 0, 0);
         self->render_flags = SST_RENDER_LEVEL;
         self->priority = 4 * 0x80;
@@ -667,6 +679,8 @@ void Obj_NGHZRotator(Sst *self) {
                 fs->centre_y = self->y_pos.f.u;
                 fs->old_x = self->x_pos.f.u;
                 *slots[i] = (uint8_t)(follower - sst);
+                if (i == 1 && LEVEL_ZONE(level_id) == ZoneId_HPZ && (self->subtype & 1)) // Hidden Palace: with subtype bit 0 the third arm ends in a spiked ball
+                    HPZSpikeBall_Setup(follower);
             }
         }
     }
@@ -709,7 +723,8 @@ void Obj_NGHZRotator(Sst *self) {
     }
 
     case RotatorRoutine_Follower:
-        Rotator_Platform(self, own->old_x);
+        if (self->mappings != Mappings_HPZSpikeBall)
+            Rotator_Platform(self, own->old_x);
         own->old_x = self->x_pos.f.u;
         SstOnScreenTest2(self, own->centre_x);
         break;

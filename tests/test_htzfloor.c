@@ -8,6 +8,7 @@
 #include "Object/HTZObjects.h"
 #include "Object/HPZObjects.h"
 #include "Object/CNZObjects.h"
+#include "Object/NGHZObjects.h"
 #include "Object/Sonic.h"
 
 // Hill Top's breakable floor (Obj_0x2F): it breaks for a roller standing on it who walks the secondary collision path (the solid bits $E/$F that the path swappers give each character), or with subtype
@@ -189,7 +190,92 @@ static void HPZWood_TheBlueBoxIsTheWoodenBlockInHiddenPalace(void) {
     level_id = LEVEL_ID(ZoneId_CNZ, 0);
 }
 
+// Hidden Palace's rotating platforms (object 83) and swing (15): the level's own tiles and the bridge's balls, and the spiked ball (subtype bit 0 of the rotator: the third arm; subtype $4x of the swing).
+static int HPZ_Count(const uint8_t *mappings, int from, int to) {
+    int n = 0;
+    for (int i = from; i < to; i++)
+        if (sst[i].code != NULL && sst[i].mappings == mappings && sst[i].routine == 4)
+            n++;
+    return n;
+}
+
+static void HPZRotator_TheThirdArmIsASpikedBallWithSubtypeBitZero(void) {
+    level_id = LEVEL_ID(ZoneId_HPZ, 0);
+    scrpos_x.v = scrpos_y.v = 0;
+    for (int i = 0x20; i < 0x40; i++)
+        memset(&sst[i], 0, sizeof(sst[i]));
+    Sst *plain = &sst[0x20];
+    plain->code = sst_object_codes[0x83];
+    plain->subtype = 0x10;
+    plain->x_pos.f.u = 100;
+    plain->y_pos.f.u = 100;
+    Obj_NGHZRotator(plain);
+    int balls = 0, platforms = 0;
+    for (int i = 0x21; i < 0x40; i++)
+        if (sst[i].code != NULL && sst[i].routine == 4) {
+            if (sst[i].collision_flags == 0x8E)
+                balls++;
+            else
+                platforms++;
+        }
+    CHECK_EQ(balls, 0);
+    CHECK_EQ(platforms, 2); // (the leader is the third platform)
+    CHECK(plain->mappings != NULL);
+
+    for (int i = 0x20; i < 0x40; i++)
+        memset(&sst[i], 0, sizeof(sst[i]));
+    Sst *armed = &sst[0x20];
+    armed->code = sst_object_codes[0x83];
+    armed->subtype = 0x11;
+    armed->x_pos.f.u = 100;
+    armed->y_pos.f.u = 100;
+    Obj_NGHZRotator(armed);
+    balls = 0;
+    platforms = 0;
+    for (int i = 0x21; i < 0x40; i++)
+        if (sst[i].code != NULL && sst[i].routine == 4) {
+            if (sst[i].collision_flags == 0x8E)
+                balls++;
+            else
+                platforms++;
+        }
+    CHECK_EQ(balls, 1);
+    CHECK_EQ(platforms, 1);
+    level_id = LEVEL_ID(ZoneId_CNZ, 0);
+}
+
+static void HPZSwing_TheSpikedVariantEndsInASpikedBall(void) {
+    level_id = LEVEL_ID(ZoneId_HPZ, 0);
+    scrpos_x.v = scrpos_y.v = 0;
+    for (int i = 0x20; i < 0x40; i++)
+        memset(&sst[i], 0, sizeof(sst[i]));
+    Sst *swing = &sst[0x20];
+    swing->code = sst_object_codes[0x15];
+    swing->subtype = 0x43; // spiked, three links
+    swing->x_pos.f.u = 100;
+    swing->y_pos.f.u = 100;
+    Obj_SwingDispatch(swing);
+    CHECK_EQ(swing->collision_flags, 0x8E); // it hurts
+    CHECK_EQ(swing->mapping_frame, 2);
+    Sst *chain = &sst[0x21];
+    CHECK(chain->code != NULL);
+    CHECK(chain->mappings != swing->mappings); // (the chain keeps the platform's mappings: its links and hub)
+
+    for (int i = 0x20; i < 0x40; i++)
+        memset(&sst[i], 0, sizeof(sst[i]));
+    swing->code = sst_object_codes[0x15];
+    swing->subtype = 0x03; // a plain swing
+    swing->x_pos.f.u = 100;
+    swing->y_pos.f.u = 100;
+    Obj_SwingDispatch(swing);
+    CHECK_EQ(swing->collision_flags, 0);
+    CHECK_EQ(swing->mapping_frame, 0);
+    level_id = LEVEL_ID(ZoneId_CNZ, 0);
+}
+
 void RegisterHTZFloorTests(void) {
+    RUN_TEST(HPZRotator_TheThirdArmIsASpikedBallWithSubtypeBitZero);
+    RUN_TEST(HPZSwing_TheSpikedVariantEndsInASpikedBall);
     RUN_TEST(HPZWood_TheBlueBoxIsTheWoodenBlockInHiddenPalace);
     RUN_TEST(HPZWall_ARollerAtSpeedBreaksIt);
     RUN_TEST(HPZWall_AWalkerOrASlowRollerDoesNot);

@@ -20,6 +20,9 @@
 #include "Resource/Mappings/HPZWaterfall.h"
 #include "Resource/Mappings/LedgeGHZ.h"
 #include "Resource/Mappings/LedgeHPZ.h"
+#include "Resource/Mappings/HPZSpikeBall.h"
+#include "Resource/Art/HPZSpikeBall.h"
+#include "Backend/VDP.h"
 
 static Sst *Character(int who) {
     return who == SolidChar_Sonic ? player : (TAILS_OBJ->code != NULL ? TAILS_OBJ : NULL);
@@ -436,4 +439,16 @@ const uint8_t *HPZWoodBlockMappings(void) {
             Wall_Piece(map + 4 + i * SPRITE_PIECE_SIZE, (i >> 3) * 8 - 32, (i & 7) * 8 - 32, wood_block_tiles[i]);
     }
     return map;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------------
+// Hidden Palace's spiked ball (the end of a rotator's arm or of a swing's chain; the boss's later): three sizes, 32, 40 and 48 pixels (frames 0 to 2), raw tiles written to VRAM by whoever makes one
+// ---------------------------------------------------------------------------------------------------------------------------------------
+void HPZSpikeBall_Setup(Sst *obj) {
+    VDP_SeekVRAM(ArtTile_HPZSpikeBall * 32);
+    VDP_WriteVRAM(Art_HPZSpikeBall, 77 * 32);
+    obj->mappings = Mappings_HPZSpikeBall;
+    obj->art_tile = TILE_MAP(0, 0, 0, 0, ArtTile_HPZSpikeBall);
+    obj->mapping_frame = 2;
+    obj->collision_flags = 0x8E; // (hurts; $18 by $18 pixels from its middle)
 }

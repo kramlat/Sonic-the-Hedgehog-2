@@ -499,6 +499,7 @@ resources:
   - "Art/WaterSurface"
   - "Art/BBat"
   - "Art/Jellygnite"
+  - "Art/HPZSpikeBall"   # (tools/import_hpz_spikeball.pl)
   - "Art/TitleFMain"    # the final title screen's art (tools/import_s2final_title.pl)
   - "Art/TitleFSprites"
   - "Art/TitleFMenu"
@@ -961,6 +962,8 @@ mappings_SonicTheHedgehog2:
   - "Mappings/AutoSpin"
   - "Mappings/BBat"
   - "Mappings/Jellygnite"
+  - "Mappings/HPZSpikeBall"
+  - "Mappings/HPZSwing"   # (tools/make_hpz_swing.pl)
   - "Mappings/TitleIntro"
   - "Mappings/TitleMenuF"
   - "Mappings/Booster"
