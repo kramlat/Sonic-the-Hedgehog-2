@@ -453,7 +453,7 @@ void DynamicLevelEvents(void) {
             }
             break;
         case 6:
-            if (scrpos_x.f.u >= 0x1480 - SCREEN_WIDEADD2) {
+            if (scrpos_x.f.u >= 0x1400 - SCREEN_WIDEADD2) { // (the final's; the pre-beta's was $1480)
                 tornado_scroll_x = 0;
                 tornado_scroll_y = 0;
                 dle_routine += 2;
