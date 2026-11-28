@@ -7,6 +7,7 @@
 #include "SstLoad.h"
 #include "Object/HTZObjects.h"
 #include "Object/HPZObjects.h"
+#include "Object/CNZObjects.h"
 #include "Object/Sonic.h"
 
 // Hill Top's breakable floor (Obj_0x2F): it breaks for a roller standing on it who walks the secondary collision path (the solid bits $E/$F that the path swappers give each character), or with subtype
@@ -169,7 +170,27 @@ static void HPZWall_TheSubtypeSetsTheNumberOfFragments(void) {
     CHECK(sst[0x21].x_vel < 0);
 }
 
+// Casino Night's blue box (D4) is Hidden Palace's wooden block there: its own mappings, 64 pieces of one tile in the third palette line, and it moves as it does in Casino Night.
+static void HPZWood_TheBlueBoxIsTheWoodenBlockInHiddenPalace(void) {
+    level_id = LEVEL_ID(ZoneId_HPZ, 0);
+    scrpos_x.v = scrpos_y.v = 0;
+    Sst *obj = &sst[0x20];
+    memset(obj, 0, sizeof(*obj));
+    obj->code = sst_object_codes[0xD4];
+    obj->subtype = 2; // up and down
+    obj->x_pos.f.u = 100;
+    obj->y_pos.f.u = 200;
+    Obj_CNZBlueBox(obj);
+    CHECK(obj->mappings == HPZWoodBlockMappings());
+    const uint8_t *piece;
+    CHECK_EQ(Mappings_FramePieces((const uint8_t *)obj->mappings, 0, &piece), 64);
+    CHECK_EQ(piece[2] & 0x60, 0x40); // (the third palette line)
+    CHECK_EQ(obj->y_pos.f.u, 200 - 0x60); // (it starts $60 above where it is placed, as the blue box does)
+    level_id = LEVEL_ID(ZoneId_CNZ, 0);
+}
+
 void RegisterHTZFloorTests(void) {
+    RUN_TEST(HPZWood_TheBlueBoxIsTheWoodenBlockInHiddenPalace);
     RUN_TEST(HPZWall_ARollerAtSpeedBreaksIt);
     RUN_TEST(HPZWall_AWalkerOrASlowRollerDoesNot);
     RUN_TEST(HPZWall_TheSubtypeSetsTheNumberOfFragments);

@@ -1,5 +1,6 @@
 // Casino Night's objects for Sonic 2, as the alpha has them (see CNZObjects.h)
 #include "Object/CNZObjects.h"
+#include "Object/HPZObjects.h"
 void Obj_EnemyPoints(Sst *self);
 #include "ObjectSst.h"
 #include "Object.h"
@@ -442,8 +443,13 @@ void Obj_CNZBlueBox(Sst *self) {
 
     if (self->routine == 0) {
         self->routine += 2;
-        self->mappings = Mappings_CNZBlueBox;
-        self->art_tile = TILE_MAP(0, 2, 0, 0, ArtTile_CNZBlueBox);
+        if (LEVEL_ZONE(level_id) == ZoneId_HPZ) { // (Hidden Palace's wooden block: its own mappings, whose tile words say everything)
+            self->mappings = HPZWoodBlockMappings();
+            self->art_tile = TILE_MAP(0, 0, 0, 0, 0);
+        } else {
+            self->mappings = Mappings_CNZBlueBox;
+            self->art_tile = TILE_MAP(0, 2, 0, 0, ArtTile_CNZBlueBox);
+        }
         self->render_flags |= SST_RENDER_LEVEL;
         self->width_pixels = 0x20;
         self->priority = 4 * 0x80;

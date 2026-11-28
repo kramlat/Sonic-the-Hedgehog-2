@@ -307,12 +307,8 @@ typedef struct {
     int16_t speed;   // 0x2C: the character's speed from before the solid (it can change it)
 } Own_HPZBreakWall;
 
-static void Wall_Build(Sst *self, Own_HPZBreakWall *own) {
-    int cols = (self->subtype & 0x0F) + 1, rows = (self->subtype >> 4) + 1;
-    while (cols * rows > WALL_MAX_BLOCKS)
-        rows--;
-    own->cols = (uint8_t)cols;
-    own->rows = (uint8_t)rows;
+// The sprite of cols by rows blocks, centred on the object, in this object's own buffer
+static void Wall_BuildMap(Sst *self, int cols, int rows) {
     uint8_t *map = wall_maps[self - sst];
     map[0] = 0;
     map[1] = 2;
@@ -326,6 +322,15 @@ static void Wall_Build(Sst *self, Own_HPZBreakWall *own) {
     self->mappings = map;
     self->width_pixels = (uint8_t)(cols * 8);
     self->height_pixels = (uint8_t)(rows * 8);
+}
+
+static void Wall_Build(Sst *self, Own_HPZBreakWall *own) {
+    int cols = (self->subtype & 0x0F) + 1, rows = (self->subtype >> 4) + 1;
+    while (cols * rows > WALL_MAX_BLOCKS)
+        rows--;
+    own->cols = (uint8_t)cols;
+    own->rows = (uint8_t)rows;
+    Wall_BuildMap(self, cols, rows);
 }
 
 // The fragments' speeds (Smab_FragSpd1 and 2, for a wall of two blocks by four, for any size): they go away in the direction the character was going, the column nearest him slowest, the top and the
@@ -404,4 +409,31 @@ void Obj_HPZBreakWall(Sst *self) {
     Wall_Smash(self, own, smash_dir);
     ObjectChainScore(self);
     Sst_Delete(self); // (the fragments are objects of their own; the wall is not loaded again: it keeps its mark)
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------------
+// The moving wooden block: Casino Night's blue box (object D4, Obj_CNZBlueBox) in Hidden Palace. It is the same object with its own mappings, 64 by 64 pixels in 8 by 8 tiles of the level's art, all in the
+// third palette line: a beam above and below (tiles 1, 2, 4 and 5, flipped for the right half: the beams of the level's own ledges) and between them the vertical planks of blocks 23, 25 and 26 ($3B-$42),
+// with block 23's transparent strip, mirrored, for the two edges
+// ---------------------------------------------------------------------------------------------------------------------------------------
+static const uint16_t wood_block_tiles[64] = {
+    0x4001, 0x4002, 0x4004, 0x4005, 0x4805, 0x4804, 0x4802, 0x4801,
+    0x403B, 0x403C, 0x403F, 0x4041, 0x4042, 0x4040, 0x483C, 0x483B,
+    0x403B, 0x403C, 0x403F, 0x4041, 0x4042, 0x4040, 0x483C, 0x483B,
+    0x403B, 0x403C, 0x403F, 0x4041, 0x4042, 0x4040, 0x483C, 0x483B,
+    0x403B, 0x403C, 0x403F, 0x4041, 0x4042, 0x4040, 0x483C, 0x483B,
+    0x403B, 0x403C, 0x403F, 0x4041, 0x4042, 0x4040, 0x483C, 0x483B,
+    0x403B, 0x403C, 0x403F, 0x4041, 0x4042, 0x4040, 0x483C, 0x483B,
+    0x4001, 0x4002, 0x4004, 0x4005, 0x4805, 0x4804, 0x4802, 0x4801,
+};
+
+const uint8_t *HPZWoodBlockMappings(void) {
+    static uint8_t map[4 + SPRITE_PIECE_SIZE * 64];
+    if (map[3] == 0) {
+        map[1] = 2; // (the frame's offset, then its pieces)
+        map[3] = 64;
+        for (int i = 0; i < 64; i++)
+            Wall_Piece(map + 4 + i * SPRITE_PIECE_SIZE, (i >> 3) * 8 - 32, (i & 7) * 8 - 32, wood_block_tiles[i]);
+    }
+    return map;
 }
