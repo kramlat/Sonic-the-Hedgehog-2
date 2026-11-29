@@ -14,6 +14,7 @@
 #include "EnginePalette.h"
 
 extern const uint8_t Mappings_EndingHelix[]; // (Object/EndingPlane.c has it)
+#include "Resource/Mappings/EndingTornado.h" // (Object/EndingPlane.c has it)
 
 #define ArtTile_Tornado 0x500
 
@@ -116,7 +117,7 @@ static void AnimateTornado(Sst *self, Own_EndingRescue *own) {
 void Obj_EndingRescue(Sst *self) {
     Own_EndingRescue *own = (Own_EndingRescue *)self->own.u8;
     if (self->routine == 0) {
-        self->mappings = SFZTornado_MappingsFor(ending_routine == EndingRun_Tails);
+        self->mappings = Mappings_EndingTornado; // (the final's: frames 0-3 with Tails flying it, 4-7 with Sonic for Tails alone)
         self->art_tile = TILE_MAP(1, 0, 0, 0, ArtTile_Tornado);
         self->render_flags |= SST_RENDER_LEVEL;
         self->width_pixels = 0x60;

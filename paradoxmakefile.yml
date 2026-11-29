@@ -1011,6 +1011,7 @@ mappings_SonicTheHedgehog2:
   - "Mappings/HPZTrolley"    # (tools/import_hpz_trolley.pl)
   - "Mappings/BrassEggman"   # (tools/import_brass_eggman.pl)
   - "Mappings/EndingHelix"   # (the ending's plane helixes, and Sonic and Tails jumping off it)
+  - "Mappings/EndingTornado"   # (the rescue plane: the final's objB2_a, frames 4-7 with Sonic as the pilot for Tails alone)
   - "Mappings/BossFlame"
   - "Mappings/TitleIntro"
   - "Mappings/TitleMenuF"

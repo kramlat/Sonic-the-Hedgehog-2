@@ -42,4 +42,5 @@ spit('res/Mappings/EndingHelix', asm_to_mappings(slurp("$src/mappings/sprite/obj
 sub anim { my ($file, @a) = @_; my ($table, $data) = ('', ''); my $pos = 2 * @a; for my $s (@a) { $table .= pack('n', $pos + length $data); $data .= pack('C*', @$s); $data .= "\0" if length($data) & 1 } spit($file, $table . $data) }
 anim('res/Animation/EndingBird', [5, 0, 1, 0xFF]);
 anim('res/Animation/EndingHelix', [3, 0, 0, 1, 0xFA], [3, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 4, 0xFA], [1, 5, 6, 0xFF]);
+spit('res/Mappings/EndingTornado', asm_to_mappings(slurp("$src/mappings/sprite/objB2_a.asm"))); # (the rescue plane's: frames 0-3 with Tails as the pilot, 4-7 with Sonic, for Tails alone)
 printf "%d files copied, the helixes' mappings and two animations made\n", scalar keys %copy;

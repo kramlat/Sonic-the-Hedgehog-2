@@ -7,6 +7,7 @@
 #include "GM_Ending.h"
 #include "GM_S2Ending.h"
 #include "GM_S2Credits.h"
+#include "GM_Options.h"
 #include "SpecialStage.h"
 #include "GM_Level.h"
 #include "GM_Sega.h"
@@ -69,6 +70,8 @@ static void Screen_Sega(void) {
     }
     if (getenv("SONIC2_START_ENDING") != NULL) { // (the ending sequence at once, for a look: the number is the emeralds held)
         emeralds = (uint8_t)atoi(getenv("SONIC2_START_ENDING"));
+        if (getenv("SONIC2_ENDING_CHARACTER") != NULL) // (0 Sonic and Tails, 1 Sonic alone, 2 Tails alone: the options screen's choice)
+            options_player = (uint8_t)atoi(getenv("SONIC2_ENDING_CHARACTER"));
         gamemode = GameMode_Ending;
         return;
     }
