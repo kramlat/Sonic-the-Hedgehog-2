@@ -2587,6 +2587,19 @@ static void Obj_Tails_Run(Sst *self) {
     }
 }
 
+// Tails as the player (the options screen's Tails alone, and the ending's run of him): his code in the player's slot, bound to the player's variables, and his tails behind him
+void Tails_UnbindPlayer(void) {
+    Tails_Bind(NULL);
+}
+
+void Tails_BecomePlayer(void) {
+    player->code = Obj_Tails;
+    Tails_Bind(player);
+    SST_TAILS_TAILS->code = Obj_TailsTails;
+    SST_TAILS_TAILS->x_pos.f.u = player->x_pos.f.u;
+    SST_TAILS_TAILS->y_pos.f.u = player->y_pos.f.u;
+}
+
 // The level's own objects, beyond what Sonic 1's level start makes: Tails, a little behind Sonic (in every zone: Nick Arcade left him out of Emerald Hill, the Simon Wai prototype does not)
 void Game_LevelObjects(void) {
     VDP_SetShadowHighlight((jpad1_hold1 & JPAD_C) != 0); // (the prototype enables the VDP's shadow/highlight mode, which darkens all but what is above the planes' priority, when C is held as a level loads)
@@ -2600,11 +2613,7 @@ void Game_LevelObjects(void) {
     // Tails alone (the options screen's third choice): his code is the player's, on pad 1, and the sidekick's slot stays empty; where the Tornado is (Sky Fortress's start, Sky Chase) it is flipped: Sonic
     // is its pilot (SFZObjects.c) and Tails stands on the wing. Not in a demo, which was recorded with the other character
     if (Options_PlayerChoice() == 2) {
-        player->code = Obj_Tails;
-        Tails_Bind(player);
-        SST_TAILS_TAILS->code = Obj_TailsTails;
-        SST_TAILS_TAILS->x_pos.f.u = player->x_pos.f.u;
-        SST_TAILS_TAILS->y_pos.f.u = player->y_pos.f.u;
+        Tails_BecomePlayer();
         if (LEVEL_ZONE(level_id) == ZoneId_OOZ)
             Sst_Spawn(7, 0, 0);
         SplitScreen_LoadLevel();

@@ -9,6 +9,8 @@
 #include "Object/EndingScenery.h"
 #include "Object/EndingPlane.h"
 #include "Object/EndingRescue.h"
+#include "Object/CharControl.h"
+#include "Object/Tails.h"
 #include "Object/SuperSonic.h"
 #include "Object/Sonic.h"
 #include "MathUtil.h"
@@ -144,6 +146,8 @@ static void EndingCutScene_EachPictureFadesInAndOutAndTheFourthEndsThePictures(v
     for (int f = 0; f < 1000 && !ending_controls_locked; f++)
         RunConductor(1);
     CHECK(ending_controls_locked);                              // (the pictures are over: the controls are locked and the palette cycle runs)
+    CHECK(player->code == Obj_Sonic);                            // (and Sonic is made, with no control of his own)
+    CHECK_EQ(OBJ_CONTROL(player), 0x81);
     CHECK(ending_palcycle_flag);
     CHECK(Changers(PalChange_Sonic) >= 1);
 }
@@ -155,6 +159,11 @@ static void EndingCutScene_TailsAloneHasNoPicturesAndWaitsLonger(void) {
     CHECK(!ending_controls_locked);
     RunConductor(4);
     CHECK(ending_controls_locked);
+    CHECK(player->code == sst_object_codes[ObjId_02]);          // (Tails alone is the player: his own code, and his tails)
+    CHECK(sst[2].code == sst_object_codes[ObjId_05]);
+    Tails_UnbindPlayer();
+    player->code = NULL;
+    sst[2].code = NULL;
     CHECK_EQ(Changers(PalChange_PhotosIn), 0);
 }
 

@@ -9,6 +9,9 @@
 #include "EnginePalette.h"
 #include "Level.h"
 #include "Object/Sonic.h"
+#include "Object/Tails.h"
+#include "Object/CharControl.h"
+#include <string.h>
 #include "MathUtil.h"
 #include "SstLoad.h"
 #include "Object.h"
@@ -60,6 +63,16 @@ static void DrawPicture(int number) {
     static uint8_t map[Pic_W * Pic_H * 2];
     EniDec(maps[number], map, ArtTile_EndingPics);
     CopyTilemap(map, &screen1p.plane_a, PLANE_WIDEADD + PLANE_TALLADD + (size_t)Pic_Row * PLANE_ROW_BYTES + Pic_Col * 2, Pic_W, Pic_H);
+}
+
+// The character, as loc_A2E0 and loc_A2F2 make him: Sonic (or Super Sonic) or Tails alone, in the player's slot with his control byte $81 (his own movement and his collisions with objects are off)
+static void MakeCharacter(void) {
+    memset(player, 0, sizeof(*player));
+    if (ending_routine == EndingRun_Tails)
+        Tails_BecomePlayer();
+    else
+        player->code = Obj_Sonic;
+    OBJ_CONTROL(player) = 0x81;
 }
 
 // The plane's picture (what the vertical blank draws for Ending_VInt_Subrout 4): plane A is cleared and the picture, in the final Tornado's tiles, is put at column 22, row 33, 23 by 15. It is Sonic's plane for Tails alone, Tails' for the others
@@ -121,6 +134,7 @@ void Obj_EndingCutScene(Sst *self) {
         }
         // The pictures are over: plane A is cleared, the controls are locked and the logo's palette cycle runs; the character's palette comes in (changer 8, $C or $E by the run: $80 frames) and the routine moves on.
         // (The characters themselves are made here in the final: they come with their own stage.)
+        MakeCharacter();
         Plane_Clear(&screen1p.plane_a);
         ending_controls_locked = true;
         ending_palcycle_flag = true;

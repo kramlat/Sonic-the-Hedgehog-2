@@ -32,6 +32,8 @@ int32_t Tails_Hurt(Sst *self, Sst *src); // (hurts Tails as an object hurts Soni
 
 // Tails alone (the options screen): his code runs in the player's slot (Tails.c), and Sonic.c's entry points that objects call on the player pass to him
 bool Tails_IsPlayer(void);
+void Tails_BecomePlayer(void); // (his code in the player slot, and his tails: Tails alone, and the ending's run of him)
+void Tails_UnbindPlayer(void); // (the level start does it; the tests that made Tails the player do it after)
 // The cooperative game (the split screen with no versus): Tails has his own shield, shoes and invincibility (what is a VS_ item of VersusStats.h)
 bool Tails_CoopGame(void);
 bool Tails_CoopHas(int what);
