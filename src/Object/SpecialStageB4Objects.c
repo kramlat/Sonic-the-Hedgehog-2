@@ -147,6 +147,8 @@ static Sst *Make(SstCode code, uint8_t subtype) {
     return o;
 }
 
+static void MakeRingsToGo(void);
+
 void SS4Stage_Spawn(void) {
     player->code = Obj_SS4Character;
     player->subtype = 0;
@@ -157,27 +159,8 @@ void SS4Stage_Spawn(void) {
     Make(Obj_SS4Counter, 0);
     Make(Obj_SS4Counter, versus ? 2 : 1); // (the versus play has no total: the rounds each has won instead)
     Make(Obj_SS4Controller, 0);
-}
-
-// loc_6056: after a $FC in the stage's list the track's edge colour (colour 7 of the third line) flashes through 16 colours, quicker each time a list begins; it goes on until the colour is back to $EE
-static uint8_t flash_mask = 7, flash_index;
-static void PaletteFlash(const SSDisplay *d) {
-    static const uint16_t table[16] = { 0xEE, 0x2EE, 0x4EE, 0x6EE, 0x8EE, 0xAEE, 0xCEE, 0xEEE, 0x0C, 0xAEA, 0x48E, 0x6E6, 0x6E8, 0x4EA, 0x2EC, 0xEC };
-    if (!items.flash) {
-        if (dry_palette[3][7] == 0xEE) {
-            flash_mask = 7;
-            flash_index = 0;
-            return;
-        }
-    }
-    if ((ss_frames & flash_mask) == 0) {
-        dry_palette[3][7] = table[flash_index++ & 0xF];
-        if (d->track.index == 0 && d->frame == 0) {
-            flash_mask = (uint8_t)(flash_mask - 4);
-            if (flash_mask & 0x80)
-                flash_mask = 1;
-        }
-    }
+    if (!versus)
+        MakeRingsToGo();
 }
 
 // PalCycle_SS (the final's): every fourth frame the two twinkling stars of the background (line 0, colours 14 and 15) take the next of eight greys; the second star is four steps on
@@ -192,7 +175,6 @@ static void StarCycle(void) {
 void SS4Stage_Frame(const SSDisplay *d) {
     ss_frames++;
     StarCycle();
-    PaletteFlash(d);
     wrld.period_less = d->period_less;
     w2.frame_four = d->frame == 4;
     w2.flipped = d->display_flipped;
@@ -362,7 +344,10 @@ static int32_t emerald_distance;
 // ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 // The words of the stage (loc_31E14, loc_31F48, loc_31ED8): what it asks, and what a checkpoint says
 
-static int required_now;      // $FFFFDB8C: the rings the next check asks (the two characters' together)
+static int required_now;
+// The RINGS TO GO count (Obj5A_RingsNeeded and its letters): hidden until a $FC in the list (SS_HideRingsToGo), and while a checkpoint's or the emerald's words are up (SS_NoCheckpointMsg)
+static bool togo_hidden = true, msg_hidden;
+static int togo_life, togo_bcd;      // $FFFFDB8C: the rings the next check asks (the two characters' together)
 
 // The letters of each chunk of words (loc_31E62: 17 of them), and which chunks make each of the stage's sentences (loc_31FBE; the byte is the chunk's number times 2)
 static const uint8_t chunks[17][7] = {
@@ -464,6 +449,79 @@ static void ShowRequirement(void) {
     int tx = digits == 3 ? 0x8C : 0x84; // (the sentence after it: loc_31FBE's second: the chunks 2 and $1C)
     for (const uint8_t *s = sentences[1]; *s != 0xFF; s++)
         tx = SpawnChunk(*s, tx, 0x48) + 8;
+}
+
+
+// The count: three digit pieces (the units at x $5A, $52, $4A) and the words "RING S TO GO" (R I N G at $68 on, S at $88, T O G O at $98 $A0 $B0 $B8: the words after the S go 8 left when one ring or none is left and the S goes), all flashing six frames in eight
+void Obj_SS4RingsToGo(Sst *self) {
+    // subtype: 0 to 2 the digits (the units' also does the counting), 3 a fixed letter, 4 a letter that moves, 5 the S
+    if (self->routine == 0) {
+        self->routine = 2;
+        self->art_tile = TILE_MAP(0, 2, 0, 0, self->subtype < 3 ? ArtTile_SS4HudFont : ArtTile_SS4WingsHand);
+        self->mappings = self->subtype < 3 ? Mappings_SSB4Counter : Mappings_SSB4Letters;
+        self->render_flags |= SST_RENDER_LEVEL;
+        self->priority = 1 * 0x80;
+        self->y_pos.f.u = 0x38;
+        if (self->subtype < 3)
+            self->x_pos.f.u = (int16_t)(0x5A - 8 * self->subtype);
+    }
+    if (togo_hidden || versus)
+        return;
+    if (self->subtype == 0) { // loc_3571E: what is left to get, as digits (a count at zero stays 12 frames and is gone)
+        int left = required_now - SS4Stage_Rings();
+        if (left <= 0) {
+            left = 0;
+            if (++togo_life >= 0xC)
+                togo_hidden = true;
+        } else {
+            togo_life = 0;
+        }
+        togo_bcd = ((left / 100) << 8) | (((left / 10) % 10) << 4) | (left % 10);
+    }
+    if (self->subtype < 3) {
+        const int shift = self->subtype * 4;
+        if (self->subtype > 0 && (togo_bcd >> shift) == 0)
+            return; // (a digit that is not there)
+        self->mapping_frame = (uint8_t)((togo_bcd >> shift) & 0xF);
+    } else if (self->subtype == 4) {
+        self->x_pos.f.u = (int16_t)(self->own.u16[1] - (togo_bcd < 2 ? 8 : 0));
+    } else if (self->subtype == 5 && togo_bcd < 2) {
+        return;
+    }
+    if (msg_hidden || togo_hidden || (ss_frames & 7) >= 6)
+        return;
+    Sst_Draw(self);
+}
+
+static void MakeRingsToGo(void) {
+    static const uint8_t ring[4] = { 3, 4, 5, 0 };      // R I N G
+    static const uint8_t to_go[5] = { 0x11, 8, 0, 8, 2 }; // (blank) O G O T
+    static const uint8_t to_go_x[6] = { 0xC0, 0xB8, 0xB0, 0xA0, 0x98, 0x88 };
+    togo_hidden = true;
+    msg_hidden = false;
+    togo_life = 0;
+    togo_bcd = 0;
+    for (int k = 0; k < 3; k++)
+        Make(Obj_SS4RingsToGo, (uint8_t)k);
+    for (int k = 0; k < 4; k++) {
+        Sst *o = Make(Obj_SS4RingsToGo, 3);
+        if (o) {
+            o->mapping_frame = ring[k];
+            o->x_pos.f.u = (int16_t)(0x68 + 8 * k);
+        }
+    }
+    for (int k = 0; k < 5; k++) {
+        Sst *o = Make(Obj_SS4RingsToGo, 4);
+        if (o) {
+            o->mapping_frame = to_go[k];
+            o->own.u16[1] = to_go_x[k];
+        }
+    }
+    Sst *s = Make(Obj_SS4RingsToGo, 5);
+    if (s) {
+        s->mapping_frame = 6;
+        s->x_pos.f.u = to_go_x[5];
+    }
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -600,7 +658,7 @@ static void EndVersusRound(void) { // loc_31B0C on, the versus branch: the round
 
 static void EndGate(void) {
     GateColours(false);
-    items.flash = false;
+    msg_hidden = true; // (the rainbow is over: SS_NoCheckpointMsg hides the count until the next $FC)
     gate_step = -1;
     if (versus) {
         QueueSound2(SFX(0xA1));
@@ -624,7 +682,12 @@ static void EndGate(void) {
 }
 
 static void StartCheck(int kind) {
-    if (kind == 0x59) {
+    if (kind == 0x5C) {
+        togo_hidden = false;
+        togo_life = 0;
+        msg_hidden = false;
+    } else if (kind == 0x59) {
+        msg_hidden = true;
         end_state = 1;
         end_timer = 0;
     } else {

@@ -90,7 +90,7 @@ void SS4Items_MakeStep(SS4Items *s, int step, int kind_length) {
             else if (d0 == 0xFD)
                 s->check = 0x59;
             else
-                s->flash = true;
+                s->check = 0x5C; // ($FC: the final's list starts the RINGS TO GO count: Obj5A with the no-checkpoint flag, loc_355E0)
             return;
         }
         SS4Item *it = &s->item[i];
