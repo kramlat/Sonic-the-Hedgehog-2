@@ -49,7 +49,7 @@ enum {
     R_Marker = 0x18, R_Reticle = 0x1A, R_Bomb = 0x1C, R_Debris = 0x1E, R_Leaving = 0x20
 };
 // The body's states ($25) and the fields it keeps its parts in
-enum { S_Make = 0, S_Wait = 2, S_Rise = 4, S_Ready = 6, S_Choose = 8, S_Move = 0xA, S_Beaten = 0xC };
+enum { S_Make = 0, S_Wait = 2, S_Fade = 4, S_Rise = 6, S_Ready = 8, S_Choose = 0xA, S_Move = 0xC, S_Beaten = 0xE }; // (the final's eight: S_Fade is its loc_3D5C2, the 60 frames of the music fading out)
 enum { F_Head = 0x2C, F_PartA = 0x2E, F_HandA = 0x30, F_PartB = 0x32, F_PartC = 0x34, F_Eye = 0x36, F_Face = 0x38, F_PartD = 0x3A, F_HandB = 0x3C, F_PartE = 0x3E };
 
 static const uint8_t all_fields[10] = { F_Head, F_PartA, F_HandA, F_PartB, F_PartC, F_Eye, F_Face, F_PartD, F_HandB, F_PartE };
@@ -347,6 +347,8 @@ static void Move_Jump(Sst *self) {
             self->x_vel = 0;
             W(0x28) = 0;
         } else {
+            if ((frame_count & 0x1F) == 0)
+                PlaySound(sfx_Fire); // (the final: SndID_Fire every 32 frames as it rises on its jets)
             Sst_MoveSprite2(self);
             PlaceAll(self);
         }
@@ -486,15 +488,23 @@ static void Body(Sst *self) {
         PlaceAll(self);
         break;
     }
-    case S_Wait: // loc_39490: the eye says when
+    case S_Wait: // loc_39490 (the final's loc_3D5A8): the eye says when; the music fades out
         if (!(self->status & 0x04))
+            break;
+        self->routine_secondary += 2;
+        TIMER = 60;
+        QueueSound1(bgm_Fade);
+        break;
+    case S_Fade: // (the final's loc_3D5C2): 60 frames, then the final boss's music (mus_FinalBoss) begins and he starts to rise
+        if (--TIMER != 0)
             break;
         self->routine_secondary += 2;
         self->y_vel = -0x100;
         TIMER = 0x79;
         Part(self, F_Face)->routine_secondary = 4;
+        QueueSound1(bgm_FZ);
         break;
-    case S_Rise: // loc_394B6
+    case S_Rise: // loc_394B6 (the final's loc_3D5EA: the rumbling sounds every frame he rises)
         if (--TIMER == 0) {
             self->routine_secondary += 2;
             self->y_vel = 0;
@@ -504,6 +514,7 @@ static void Body(Sst *self) {
             SetPartCollisions(self);
             Part(self, F_Face)->routine_secondary = 6;
         } else {
+            PlaySound(sfx_Rumbling); // (every frame, as the final's: SndID_Rumbling, $B7)
             Sst_MoveSprite2(self);
             PlaceAll(self);
         }
@@ -690,6 +701,8 @@ static void Marker(Sst *self) {
         self->y_pos.f.u = sonic->y_pos.f.u;
         WO(self, 0x30) = (uint16_t)sonic->x_vel;
         WO(self, 0x32) = (uint16_t)sonic->y_vel;
+        self->own.u8[0x18] = 0;    // (the final: the beep's count, and the gap between beeps, $18 frames to start with: the beeps come faster and faster)
+        self->own.u8[0x19] = 0x18;
         Sst_Draw(self);
         break;
     case 2: // loc_39C46
@@ -701,6 +714,7 @@ static void Marker(Sst *self) {
             Sst *reticle = LoadSub(self, 0, R_Reticle);
             (void)reticle;
             self->x_vel = 0;
+            self->own.u8[0x18] = 4; // (the beep every five frames while it is locked)
             Sst_Draw(self);
             break;
         }
@@ -720,6 +734,11 @@ static void Marker(Sst *self) {
         WO(self, 0x32) = (uint16_t)sonic->y_vel;
         Sst_MoveSprite2(self);
         Sst_Animate(self, Animation_DEZFinalBossMarker);
+        if ((int8_t)--self->own.u8[0x18] < 0) { // (SndID_Beep, $A8, at a gap that is a frame shorter each time)
+            self->own.u8[0x19]--;
+            self->own.u8[0x18] = self->own.u8[0x19];
+            PlaySound(sfx_SSGoal);
+        }
         Sst_Draw(self);
         break;
     case 4: // loc_39CC0
@@ -729,6 +748,10 @@ static void Marker(Sst *self) {
             return;
         }
         Sst_Animate(self, Animation_DEZFinalBossMarker);
+        if ((int8_t)--self->own.u8[0x18] < 0) {
+            self->own.u8[0x18] = 4;
+            PlaySound(sfx_SSGoal); // (SndID_Beep every five frames while it is locked)
+        }
         Sst_Draw(self);
         break;
     }
@@ -834,6 +857,7 @@ static void Leaving(Sst *self) {
             for (int line = 0; line < 4; line++)
                 for (int i = 0; i < 16; i++)
                     dry_palette[line][i] = 0x0EEE;
+            QueueSound1(bgm_Fade); // (the final: the music fades as the screen is white; then its ending sequence begins: GameMode_Sega is the pre-beta's stand-in until the ending is made)
             gamemode = GameMode_Sega;
             Sst_Delete(self);
             return;

@@ -859,8 +859,8 @@ static void DEZFinalBoss_MakesItsPartsRisesAndTakesItsHits(void) {
     CHECK_EQ(boss->mapping_frame, 3);
     CHECK_EQ(boss->collision_property, 0); // (not yet in the fight)
     rob->status |= 0x08; // (Robotnik has hopped away)
-    RunFinalBoss(330);
-    CHECK(boss->routine_secondary >= 6);
+    RunFinalBoss(430); // (the final's 60 frames of fading music more)
+    CHECK(boss->routine_secondary >= 8); // (S_Ready or later: the final's eight states)
     CHECK_EQ(boss->collision_property, 8);
     CHECK_EQ(boss->collision_flags, 0x16);
     CHECK(boss->y_pos.f.u < 0x180); // (it rose)
@@ -893,7 +893,7 @@ static void DEZFinalBoss_MakesItsPartsRisesAndTakesItsHits(void) {
     boss->collision_flags = 0;
     boss->collision_property = 0;
     RunFinalBoss(1);
-    CHECK_EQ(boss->routine_secondary, 0xC);
+    CHECK_EQ(boss->routine_secondary, 0xE); // (S_Beaten)
     CHECK_EQ(CountFinalBoss(0x1E), 8);
     CHECK(FinalBossPart(0x10) == NULL);
     CHECK_EQ(FinalBossPart(0x1E)->collision_flags, 0);
@@ -904,7 +904,7 @@ static void DEZFinalBoss_BeatenSonicWalksOnAndTheScreenGoesWhite(void) {
     Sst *rob;
     Sst *boss = FinalBossSetUp(&rob);
     RunFinalBoss(6);
-    boss->routine_secondary = 0xC; // (beaten)
+    boss->routine_secondary = 0xE; // (beaten: S_Beaten)
     boss->y_pos.f.u = 0x100;
     boss->own.u8[0x44 - 0x28] = 0;
     RunFinalBoss(400);
@@ -937,7 +937,7 @@ static void DEZFinalBoss_TheMarkFollowsAndTellsWhereTheBodyLands(void) {
     Sst *rob;
     Sst *boss = FinalBossSetUp(&rob);
     RunFinalBoss(6);
-    boss->routine_secondary = 0xA; // (the jump, its marker's step)
+    boss->routine_secondary = 0xC; // (S_Move: the jump, its marker's step)
     boss->own.u8[0x44 - 0x28] = 2;
     boss->own.u8[0x43 - 0x28] = 4;
     boss->own.u8[0x42 - 0x28] = 0;

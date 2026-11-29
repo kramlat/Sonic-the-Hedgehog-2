@@ -48,8 +48,8 @@ typedef struct {
     uint8_t master; // 0x2C (var_00)
 } Own_MetalSonicPart;
 
-// The order of attacks (Offset_0x033C40): the step he starts at
-static const uint8_t attack_start[16] = { 0x00, 0x06, 0x10, 0x06, 0x00, 0x06, 0x10, 0x06, 0x00, 0x06, 0x10, 0x06, 0x00, 0x06, 0x10, 0x1E };
+// The order of attacks (byte_398B0 of the final game: the final's own, not Beta 4's): the step he starts at
+static const uint8_t attack_start[16] = { 0x06, 0x00, 0x10, 0x06, 0x06, 0x1E, 0x00, 0x10, 0x06, 0x06, 0x10, 0x06, 0x00, 0x06, 0x10, 0x1E };
 
 // His spikes (Offset_0x034100): from his centre, how fast, which frame, flipped how
 static const int8_t spikes[8][6] = {
@@ -194,6 +194,7 @@ static void Brake(Sst *self) { // Offset_0x0340E0
 }
 
 static void Burst(Sst *self) { // Offset_0x0340F0: eight spikes
+    PlaySound(sfx_Unk_A2); // (SndID_SpikeSwitch, $A2: the final plays it as the spikes come out)
     for (int i = 0; i < 8; i++) {
         Sst *spike = Sst_AllocateAfter(self);
         if (spike == NULL)
@@ -250,14 +251,14 @@ static void Step(Sst *self, Own_MetalSonic *own) {
             self->anim = 1;
             Dash(self, own, 0x800);
             (*Part(own->flame)).anim = 2;
-            PlaySound(sfx_Roll); // (Beta 4: $BE as he sets off)
+            PlaySound(sfx_Teleport); // (the final: SndID_SpindashRelease, $BC, as he sets off; Beta 4 had the roll, $BE)
         }
         break;
     case 2: // Offset_0x033D02: he dashes, brakes and turns; then the next dash, or he stands
         if ((int8_t)--own->timer < 0) {
             if (--own->attacks == 0) {
                 Stand(self);
-                PlaySound(sfx_Saw); // (Beta 4: $B0 when the dashes are done)
+                PlaySound(sfx_MechaSonicBuzz); // (the final: the buzz when the dashes are done; Beta 4 had $B0 here)
             } else {
                 self->routine_secondary = 2;
                 self->x_vel = 0;
@@ -284,6 +285,7 @@ static void Step(Sst *self, Own_MetalSonic *own) {
             self->routine_secondary += 2;
             own->timer = 0x20;
             self->anim = 4;
+            PlaySound(sfx_Saw); // (SndID_LaserBeam, $B0: the final plays it here)
         }
         break;
     case 5: // Offset_0x033DC2: he waits, then dashes
@@ -394,17 +396,25 @@ static void Metal_Run(Sst *self, Own_MetalSonic *own) {
         break;
     }
 
-    case Routine_Wait: // Offset_0x033B88: until the camera is at $224, where it stops
-        if (scrpos_x.f.u >= 0x224 - SCREEN_WIDEADD2) {
+    case Routine_Wait: // (the final's loc_397AC and loc_397E6): until the camera is at $224, where it stops, the music fades; 60 frames later the boss music (the normal one) begins, and he starts to fall
+        if (own->timer == 0) {
+            if (scrpos_x.f.u >= 0x224 - SCREEN_WIDEADD2) {
+                own->timer = 60;
+                self->y_vel = 0x100;
+                limit_left2 = 0x224 - SCREEN_WIDEADD2;
+                limit_right2 = 0x224 + SCREEN_WIDEADD2;
+                QueueSound1(bgm_Fade);
+            }
+        } else if (--own->timer == 0) {
+            QueueSound1(bgm_Boss); // (the normal boss music: Silver Sonic's, as the final's MusID_Boss)
             self->routine += 2;
-            self->y_vel = 0x80;
-            limit_left2 = 0x224 - SCREEN_WIDEADD2;
-            limit_right2 = 0x224 + SCREEN_WIDEADD2;
         }
         Sst_Draw(self);
         break;
 
-    case Routine_Fall: { // Offset_0x033BB0: he drops at half a pixel a frame to the floor, and the window opens
+    case Routine_Fall: { // (the final's loc_397FE): he drops at a pixel a frame to the floor, a fire sound every 32 frames, and the window opens
+        if ((frame_count & 0x1F) == 0)
+            PlaySound(sfx_Fire);
         const int16_t d = SstFloorDist(self, self->x_pos.f.u);
         if (d < 0) {
             self->y_pos.f.u += d;
@@ -412,6 +422,7 @@ static void Metal_Run(Sst *self, Own_MetalSonic *own) {
             self->collision_flags = 0x1A;
             self->status |= Status_Landed;
             Stand(self);
+            PlaySound(sfx_MechaSonicBuzz); // (the final: he lands with the buzz)
             break;
         }
         Sst_MoveSprite2(self);
@@ -424,6 +435,8 @@ static void Metal_Run(Sst *self, Own_MetalSonic *own) {
     case Routine_Stand: // Offset_0x033BEC
         Hit(self, own);
         Refresh(self);
+        if (own->timer == 0x33)
+            PlaySound(sfx_MechaSonicBuzz); // (the final: the buzz again when the timer is at $32)
         if (--own->timer == 0) {
             self->routine += 2;
             self->routine_secondary = attack_start[own->sequence & 0x0F];

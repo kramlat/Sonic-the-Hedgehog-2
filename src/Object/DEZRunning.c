@@ -94,7 +94,7 @@ static void Robotnik(Sst *self, Own_DEZRunning *own) {
         }
         break;
     case 6:
-        if ((uint16_t)self->x_pos.f.u >= 0x790) {
+        if ((uint16_t)self->x_pos.f.u >= 0x810) { // (the final's: Beta 4 stopped him at $790)
             self->mapping_frame = 2;
             self->x_vel = 0;
             if (self->render_flags & SST_RENDER_ON_SCREEN) {

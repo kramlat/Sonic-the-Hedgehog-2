@@ -1247,9 +1247,15 @@ static void DEZ_MetalSonicMakesHisPartsAndDiesAfterEightHits(void) {
     CHECK_EQ(boss->routine, 2);                   // (not yet)
     scrpos_x.f.u = 0x224 - SCREEN_WIDEADD2;
     DEZ_Step();
-    CHECK_EQ(boss->routine, 4);
+    CHECK_EQ(boss->routine, 2);                   // (the final's: the camera has stopped, the music fades and he waits 60 frames)
+    CHECK_EQ(boss->y_vel, 0x100);                 // (a pixel a frame when he falls)
     CHECK_EQ(limit_left2, 0x224 - SCREEN_WIDEADD2);
     CHECK_EQ(limit_right2, 0x224 + SCREEN_WIDEADD2);
+    for (int i = 0; i < 59; i++)
+        DEZ_Step();
+    CHECK_EQ(boss->routine, 2);
+    DEZ_Step();
+    CHECK_EQ(boss->routine, 4);                   // (the boss music begins and he falls)
     // (the floor is the level's: he is set to stand, as if he had landed)
     boss->routine = 8;
     boss->collision_flags = 0x1A;
