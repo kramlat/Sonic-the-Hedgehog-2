@@ -57,7 +57,10 @@ static int16_t *p_look_shift = &tails_look_shift_own;
 static int16_t *p_speed_max = &tails_speed_max_own, *p_speed_acc = &tails_speed_acc_own, *p_speed_dec = &tails_speed_dec_own;
 static bool tails_is_player;
 static uint8_t coop_tails[3]; // the cooperative game's Tails' own shield, invincibility, shoes (see Obj_Tails)
-static bool coop_in;          // that set is in the game's variables
+bool coop_in;                 // that set is in the game's variables (not static: the tests set it)
+#define TAILS_CHARGE_AHEAD 0x60 // pixels ahead of Sonic that a charging Tails (speed shoes and stars) runs for
+#define TAILS_DEATH_DELAY 90    // frames the cooperative game's Tails shows his death before he is out of sight to fly back in
+static uint8_t coop_death_timer;
 #define cam_x_delay (*p_cam_x_delay)
 #define cam_y_delay (*p_cam_y_delay)
 #define look_shift  (*p_look_shift)
@@ -353,10 +356,13 @@ static void Tails_Flying(Sst *self) {
         if (gravity)
             self->y_vel += 8;
     } else {
-        if (self->y_vel < -0x100) {
+        // (the cooperative game's speed shoes: his flaps lift harder and last until he is climbing faster, so he flies higher)
+        const int16_t top = (coop_in && shoes) ? -0x180 : -0x100;
+        const int16_t lift = (coop_in && shoes) ? 0x30 : 0x20;
+        if (self->y_vel < top) {
             tails_flying = 1;
         } else {
-            self->y_vel -= 0x20;
+            self->y_vel -= lift;
             tails_flying++;
             if (tails_flying == 0x20)
                 tails_flying = 1;
@@ -578,6 +584,9 @@ static void TailsCPU_Normal(Sst *self) {
     if ((self->status & SST_PSTATUS_PUSHING) && !(sonic_status & SST_PSTATUS_PUSHING)) {
         jump_now = true; // pushing something that Sonic was not: a jump
     } else {
+        // (the cooperative game: with the speed shoes and the stars together he charges, running on ahead of where Sonic is through whatever is in the way, which the stars clear)
+        if (coop_in && shoes && invincibility)
+            d2 = (int16_t)(d2 + ((sonic_status & SST_PSTATUS_X_FLIP) ? -TAILS_CHARGE_AHEAD : TAILS_CHARGE_AHEAD));
         d2 = (int16_t)(d2 - self->x_pos.f.u);
         if (d2 == 0) {
             self->status &= (uint8_t)~SST_PSTATUS_X_FLIP;
@@ -677,6 +686,39 @@ static void TailsCPU_Spawning(Sst *self) {
     tails_speed_max = 0x600; // (his speeds come back to the ones of dry land: the water code sets the others again if he is in it)
     tails_speed_acc = 0xC;
     tails_speed_dec = 0x80;
+}
+
+// Lets go of Sonic when Tails cannot carry him on (he is out of air): Sonic is himself again and falls on his own
+void Tails_ReleaseSonic(void) {
+    if (!sonic_carried)
+        return;
+    sonic_carried = false;
+    tails_carry_delay = 60;
+    if (cpu_state == CPU_CARRY || cpu_state == CPU_ASSIST)
+        cpu_state = CPU_NORMAL;
+}
+
+// A sidekick Tails who has to come back (he drowned, or in the cooperative game was hit without a shield): out of sight (where he goes when he is lost) until Sonic is on his feet, then he flies in above
+// him as in any respawn (TailsCPU_Spawning; underwater he swims in). What was his own is his own: nothing of Sonic's is touched.
+static void RespawnOutOfSight(Sst *self) {
+    Scratch_Sonic *scratch = (Scratch_Sonic *)self->own.u8;
+    Tails_ReleaseSonic();
+    cpu_state = CPU_SPAWNING;
+    cpu_lost_timer = 0;
+    OBJ_CONTROL(self) = 0x81;
+    self->routine = 2;
+    self->status = SST_PSTATUS_IN_AIR; // (not in the water: the water code puts him in it again where he flies in, with his air full)
+    self->x_vel = 0;
+    self->y_vel = 0;
+    self->ground_vel = 0;
+    self->art_tile &= (uint16_t)~TILE_PRIORITY_AND;
+    scratch->control_lock = 0;
+    self->x_pos.f.u = 0;
+    self->y_pos.f.u = 0;
+}
+
+void Tails_DrownRespawn(Sst *self) {
+    RespawnOutOfSight(self);
 }
 
 // Flying in to where Sonic was 16 frames ago, a little faster the faster Sonic goes, and down or up a pixel a frame (Miles_CPU_Flying)
@@ -1581,7 +1623,16 @@ static signed int HurtTails(Sst *self, int16_t src_x, bool spikes)
         }
         shield = 0;
     } else if (coop_in) {
-        shield = 0; // (his own shield, in the cooperative game: gone, and he is thrown as before)
+        // The cooperative game: with no protection a hit is his death (the animation and its sound, the spikes' over it), a short delay, and he flies back in above Sonic; a shield takes the hit instead (it is
+        // gone, and he is thrown as before)
+        if (!shield) {
+            KillTails(self);
+            if (spikes)
+                PlaySound(sfx_HitSpikes);
+            coop_death_timer = TAILS_DEATH_DELAY;
+            return -1;
+        }
+        shield = 0;
     }
 
     // Set Sonic state
@@ -2507,6 +2558,10 @@ static void Obj_Tails_Run(Sst *self) {
             Sst_Draw(self);
             break;
         }
+        if (coop_death_timer && --coop_death_timer == 0) { // (the cooperative game's hit: his death has been shown, he flies back in)
+            RespawnOutOfSight(self);
+            break;
+        }
         if ((uint16_t)(limit_btm2 + 0x100) < (uint16_t)self->y_pos.f.u) {
             // (Tails is not meant to wrap: with Sonic against the left boundary the word would put him past the right one, and he would fall and come back there over and over. The level's wraparound itself is
             // Sonic's, and stays.)
@@ -2516,6 +2571,7 @@ static void Obj_Tails_Run(Sst *self) {
             self->x_pos.f.u = back;
             self->y_pos.f.u = player->y_pos.f.u - 0x80;
             self->routine = 2;
+            coop_death_timer = 0;
             self->art_tile &= ~TILE_PRIORITY_AND;
         } else {
             Sst_MoveSprite(self);

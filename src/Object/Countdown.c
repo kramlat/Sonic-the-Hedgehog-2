@@ -60,17 +60,25 @@ static inline Scratch_Sonic *PlayerScratch(Sst *player) {
     return (Scratch_Sonic *)player->own.u8;
 }
 
+// The sidekick Tails (the second player's object) has no music of his own: as in Sonic 2 and 3, only the player's air plays the drowning music and brings the level's back
+static bool IsSidekick(const Sst *chr) {
+    return chr == SST_PLAYER_2 && chr != player;
+}
+
+// The music that goes on when a player is out of the last 12 of his air: the level's, the invincibility's or the boss's (the alpha plays the S1 music ids $82, $87 and $8C here)
+static void RestoreMusic(Sst *player) {
+    if (VsStats_Has(player, VS_INVINCIBLE))
+        PlayMusic(bgm_Invincible);
+    else if (lock_screen)
+        PlayMusic(bgm_Boss);
+    else
+        ResumeLevelMusic();
+}
+
 void Countdown_ResumeMusic(Sst *player) {
     Scratch_Sonic *p = PlayerScratch(player);
-    if (p->air <= 12) {
-        // (the alpha plays the S1 music ids $82, $87 and $8C here: the level's, the invincibility's and the boss's)
-        if (VsStats_Has(player, VS_INVINCIBLE))
-            PlayMusic(bgm_Invincible);
-        else if (lock_screen)
-            PlayMusic(bgm_Boss);
-        else
-            ResumeLevelMusic();
-    }
+    if (p->air <= 12 && !IsSidekick(player)) // (a sidekick Tails has no drowning music to end)
+        RestoreMusic(player);
     p->air = 30;
 }
 
@@ -126,6 +134,12 @@ static void Count(Sst *self, Own_Countdown *c) {
 
     if (c->drown_timer) {
         if (--c->drown_timer == 0) {
+            if (c->tails) { // a sidekick Tails drowns and comes back on his own, apart from Sonic: his air is full again
+                c->flags = 0;
+                c->bubbles_left = 0;
+                Tails_DrownRespawn(chr); // (no music to bring back: Tails had none)
+                return;
+            }
             chr->routine = 6; // dead
             return;
         }
@@ -144,10 +158,10 @@ static void Count(Sst *self, Own_Countdown *c) {
 
             const uint8_t air = p->air;
             if (air == 25 || air == 20 || air == 15) {
-                PlaySound(sfx_Warning);
+                PlaySound(sfx_Warning); // (the chime is for both: an effect clashes with nothing; it is the drowning music that has no sidekick version, two songs at once would clash)
             } else if (air <= 12) {
-                if (air == 12)
-                    PlayMusic(mus_DEZ); // (the alpha's $8A: the drowning music of the final game is $9F)
+                if (air == 12 && !IsSidekick(chr))
+                    PlayMusic(mus_Drowning); // (the final game's drowning music, $9F: the player's only, a sidekick Tails drowns without it)
                 if (--c->pause < 0) {
                     c->pause = (int8_t)c->pause_reload;
                     c->flags |= 0x8000;
@@ -158,6 +172,8 @@ static void Count(Sst *self, Own_Countdown *c) {
                 spawn_now = true;
             } else {
                 // He drowns
+                if (c->tails)
+                    Tails_ReleaseSonic(); // (a Sonic that hangs from him is let go, not drowned with him)
                 OBJ_CONTROL(chr) = 0x81;
                 PlaySound(sfx_Drown);
                 c->bubbles_left = 10;
