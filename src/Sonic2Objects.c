@@ -37,6 +37,7 @@
 #include "Object/PaletteChanger.h"
 #include "Object/EndingScenery.h"
 #include "Object/EndingPlane.h"
+#include "Object/EndingRescue.h"
 #include "Object/HTZBadniks.h"
 #include "Object/HTZBoss.h"
 #include "Object/HTZObjects.h"
@@ -383,6 +384,7 @@ const SstCode sst_object_codes[0x100] = {
 	[ObjId_EndingBird] = Obj_EndingBird,
 	[ObjId_EndingHelix] = Obj_EndingHelix,
 	[ObjId_EndingJump] = Obj_EndingJump,
+	[ObjId_EndingRescue] = Obj_EndingRescue,
 	[ObjId_FalseFloor] = Obj_NGHZRotator,
 	[ObjId_SwingingPlatform] = Obj_SwingDispatch,
 	[ObjId_Jaws] = Obj_NGHZLeaves,

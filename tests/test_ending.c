@@ -8,6 +8,9 @@
 #include "Object/EndingCutScene.h"
 #include "Object/EndingScenery.h"
 #include "Object/EndingPlane.h"
+#include "Object/EndingRescue.h"
+#include "Object/SuperSonic.h"
+#include "Object/Sonic.h"
 #include "MathUtil.h"
 #include "EnginePalette.h"
 #include "SstLoad.h"
@@ -306,7 +309,90 @@ static void EndingPlane_TailsHasHisFrameAndSuperSonicJumpsFarther(void) {
     ending_routine = EndingRun_Sonic;
 }
 
+static int Count(SstCode code) {
+    int n = 0;
+    for (int i = 0; i < SST_COUNT; i++)
+        n += sst[i].code == code;
+    return n;
+}
+
+static void ResetRescue(uint16_t run) {
+    ending_routine = run;
+    ending_plane_arrived = ending_plane_stands = false;
+    ending_hscroll = ending_vscroll = 0;
+    super_sonic_flag = false;
+    player->code = NULL;
+}
+
+static void EndingRescue_ThePlaneFliesInToA0AndTheCloudsTurn(void) {
+    const uint32_t kept = random_seed.v;
+    Make(Obj_EndingRescue, 0x13572468);
+    ResetRescue(EndingRun_Sonic);
+    Sst *p = Make(Obj_EndingRescue, 0x13572468);
+    p->code(p);
+    CHECK_EQ(p->x_pos.f.u, -0x10);
+    CHECK_EQ(p->y_pos.f.u, 0xC0);
+    int frames = 0;
+    while (!ending_plane_arrived && frames < 500) {
+        RunConductor(1);
+        frames++;
+    }
+    CHECK(ending_plane_arrived);
+    CHECK_EQ(p->x_pos.f.u, 0xA0);                    // (it stops where it is told to)
+    CHECK_EQ(p->x_vel, 0);
+    CHECK_EQ(p->y_vel, 0);
+    random_seed.v = kept;
+}
+
+static void EndingRescue_TheCharacterSitsInTheCockpitAndTheBirdsComeWhileItWaits(void) {
+    const uint32_t kept = random_seed.v;
+    ResetRescue(EndingRun_Sonic);
+    Sst *p = Make(Obj_EndingRescue, 0x13572468);
+    ResetRescue(EndingRun_Sonic);
+    p->code(p);
+    for (int i = 0; i < 400; i++)
+        RunConductor(1);
+    CHECK_EQ(player->x_pos.f.u, p->x_pos.f.u);
+    CHECK_EQ(player->y_pos.f.u, p->y_pos.f.u - 0x1C);
+    CHECK_EQ(player->anim, SonAnimId_Wait);
+    const int birds = Count(Obj_EndingBird);
+    CHECK(birds >= 1 && birds <= 0x14);
+    random_seed.v = kept;
+}
+
+static void EndingRescue_AfterTheWaitTheFramesFlyOffThenThePlaneIsShakenIntoView(void) {
+    const uint32_t kept = random_seed.v;
+    ResetRescue(EndingRun_Sonic);
+    Sst *p = Make(Obj_EndingRescue, 0x13572468);
+    ResetRescue(EndingRun_Sonic);
+    p->code(p);
+    int frames = 0;
+    while (p->routine_secondary < 4 && frames < 3000) {
+        RunConductor(1);
+        frames++;
+    }
+    CHECK_EQ(p->routine_secondary, 4);
+    CHECK_EQ(frames, 0xB0 + 1 + 0x481);               // ($B0 steps to x $A0, the one that sees it, then the wait of $480 and the one after it)
+    CHECK_EQ(p->mapping_frame, 7);
+    CHECK_EQ(p->x_pos.f.u, 0xA0 - 0x14);
+    CHECK_EQ(p->y_pos.f.u, 0xC0 - 88 + 0x14);          // (it rose half a pixel a frame for $B0 frames, and goes $14 down with the frame)
+    while (!ending_plane_stands && frames < 6000) {
+        RunConductor(1);
+        frames++;
+    }
+    CHECK(ending_plane_stands);
+    CHECK_EQ(ending_hscroll, -(0x3A + 0xC + 8 + 4 + 2 + 1 + 1));
+    CHECK_EQ(ending_vscroll, 0x88 + 0x22 + 0x10 + 8 + 4 + 2 + 2);
+    CHECK_EQ(Count(Obj_EndingHelix), 1);              // (the plane's helixes and the jump-off sprites were made)
+    CHECK_EQ(Count(Obj_EndingJump), 1);
+    CHECK_EQ(player->x_pos.f.u, 0x200);               // (the character is out of the picture: he is in the frames)
+    random_seed.v = kept;
+}
+
 void RegisterEndingTests(void) {
+    RUN_TEST(EndingRescue_ThePlaneFliesInToA0AndTheCloudsTurn);
+    RUN_TEST(EndingRescue_TheCharacterSitsInTheCockpitAndTheBirdsComeWhileItWaits);
+    RUN_TEST(EndingRescue_AfterTheWaitTheFramesFlyOffThenThePlaneIsShakenIntoView);
     RUN_TEST(EndingPlane_TheHelixFollowsThePlanesScrollAndTurnsThroughTwoFrames);
     RUN_TEST(EndingPlane_SonicJumpsOffInTwoStepsOnceThePlaneStands);
     RUN_TEST(EndingPlane_TailsHasHisFrameAndSuperSonicJumpsFarther);

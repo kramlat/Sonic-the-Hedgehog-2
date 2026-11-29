@@ -156,8 +156,8 @@ static void Tornado_Scroll(Sst *self) { // (Offset_0x030C20: the level scrolls b
 
 // The plane's mappings. With Tails alone the cockpit has Sonic (the player is Tails, on the wing, and his art window is the player's): a copy with the pilot's piece, the fourth of each frame, a 2 by 2 head
 // from Sonic's own art window (tile $780: the plane's tiles start at $500)
-static const uint8_t *Tornado_Mappings(void) {
-    if (!Tails_IsPlayer())
+const uint8_t *SFZTornado_MappingsFor(bool tails_player) { // (the ending's rescue plane uses it too: Object/EndingRescue.c)
+    if (!tails_player)
         return Mappings_SFZTornado;
     static uint8_t copy[sizeof(Mappings_SFZTornado)];
     memcpy(copy, Mappings_SFZTornado, sizeof(copy));
@@ -171,18 +171,21 @@ static const uint8_t *Tornado_Mappings(void) {
     }
     return copy;
 }
+static const uint8_t *Tornado_Mappings(void) {
+    return SFZTornado_MappingsFor(Tails_IsPlayer());
+}
 
 // Tails, the pilot, from his own art: one of his sitting frames every 8 frames, in the pre-beta's order
-static void Tornado_Pilot(Own_SFZTornado *own) {
+void SFZTornado_PilotStep(bool tails_player, uint8_t *pilot_time, uint8_t *pilot_index) {
     static const uint8_t frames[0x18] = { 0x10, 0x10, 0x10, 0x10, 0x01, 0x02, 0x03, 0x02, 0x01, 0x01, 0x10, 0x10, 0x10, 0x10, 0x01, 0x02, 0x03, 0x02, 0x01, 0x01, 0x04, 0x04, 0x01, 0x01 };
-    if ((int8_t)--own->pilot_time >= 0)
+    if ((int8_t)--*pilot_time >= 0)
         return;
-    own->pilot_time = 8;
-    uint8_t index = (uint8_t)(own->pilot_index + 1);
+    *pilot_time = 8;
+    uint8_t index = (uint8_t)(*pilot_index + 1);
     if (index >= 0x18)
         index = 0;
-    own->pilot_index = index;
-    if (Tails_IsPlayer()) { // (Tails alone: Tails is on the wing, so the pilot is Sonic, whose head is a single picture)
+    *pilot_index = index;
+    if (tails_player) { // (Tails alone: Tails is on the wing, so the pilot is Sonic, whose head is a single picture)
         Sonic_LoadPilotFrame(1);
         return;
     }
@@ -512,7 +515,7 @@ void Obj_SFZTornado(Sst *self) {
     Own_SFZTornado *own = (Own_SFZTornado *)self->own.u8;
 
     if (self->routine <= TornadoRoutine_Ending)
-        Tornado_Pilot(own); // (the pilot's frames: the plane's own routines only)
+        SFZTornado_PilotStep(Tails_IsPlayer(), &own->pilot_time, &own->pilot_index); // (the pilot's frames: the plane's own routines only)
     if (self->routine == TornadoRoutine_Init) {
         self->mappings = Tornado_Mappings();
         self->art_tile = TILE_MAP(1, 0, 0, 0, 0x500);

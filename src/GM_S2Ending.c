@@ -27,6 +27,8 @@
 
 void LevelScroll_BackgroundOff(void);
 
+#define ENDING_PLANE_HEIGHT 64
+
 enum { ArtTile_EndingFinalTornado = 0x156, ArtTile_EndingPics = 0x328, ArtTile_EndingMiniTornado = 0x493 };
 
 extern const uint8_t S2Ending_PalSonic[], S2Ending_PalTails[], S2Ending_PalBackground[]; // (Object/PaletteChanger.c has them)
@@ -57,6 +59,15 @@ static void LoadStartPalettes(void) {
         target[i] = LESWAP_16(((const uint16_t *)rom)[i]);
 }
 
+// The scroll the objects have made (Horiz_Scroll_Buf and Vscroll_Factor_FG) is the picture's: plane A moves with it
+static void ApplyScroll(void) {
+    vid_scrpos_y_dup = ending_vscroll;
+    for (int line = 0; line < SCREEN_HEIGHT; line++) {
+        hscroll_buffer[line][0] = ending_hscroll;
+        hscroll_buffer[line][1] = 0;
+    }
+}
+
 void GM_S2Ending(void) {
     StopAllSound();
     ClearPLC();
@@ -66,6 +77,12 @@ void GM_S2Ending(void) {
     VDPDisableWaterSplit();
     LevelScroll_BackgroundOff();
     ClearScreen();
+    // The planes are 64 tiles tall here (the final sets it up with 64 by 64, and the rescue plane's picture is in the rows below the screen): in the scratch plane memory, A then B
+    Plane_UseScratchAt(&screen1p.plane_a, 0);
+    Plane_UseScratchAt(&screen1p.plane_b, (size_t)PLANE_WIDTH * ENDING_PLANE_HEIGHT * 2);
+    Plane_Clear(&screen1p.plane_a);
+    Plane_Clear(&screen1p.plane_b);
+    Viewport_SetSize(SCREEN_WIDTH, SCREEN_HEIGHT, PLANE_WIDTH, ENDING_PLANE_HEIGHT);
     Sst_ResetAll();
 
     ending_routine = PickRun();
@@ -96,12 +113,18 @@ void GM_S2Ending(void) {
     for (;;) {
         vbla_routine = 0x04;
         WaitForVBla();
-        if ((gamemode & 0x7F) != GameMode_Ending)
+        if ((gamemode & 0x7F) != GameMode_Ending) {
+            Viewport_UseOwnPlanes(&screen1p);
+            Viewport_SetSize(SCREEN_WIDTH, SCREEN_HEIGHT, PLANE_WIDTH, PLANE_HEIGHT);
             return;
+        }
         frame_count++;
         ExecuteObjects();
         BuildSprites(NULL);
+        ApplyScroll();
         if (ending_credits_trigger) { // (EndgameCredits: the credits' own screen is still Sonic 1's stand-in)
+            Viewport_UseOwnPlanes(&screen1p); // (the other screens' planes and size again)
+            Viewport_SetSize(SCREEN_WIDTH, SCREEN_HEIGHT, PLANE_WIDTH, PLANE_HEIGHT);
             gamemode = GameMode_Credits;
             return;
         }

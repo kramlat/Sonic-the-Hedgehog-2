@@ -22,6 +22,8 @@ extern int16_t ending_vscroll;       // (Vscroll_Factor_FG)
 
 /// The ending's first object: the pictures' routine, as EndingSequence makes it (routine 6, the wait of $60 frames, or $100 and the pictures skipped for Tails alone)
 Sst *EndingCutScene_Start(void);
+/// Clears plane A and draws the plane's picture on it, below the screen (the rescue plane's start)
+void EndingCutScene_DrawPlanePicture(void);
 void Obj_EndingCutScene(Sst *self);
 
 /// The picture the cut scene draws next (0-3); 4 when all are shown

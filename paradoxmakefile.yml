@@ -916,6 +916,7 @@ sources:
   - "src/Object/EndingCutScene.c"
   - "src/Object/EndingScenery.c"
   - "src/Object/EndingPlane.c"
+  - "src/Object/EndingRescue.c"
   - "src/GM_S2Ending.c"
   - "src/Object/HTZObjects.c"
   - "src/Object/DiagSpring.c"
