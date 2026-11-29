@@ -7,6 +7,7 @@
 #include "Object/PaletteChanger.h"
 #include "Object/EndingCutScene.h"
 #include "Object/EndingScenery.h"
+#include "Object/EndingPlane.h"
 #include "MathUtil.h"
 #include "EnginePalette.h"
 #include "SstLoad.h"
@@ -239,7 +240,76 @@ static void EndingScenery_TheBirdsFlapEverySixFrames(void) {
     random_seed.v = kept;
 }
 
+static void EndingPlane_TheHelixFollowsThePlanesScrollAndTurnsThroughTwoFrames(void) {
+    Sst *h = Make(Obj_EndingHelix, 0);
+    ending_hscroll = -10;
+    ending_vscroll = 5;
+    h->code(h);                         // (the set-up)
+    h->code(h);
+    CHECK_EQ(h->x_pos.f.u, 0x10F - 10);
+    CHECK_EQ(h->y_pos.f.u, 0x15E - 5);
+    bool seen5 = false, seen6 = false;
+    for (int i = 0; i < 8; i++) {
+        h->code(h);
+        seen5 |= h->mapping_frame == 5;
+        seen6 |= h->mapping_frame == 6;
+    }
+    CHECK(seen5 && seen6);
+    ending_hscroll = ending_vscroll = 0;
+}
+
+static void EndingPlane_SonicJumpsOffInTwoStepsOnceThePlaneStands(void) {
+    ending_routine = EndingRun_Sonic;
+    ending_plane_stands = false;
+    Sst *j = Make(Obj_EndingJump, 0);
+    j->code(j);
+    CHECK_EQ(j->mapping_frame, 0xC);
+    ending_hscroll = 7;
+    j->code(j);
+    CHECK_EQ(j->x_pos.f.u, 0xE8 + 7);                // (it goes with the plane)
+    ending_hscroll = 0;
+    ending_plane_stands = true;
+    j->code(j);
+    j->code(j);                                      // (the first step at once)
+    CHECK_EQ(j->mapping_frame, 0xD);
+    const int16_t x1 = j->x_pos.f.u, y1 = j->y_pos.f.u;
+    for (int i = 0; i < 4; i++)
+        j->code(j);
+    CHECK_EQ(j->mapping_frame, 0xD);                 // (four frames between)
+    j->code(j);
+    CHECK_EQ(j->mapping_frame, 0xE);
+    CHECK_EQ(j->x_pos.f.u, x1 - 0x44);
+    CHECK_EQ(j->y_pos.f.u, y1 - 0x38);
+    for (int i = 0; i < 6; i++)
+        j->code(j);
+    CHECK_EQ(j->routine, 6);
+    ending_plane_stands = false;
+}
+
+static void EndingPlane_TailsHasHisFrameAndSuperSonicJumpsFarther(void) {
+    ending_routine = EndingRun_Tails;
+    Sst *t = Make(Obj_EndingJump, 0);
+    t->code(t);
+    CHECK_EQ(t->mapping_frame, 0xF);
+    CHECK_EQ(((t->art_tile >> 13) & 3), 1);          // (palette line 1)
+    ending_routine = EndingRun_SuperSonic;
+    ending_plane_stands = true;
+    Sst *s = Make(Obj_EndingJump, 0);
+    s->code(s);
+    s->code(s);
+    s->code(s);
+    const int16_t x1 = s->x_pos.f.u;
+    for (int i = 0; i < 5; i++)
+        s->code(s);
+    CHECK_EQ(s->x_pos.f.u, x1 - 0x50);
+    ending_plane_stands = false;
+    ending_routine = EndingRun_Sonic;
+}
+
 void RegisterEndingTests(void) {
+    RUN_TEST(EndingPlane_TheHelixFollowsThePlanesScrollAndTurnsThroughTwoFrames);
+    RUN_TEST(EndingPlane_SonicJumpsOffInTwoStepsOnceThePlaneStands);
+    RUN_TEST(EndingPlane_TailsHasHisFrameAndSuperSonicJumpsFarther);
     RUN_TEST(EndingScenery_TheCloudsRiseFromTheBottomEdgeAndGoWhenAboveTheScreen);
     RUN_TEST(EndingScenery_TheCloudsTurnLeftAtTheSpeedTheyRoseWhenThePlaneHasArrived);
     RUN_TEST(EndingScenery_ABirdFliesInHoversAndLeavesToTheLeft);

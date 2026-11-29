@@ -36,6 +36,7 @@
 #include "Object/BrassEggman.h"
 #include "Object/PaletteChanger.h"
 #include "Object/EndingScenery.h"
+#include "Object/EndingPlane.h"
 #include "Object/HTZBadniks.h"
 #include "Object/HTZBoss.h"
 #include "Object/HTZObjects.h"
@@ -380,6 +381,8 @@ const SstCode sst_object_codes[0x100] = {
 	[ObjId_PaletteChanger] = Obj_PaletteChanger, // (the final's palette changing handler, : the ending's and the title's)
 	[ObjId_EndingClouds] = Obj_EndingClouds,
 	[ObjId_EndingBird] = Obj_EndingBird,
+	[ObjId_EndingHelix] = Obj_EndingHelix,
+	[ObjId_EndingJump] = Obj_EndingJump,
 	[ObjId_FalseFloor] = Obj_NGHZRotator,
 	[ObjId_SwingingPlatform] = Obj_SwingDispatch,
 	[ObjId_Jaws] = Obj_NGHZLeaves,

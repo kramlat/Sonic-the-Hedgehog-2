@@ -16,6 +16,9 @@ extern bool ending_credits_trigger;  // (the cut scene has finished: the credits
 extern bool ending_palcycle_flag;    // (the logo's palette cycle runs from the pictures' end)
 extern bool ending_controls_locked;  // (the characters do not answer the pad)
 extern bool ending_plane_arrived;    // (the plane has come to its place: the clouds go left; CutScene objoff_34)
+extern bool ending_plane_stands;     // (the plane's status bit p1_standing: it has come to rest and Sonic and Tails jump off)
+extern int16_t ending_hscroll;       // (Horiz_Scroll_Buf: plane A's scroll as the game moves it, which the plane's pieces follow)
+extern int16_t ending_vscroll;       // (Vscroll_Factor_FG)
 
 /// The ending's first object: the pictures' routine, as EndingSequence makes it (routine 6, the wait of $60 frames, or $100 and the pictures skipped for Tails alone)
 Sst *EndingCutScene_Start(void);
