@@ -403,7 +403,7 @@ static Sst *SpawnPiece(int frame, bool digit, int x, int y) { // loc_31DD6 and t
     o->priority = 1 * 0x80;
     o->x_pos.f.u = (int16_t)x;
     o->y_pos.f.u = (int16_t)y;
-    o->own.u16[1] = 0x3C;
+    o->own.u16[1] = 0x46;
     o->own.u8[0] = digit ? 1 : 0;
     return o;
 }
@@ -575,7 +575,7 @@ void Obj_SS4Emblem(Sst *self) {
             self->art_tile = TILE_MAP(0, 2, 0, 0, ArtTile_SS4WingsHand); // (a round Miles won: the other palette line, loc_31BA2)
         self->x_pos.f.u = 0x80;
         self->y_pos.f.u = (int16_t)y;
-        self->own.u16[1] = 0x3C;
+        self->own.u16[1] = 0x46;
         self->own.u16[2] = (uint16_t)y; // the place it bobs about
         if (hand && fail)
             self->render_flags |= SST_RENDER_Y_FLIP;
@@ -673,10 +673,10 @@ static void EndGate(void) {
     if (failed) {
         SpawnSentence(3, 0x5E, 0x68);
         end_state = 4;
-        end_timer = 0x3C; // (loc_31C5E: the emblem is gone, the music stops, the stage is over)
+        end_timer = 0x46 + 0x30; // (the final: the hand and words stay $46 frames, then $30 more before the rings are checked and the stage ends: Obj5A_Handshake, Obj5A_RingCheckTrigger)
     } else {
         SpawnSentence(2, 0x74, 0x68);
-        pass_pending = 0x3C;
+        pass_pending = 0x46;
         end_state = 0;
     }
 }
