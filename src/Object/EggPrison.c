@@ -1,4 +1,5 @@
 #include "Object/EggPrison.h"
+#include "Object/SuperSonic.h"
 #include "SstLoad.h"
 #include "ObjectSst.h"
 #include "Object.h"
@@ -62,6 +63,7 @@ static void Egg_Setup(Sst *self, int i) {
 
 // Routine 0: the capsule makes the other three, and puts the art in
 static void Egg_Init(Sst *self) {
+    SuperSonic_EndZone(); // (the egg prison is the end zone too: see SuperSonic.h)
     Own_EggPrison *own = (Own_EggPrison *)self->own.u8;
     VDP_SeekVRAM((size_t)EGG_ART_TILE * 32);
     NemDec(Art_EggPrison);

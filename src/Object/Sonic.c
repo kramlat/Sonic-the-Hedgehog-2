@@ -137,6 +137,60 @@ void SuperSonic_Set(bool on) {
     sonspeed_dec = on ? 0x100 : 0x80;
 }
 
+// The levels' transformation (SuperSonic.h)
+bool super_transform_locked;
+static uint8_t super_ring_timer;
+
+bool SuperSonic_CanGo(void) {
+    return !super_sonic_flag && !super_transform_locked && rings >= 50 && emeralds == 7 && !Tails_IsPlayer() && !debug_use && (gamemode & 0x7F) == GameMode_Level;
+}
+
+void SuperSonic_Go(void) {
+    SuperSonic_Set(true);
+    invincibility = true; // (with no timer: it ends with the transformation)
+    super_ring_timer = 60;
+    PlaySound(sfx_SuperTransform);
+    PlayMusic(mus_Super);
+}
+
+void SuperSonic_Detransform(void) {
+    SuperSonic_Set(false);
+    if (shoes) { // (the speed shoes' speeds, if they are still on)
+        sonspeed_max = 0xC00;
+        sonspeed_acc = 0x18;
+        sonspeed_dec = 0x80;
+    }
+    invincibility = false;
+    super_ring_timer = 0;
+    ResumeLevelMusic();
+}
+
+void SuperSonic_Tick(void) {
+    if (!super_sonic_flag || (gamemode & 0x7F) != GameMode_Level)
+        return;
+    if (--super_ring_timer != 0)
+        return;
+    super_ring_timer = 60;
+    if (rings > 0) {
+        rings--;
+        ring_count = true;
+    }
+    if (rings == 0)
+        SuperSonic_Detransform();
+}
+
+void SuperSonic_EndZone(void) {
+    if (super_sonic_flag)
+        SuperSonic_Detransform();
+    super_transform_locked = true;
+}
+
+void SuperSonic_LevelStart(void) {
+    super_sonic_flag = false;
+    super_transform_locked = false;
+    super_ring_timer = 0;
+}
+
 // Sonic's wait animations that get him up: the alpha plays 10 and 11 when he is moved after standing a long time
 #define SONIC_ANIM_GETUP1 0x0A
 #define SONIC_ANIM_GETUP2 0x0B
@@ -1596,6 +1650,10 @@ Sonic_AngledRollSpeed:;
 static void Sonic_JumpHeight(Sst *self) {
     Scratch_Sonic* scratch = (Scratch_Sonic *)self->own.u8;
 
+    if (scratch->jumping && (jpad1_press2 & (JPAD_A | JPAD_B | JPAD_C)) && SuperSonic_CanGo()) { // (a second press in the air: Sonic 3's double jump)
+        SuperSonic_Go();
+        return;
+    }
     if (scratch->jumping) {
         // Get minimum jump speed and apply if ABC isn't held
         int16_t spd = ((self->status & SST_PSTATUS_UNDERWATER) != 0) ? -0x200 : -0x400;
@@ -2304,6 +2362,7 @@ void Obj_Sonic(Sst *self) {
     case 0: // Initialiation
         // Increment routine
         self->routine += 2;
+        SuperSonic_LevelStart();
 
         // Initialize collision size
         self->y_radius = SONIC_HEIGHT;
@@ -2422,6 +2481,8 @@ void Obj_Sonic(Sst *self) {
             self->y_pos.f.u &= level_screen_y_wrap;
 
         // Handle general player state stuff
+        if (self == player)
+            SuperSonic_Tick();
         Sonic_Display(self);
         Sonic_RecordPosition(self);
         Sonic_Water(self);

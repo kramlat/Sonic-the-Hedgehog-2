@@ -1,4 +1,5 @@
 #include "Object/Signpost.h"
+#include "Object/SuperSonic.h"
 #include "SstLoad.h"
 extern uint8_t true_two_player; // (Game.h: the versus play)
 void Obj_Ring(Sst *self);
@@ -63,6 +64,7 @@ void Obj_Signpost(Sst *self) {
         if (true_two_player) { // the versus play: each player passes it on his own, the first one sets it spinning
             if (VsEndPanel_Update(self)) {
                 PlaySound(sfx_Signpost);
+                SuperSonic_EndZone();
                 SplitScreen_LockCameras(self->x_pos.f.u, self->width_pixels);
                 self->routine = 4;
             }
@@ -73,6 +75,7 @@ void Obj_Signpost(Sst *self) {
             // Start spinning
             PlaySound(sfx_Signpost);
             time_count = false;
+            SuperSonic_EndZone(); // (the end zone: a Super Sonic is a Sonic again and nothing transforms him until the next stage)
             SplitScreen_LockCameras(self->x_pos.f.u, self->width_pixels); // (the views the sign is in)
             self->routine += 2;
         }
