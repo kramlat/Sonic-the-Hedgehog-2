@@ -625,12 +625,12 @@ static void StartCheck(int kind) {
 
 bool SS4Stage_PadLocked(void) { return pad_locked; }
 
+extern const uint8_t S2Palette_SSFinalEmerald[]; // (the final's "SS Emerald.bin": three words a stage, loc_35F76 puts them in line 4's colours 11 to 13)
+
 static void EmeraldColours(void) {
-    static const uint16_t colours[7][3] = {
-        { 0xEA, 0xC6, 0x82 }, { 0xAEE, 0xCE, 0x8A }, { 0xA6E, 0x0E, 0x0A }, { 0xEAE, 0xE6E, 0xE4E }, { 0xE6A, 0xC08, 0x806 }, { 0xEE8, 0xEC0, 0xE80 }, { 0xCCC, 0xAAA, 0x888 },
-    };
+    const uint8_t *p = S2Palette_SSFinalEmerald + (stage_number % 7) * 6;
     for (int i = 0; i < 3; i++)
-        dry_palette[3][11 + i] = colours[stage_number % 7][i];
+        dry_palette[3][11 + i] = (uint16_t)((p[i * 2] << 8) | p[i * 2 + 1]);
 }
 
 void Obj_SS4Emerald(Sst *self) {

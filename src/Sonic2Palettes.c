@@ -6,6 +6,7 @@
 #include "Resource/S2Palette/SpecialStage.h"
 #include "Resource/S2Palette/SSB4Main.h"
 #include "Resource/S2Palette/SSB4Stage1.h"
+#include "Resource/S2Palette/SSFinalEmerald.h"
 #include "Resource/S2Palette/SSB4Stage2.h"
 #include "Resource/S2Palette/SSB4Stage3.h"
 #include "Resource/S2Palette/SSB4Stage4.h"
