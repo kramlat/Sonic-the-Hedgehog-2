@@ -33,6 +33,7 @@ void RegisterDrowningTests(void);
 void RegisterCoopTailsTests(void);
 void RegisterHPZTrolleyTests(void);
 void RegisterBrassEggmanTests(void);
+void RegisterEndingTests(void);
 void RegisterHTZObjectTests(void);
 void RegisterCameraTests(void);
 void RegisterRenderFlagsTests(void);
@@ -96,6 +97,7 @@ int main(void) {
     RegisterCoopTailsTests();
     RegisterHPZTrolleyTests();
     RegisterBrassEggmanTests();
+    RegisterEndingTests();
     printf("Hill Top object tests:\n");
     RegisterHTZObjectTests();
     printf("Dust Hill object tests:\n");

@@ -34,6 +34,7 @@
 #include "Object/HPZSpinner.h"
 #include "Object/HPZTrolley.h"
 #include "Object/BrassEggman.h"
+#include "Object/PaletteChanger.h"
 #include "Object/HTZBadniks.h"
 #include "Object/HTZBoss.h"
 #include "Object/HTZObjects.h"
@@ -375,6 +376,7 @@ const SstCode sst_object_codes[0x100] = {
 	[0xFE] = Obj_HPZSpinner, // (Hidden Palace's spinner: a slot near the end that nothing else uses)
 	[0xFC] = Obj_HPZTrolley, // (Hidden Palace's cable trolley: a slot near the end that nothing else uses)
 	[0xFB] = Obj_BrassEggman, // (Hidden Palace's boss, the Brass Eggman: a slot near the end that nothing else uses)
+	[ObjId_PaletteChanger] = Obj_PaletteChanger, // (the final's palette changing handler, : the ending's and the title's)
 	[ObjId_FalseFloor] = Obj_NGHZRotator,
 	[ObjId_SwingingPlatform] = Obj_SwingDispatch,
 	[ObjId_Jaws] = Obj_NGHZLeaves,
