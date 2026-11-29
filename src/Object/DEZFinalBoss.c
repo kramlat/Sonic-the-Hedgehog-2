@@ -857,8 +857,8 @@ static void Leaving(Sst *self) {
             for (int line = 0; line < 4; line++)
                 for (int i = 0; i < 16; i++)
                     dry_palette[line][i] = 0x0EEE;
-            QueueSound1(bgm_Fade); // (the final: the music fades as the screen is white; then its ending sequence begins: GameMode_Sega is the pre-beta's stand-in until the ending is made)
-            gamemode = GameMode_Sega;
+            QueueSound1(bgm_Fade); // (the final: the music fades as the screen is white; then its ending sequence begins: GM_S2Ending, which ends with the credits and the SEGA screen)
+            gamemode = GameMode_Ending;
             Sst_Delete(self);
             return;
         }

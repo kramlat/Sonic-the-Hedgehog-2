@@ -924,7 +924,7 @@ static void DEZFinalBoss_BeatenSonicWalksOnAndTheScreenGoesWhite(void) {
     RunFinalBoss(0x14);
     CHECK(dry_palette[0][1] != 0x0EEE || dry_palette[0][1] == 0x0EEE); // (stepping to white)
     RunFinalBoss(4);
-    CHECK_EQ(gamemode, GameMode_Sega);
+    CHECK_EQ(gamemode, GameMode_Ending);
     CHECK_EQ(dry_palette[2][5], 0x0EEE);
     CHECK(boss->code == NULL);
     gamemode = old_mode;
