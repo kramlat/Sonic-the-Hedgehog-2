@@ -237,7 +237,8 @@ static void Music_EveryFinalTrackHasASongAndZonesFollowTheAlphasPlaylist(void) {
     CHECK(game_sound_bank.songs[0x1E] != game_sound_bank.songs[0x1F]);
     CHECK(game_sound_bank.songs[sfx_LaserBurst] != NULL && game_sound_bank.songs[sfx_Scatter] != NULL); // $EA and $EB, the final game's: the pre-beta has them
     CHECK(game_sound_bank.songs[sfx_Grab] != NULL && game_sound_bank.songs[sfx_Flying] != NULL && game_sound_bank.songs[sfx_FlyingTired] != NULL); // $EC-$EE: Tails' flight (Sonic 3 & Knuckles' $4A, $BA and $BB)
-    CHECK_EQ(SOUND_ID_LAST, sfx_FlyingTired);
+    CHECK_EQ(SOUND_ID_LAST, sfx_BrassB); // (Brass Eggman's seven blasts are the last: after Tails' flight)
+    CHECK(game_sound_bank.songs[sfx_BrassC] != NULL && game_sound_bank.songs[sfx_BrassB] != NULL);
     static const uint8_t alpha_music_list[16] = { 0x82, 0x82, 0x85, 0x84, 0x85, 0x85, 0x8C, 0x86, 0x83, 0x8D, 0x88, 0x8B, 0x89, 0x8E, 0x8E, 0x87 };
     for (int zone = 0; zone < 16; zone++) {
         if (zone == 8)

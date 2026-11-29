@@ -10,6 +10,10 @@
 
 void Obj_DHZBoss(Sst *self);
 
+// A loose rock of the boss's ceiling (an object of the same code), for another boss to drop: where, whether it is harmless, the art's tile and the height it is gone below (0: its own); and the rocks' eight tiles to VRAM
+Sst *DHZBoss_MakeRock(int16_t x, int16_t y, bool harmless, uint16_t art_tile, int16_t delete_y);
+void DHZBoss_LoadRockArt(uint16_t art_tile);
+
 // DynResize_DHz of act 2: the arena at the end (the events of the alpha: nothing in act 1)
 void DHZBoss_Events(void);
 

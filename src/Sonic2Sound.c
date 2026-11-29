@@ -108,6 +108,20 @@
 #include "Resource/Music/S2Sfx_B1_json.h"
 #include "Resource/Music/S2Sfx_B2.h"
 #include "Resource/Music/S2Sfx_B2_json.h"
+#include "Resource/Music/S2Sfx_BrassC.h"
+#include "Resource/Music/S2Sfx_BrassC_json.h"
+#include "Resource/Music/S2Sfx_BrassD.h"
+#include "Resource/Music/S2Sfx_BrassD_json.h"
+#include "Resource/Music/S2Sfx_BrassE.h"
+#include "Resource/Music/S2Sfx_BrassE_json.h"
+#include "Resource/Music/S2Sfx_BrassF.h"
+#include "Resource/Music/S2Sfx_BrassF_json.h"
+#include "Resource/Music/S2Sfx_BrassG.h"
+#include "Resource/Music/S2Sfx_BrassG_json.h"
+#include "Resource/Music/S2Sfx_BrassA.h"
+#include "Resource/Music/S2Sfx_BrassA_json.h"
+#include "Resource/Music/S2Sfx_BrassB.h"
+#include "Resource/Music/S2Sfx_BrassB_json.h"
 #include "Resource/Music/S2Sfx_B3.h"
 #include "Resource/Music/S2Sfx_B3_json.h"
 #include "Resource/Music/S2Sfx_B4.h"
@@ -372,6 +386,13 @@ static const uint8_t *const sound_table[0x100] = {
     [sfx_Grab] = S2Sfx_F6,
     [sfx_Flying] = S2Sfx_F7,
     [sfx_FlyingTired] = S2Sfx_F8,
+    [sfx_BrassC] = S2Sfx_BrassC,
+    [sfx_BrassD] = S2Sfx_BrassD,
+    [sfx_BrassE] = S2Sfx_BrassE,
+    [sfx_BrassF] = S2Sfx_BrassF,
+    [sfx_BrassG] = S2Sfx_BrassG,
+    [sfx_BrassA] = S2Sfx_BrassA,
+    [sfx_BrassB] = S2Sfx_BrassB,
 };
 
 static const char *const sound_table_json[0x100] = {
@@ -496,6 +517,13 @@ static const char *const sound_table_json[0x100] = {
     [sfx_Grab] = S2Sfx_F6_json,
     [sfx_Flying] = S2Sfx_F7_json,
     [sfx_FlyingTired] = S2Sfx_F8_json,
+    [sfx_BrassC] = S2Sfx_BrassC_json,
+    [sfx_BrassD] = S2Sfx_BrassD_json,
+    [sfx_BrassE] = S2Sfx_BrassE_json,
+    [sfx_BrassF] = S2Sfx_BrassF_json,
+    [sfx_BrassG] = S2Sfx_BrassG_json,
+    [sfx_BrassA] = S2Sfx_BrassA_json,
+    [sfx_BrassB] = S2Sfx_BrassB_json,
 };
 
 // Every song runs on driver version 1's coordination flags, converted from the sources' own. The songs the final game keeps compressed (every one but the 1-up, game over and emerald jingles) have Sonic 2's tempo
@@ -677,6 +705,13 @@ static const SoundInspectEntry inspect_entries[] = {
     INSPECT_ENTRY(sfx_Grab, 0, "Grab (Tails carries Sonic)"),
     INSPECT_ENTRY(sfx_Flying, 0, "Tails flying"),
     INSPECT_ENTRY(sfx_FlyingTired, 0, "Tails flying (tired)"),
+    INSPECT_ENTRY(sfx_BrassC, 0, "Brass Eggman trumpet C"),
+    INSPECT_ENTRY(sfx_BrassD, 0, "Brass Eggman trumpet D"),
+    INSPECT_ENTRY(sfx_BrassE, 0, "Brass Eggman trumpet E"),
+    INSPECT_ENTRY(sfx_BrassF, 0, "Brass Eggman trumpet F"),
+    INSPECT_ENTRY(sfx_BrassG, 0, "Brass Eggman trumpet G"),
+    INSPECT_ENTRY(sfx_BrassA, 0, "Brass Eggman trumpet A"),
+    INSPECT_ENTRY(sfx_BrassB, 0, "Brass Eggman trumpet B"),
 };
 
 const SoundBank game_sound_bank = {

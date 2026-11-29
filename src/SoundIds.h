@@ -128,6 +128,8 @@ enum SoundID {
 	sfx_Grab, // $F5 (Tails grabs Sonic: $4A)
 	sfx_Flying, // $F6 (Tails flying: $BA)
 	sfx_FlyingTired, // $F7 (Tails flying, tired: $BB)
+	// Brass Eggman's seven trumpet blasts, the do re mi scale (tools/brass_trumpet_sfx.pl): C, D, E, F, G, A, B (C4 to B4); what each does is the boss's (HPZBrassEggman)
+	sfx_BrassC, sfx_BrassD, sfx_BrassE, sfx_BrassF, sfx_BrassG, sfx_BrassA, sfx_BrassB,
 
 	bgm_Fade = 0xF9,
 	sfx_Sega,
@@ -136,7 +138,7 @@ enum SoundID {
 	bgm_Stop,
 
 	// The last sound the sound test can reach
-	SOUND_ID_LAST = sfx_FlyingTired,
+	SOUND_ID_LAST = sfx_BrassB,
 
 	// Sonic 1's names, for the code shared with it: what plays for each
 	bgm_GHZ = mus_VsResults, // (the first music)

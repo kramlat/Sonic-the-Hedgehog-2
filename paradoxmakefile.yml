@@ -502,6 +502,8 @@ resources:
   - "Art/HPZSpikeBall"   # (tools/import_hpz_spikeball.pl)
   - "Art/HPZSpinner"        # (tools/import_hpz_spinner.pl)
   - "Art/HPZTrolley"       # (tools/import_hpz_trolley.pl)
+  - "Art/BrassEggman"      # (tools/import_brass_eggman.pl)
+  - "Art/BossFlame"        # (the bosses' shared flame, tools/import_brass_eggman.pl)
   - "Art/TitleFMain"    # the final title screen's art (tools/import_s2final_title.pl)
   - "Art/TitleFSprites"
   - "Art/TitleFMenu"
@@ -881,6 +883,7 @@ sources:
   - "src/Object/HPZObjects.c"
   - "src/Object/HPZSpinner.c"
   - "src/Object/HPZTrolley.c"
+  - "src/Object/BrassEggman.c"
   - "src/Object/HTZObjects.c"
   - "src/Object/DiagSpring.c"
   - "src/Object/CPZTubes.c"
@@ -970,6 +973,8 @@ mappings_SonicTheHedgehog2:
   - "Mappings/HPZSwing"   # (tools/make_hpz_swing.pl)
   - "Mappings/HPZSpinner"     # (tools/import_hpz_spinner.pl)
   - "Mappings/HPZTrolley"    # (tools/import_hpz_trolley.pl)
+  - "Mappings/BrassEggman"   # (tools/import_brass_eggman.pl)
+  - "Mappings/BossFlame"
   - "Mappings/TitleIntro"
   - "Mappings/TitleMenuF"
   - "Mappings/Booster"
@@ -1239,6 +1244,13 @@ songs:
   - {file: "sfx/B0 - Final.jsonc", name: S2Sfx_B0}
   - {file: "sfx/B1 - Final.jsonc", name: S2Sfx_B1}
   - {file: "sfx/B2 - Final.jsonc", name: S2Sfx_B2}
+  - {file: "sfx/Brass 1 - Trumpet C4.jsonc", name: S2Sfx_BrassC}
+  - {file: "sfx/Brass 2 - Trumpet D4.jsonc", name: S2Sfx_BrassD}
+  - {file: "sfx/Brass 3 - Trumpet E4.jsonc", name: S2Sfx_BrassE}
+  - {file: "sfx/Brass 4 - Trumpet F4.jsonc", name: S2Sfx_BrassF}
+  - {file: "sfx/Brass 5 - Trumpet G4.jsonc", name: S2Sfx_BrassG}
+  - {file: "sfx/Brass 6 - Trumpet A4.jsonc", name: S2Sfx_BrassA}
+  - {file: "sfx/Brass 7 - Trumpet B4.jsonc", name: S2Sfx_BrassB}
   - {file: "sfx/B3 - Final.jsonc", name: S2Sfx_B3}
   - {file: "sfx/B4 - Final.jsonc", name: S2Sfx_B4}
   - {file: "sfx/B5 - Final.jsonc", name: S2Sfx_B5}

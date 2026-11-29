@@ -174,6 +174,35 @@ static void Boss_Parts(Sst *self, Own_DHZBoss *own) {
         own->front_speed = 0;
 }
 
+// A rock that comes loose (shared with the Brass Eggman's earthquake): at x, y, harmless (frame $D, no collision) or dangerous (frame $14, collision $B1), from the art at `art_tile`; it falls and is gone below
+// `delete_y` (0: Dust Hill's own, $6F0)
+Sst *DHZBoss_MakeRock(int16_t x, int16_t y, bool harmless, uint16_t art_tile, int16_t delete_y) {
+    Sst *rock = Sst_Allocate();
+    if (rock == NULL)
+        return NULL;
+    rock->code = sst_object_codes[ObjId_DHZBoss];
+    rock->routine = Boss_Rock;
+    rock->x_pos.f.u = x;
+    rock->y_pos.f.u = y;
+    rock->mappings = Mappings_DHZBoss;
+    rock->art_tile = TILE_MAP(0, 0, 0, 0, art_tile);
+    rock->render_flags |= SST_RENDER_LEVEL;
+    rock->priority = 3 * 0x80;
+    rock->mapping_frame = 0x0D;
+    rock->own.s16[0] = delete_y;
+    if (!harmless) {
+        rock->mapping_frame = 0x14;
+        rock->collision_flags = 0xB1; // (Beta 4 numbering of Touch_Sizes: the pre-beta's $AD)
+    }
+    return rock;
+}
+
+// The rocks' eight tiles to VRAM at `art_tile`
+void DHZBoss_LoadRockArt(uint16_t art_tile) {
+    VDP_SeekVRAM((size_t)art_tile * 0x20);
+    VDP_WriteVRAM(Art_DHZBossRock, sizeof(Art_DHZBossRock));
+}
+
 // Offset_0x02C902: a rock comes loose at a random place along the arena: every $20 frames a dangerous one (frame $14, collision $AD), and every eighth frame in between a harmless one (frame $D, no collision)
 static void Boss_DropRock(void) {
     const uint8_t f = (uint8_t)(frame_count & 0x1F);
@@ -187,22 +216,7 @@ static void Boss_DropRock(void) {
     do {
         x = (int16_t)((RandomNumber() & 0x1FF) + 0x20F0);
     } while (x > 0x2230);
-    Sst *rock = Sst_Allocate();
-    if (rock == NULL)
-        return;
-    rock->code = sst_object_codes[ObjId_DHZBoss];
-    rock->routine = Boss_Rock;
-    rock->x_pos.f.u = x;
-    rock->y_pos.f.u = 0x5F0;
-    rock->mappings = Mappings_DHZBoss;
-    rock->art_tile = TILE_MAP(0, 0, 0, 0, ArtTile_DHZBossRock);
-    rock->render_flags |= SST_RENDER_LEVEL;
-    rock->priority = 3 * 0x80;
-    rock->mapping_frame = 0x0D;
-    if (!harmless) {
-        rock->mapping_frame = 0x14;
-        rock->collision_flags = 0xB1; // (Beta 4 numbering of Touch_Sizes: the pre-beta's $AD)
-    }
+    DHZBoss_MakeRock(x, 0x5F0, harmless, ArtTile_DHZBossRock, 0);
 }
 
 // Offset_0x02C976 (and Offset_0x02C9AC): the hit (a flash of $20 frames (Beta 4's; the pre-beta's $40), or the wreck when the hits are out) and Robotnik's face at the first frame of a flash
@@ -453,7 +467,7 @@ void Obj_DHZBoss(Sst *self) {
     case Boss_Rock: // a rock that has come loose from the ceiling: it falls, a little less quickly than things usually do ($38 down and $28 back up a frame)
         Sst_MoveSprite(self);
         self->y_vel -= 0x28;
-        if (self->y_pos.f.u > 0x6F0)
+        if (self->y_pos.f.u > (self->own.s16[0] ? self->own.s16[0] : 0x6F0))
             Sst_Delete(self);
         else
             Sst_Draw(self);
