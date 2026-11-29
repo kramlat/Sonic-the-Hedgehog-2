@@ -73,6 +73,7 @@ static int pass_pending;     // a checkpoint was passed: frames until the next o
 static bool pad_locked;
 static int end_timer, end_state;
 static uint16_t ss_frames; // the stage's own frame counter (the level's `$FFFFFE0F`)
+static uint8_t star_1, star_2; // (PalCycle_SS's two star counters)
 static int prev_segment = -1, cur_segment = -1; // the segment shown now and the one before it ()
 
 // The rings that the stage asks for at each of its checks, four for each stage (the last is unused: three checks and the emerald's is the third): the final game's two tables, SpecialStage_RingReq_Team (Sonic and Tails) and
@@ -111,6 +112,8 @@ void SS4Stage_Begin(int stage, bool versus_play) {
     memset(pad_history, 0, sizeof(pad_history));
     miles_wait = 0;
     started = over = emerald = false;
+    star_1 = 0;
+    star_2 = 4;
     if (getenv("SONIC2_SS_CHEAT") != NULL) // (a check of the end: plenty of rings)
         w2.rings[0] = (uint16_t)atoi(getenv("SONIC2_SS_CHEAT"));
     speed_word = 0x0C;
@@ -177,8 +180,18 @@ static void PaletteFlash(const SSDisplay *d) {
     }
 }
 
+// PalCycle_SS (the final's): every fourth frame the two twinkling stars of the background (line 0, colours 14 and 15) take the next of eight greys; the second star is four steps on
+static void StarCycle(void) {
+    static const uint16_t stars[8] = { 0xEEE, 0xCCC, 0xAAA, 0x888, 0x888, 0xAAA, 0xCCC, 0xEEE };
+    if ((ss_frames & 3) != 0)
+        return;
+    dry_palette[0][14] = stars[star_1++ & 7];
+    dry_palette[0][15] = stars[star_2++ & 7];
+}
+
 void SS4Stage_Frame(const SSDisplay *d) {
     ss_frames++;
+    StarCycle();
     PaletteFlash(d);
     wrld.period_less = d->period_less;
     w2.frame_four = d->frame == 4;
