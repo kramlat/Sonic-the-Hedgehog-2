@@ -918,6 +918,8 @@ sources:
   - "src/Object/EndingPlane.c"
   - "src/Object/EndingRescue.c"
   - "src/GM_S2Ending.c"
+  - "src/GM_S2Credits.c"
+  - "src/Sonic2CreditsData.c"
   - "src/Object/HTZObjects.c"
   - "src/Object/DiagSpring.c"
   - "src/Object/CPZTubes.c"

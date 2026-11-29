@@ -21,6 +21,7 @@
 #include "MathUtil.h"
 #include "Backend/VDP.h"
 #include "Object/EndingCutScene.h"
+#include "GM_S2Credits.h"
 
 #include "Resource/Art/EndingFinalTornado.h"
 #include "Resource/Art/EndingPics.h"
@@ -144,10 +145,10 @@ void GM_S2Ending(void) {
         ExecuteObjects();
         BuildSprites(NULL);
         ApplyScroll();
-        if (ending_credits_trigger) { // (EndgameCredits: the credits' own screen is still Sonic 1's stand-in)
-            Viewport_UseOwnPlanes(&screen1p); // (the other screens' planes and size again)
+        if (ending_credits_trigger) { // (EndgameCredits: the credits, then the SEGA screen)
+            S2Credits_Run();
+            Viewport_UseOwnPlanes(&screen1p);
             Viewport_SetSize(SCREEN_WIDTH, SCREEN_HEIGHT, PLANE_WIDTH, PLANE_HEIGHT);
-            gamemode = GameMode_Credits;
             return;
         }
     }

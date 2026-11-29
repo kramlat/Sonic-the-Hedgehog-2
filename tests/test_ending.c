@@ -7,6 +7,8 @@
 #include "Object/PaletteChanger.h"
 #include "Object/EndingCutScene.h"
 #include "Object/EndingScenery.h"
+#include "GM_S2Credits.h"
+#include "Sonic2CreditsData.h"
 #include "Object/EndingPlane.h"
 #include "Object/EndingRescue.h"
 #include "Object/CharControl.h"
@@ -398,7 +400,36 @@ static void EndingRescue_AfterTheWaitTheFramesFlyOffThenThePlaneIsShakenIntoView
     random_seed.v = kept;
 }
 
+static void Credits_TheTextIsEncodedInTheFontsTwoTileLetters(void) {
+    uint8_t t[32];
+    CHECK_EQ(S2Credits_Encode("SONIC", t, 32), 10);
+    static const uint8_t sonic[10] = { 0x25, 0x26, 0x1D, 0x1E, 0x1B, 0x1C, 0x12, 0x3D, 6, 7 };
+    CHECK(memcmp(t, sonic, 10) == 0);                           // (the I's second tile is the narrow one)
+    CHECK_EQ(S2Credits_Encode("2 S.O", t, 32), 8);
+    static const uint8_t two[8] = { 0x35, 0x36, 0, 0x25, 0x26, 0x3A, 0x1D, 0x1E };
+    CHECK(memcmp(t, two, 8) == 0);                              // (a 2 is two tiles, a space one, the dot one)
+    CHECK_EQ(S2Credits_Encode("(YU2)", t, 32), 8);
+    CHECK_EQ(t[0], 0x37);
+    CHECK_EQ(t[7], 0x38);
+}
+
+static void Credits_TheTwentyOneScreensFitOnThePicture(void) {
+    CHECK_EQ(credits_screens[0].lines[0].text[0], 'S');       // (SONIC 2, CAST OF CHARACTERS)
+    CHECK_EQ(credits_screens[0].count, 3);
+    CHECK_EQ(credits_screens[20].count, 3);                     // (PRESENTED BY SEGA)
+    for (int s = 0; s < CREDITS_SCREEN_COUNT; s++)
+        for (int i = 0; i < credits_screens[s].count; i++) {
+            const CreditsLine *l = &credits_screens[s].lines[i];
+            uint8_t t[80];
+            const int n = S2Credits_Encode(l->text, t, 80);
+            CHECK(l->column + n <= 40);                         // (not past the picture's edge)
+            CHECK(l->row < 28);
+        }
+}
+
 void RegisterEndingTests(void) {
+    RUN_TEST(Credits_TheTextIsEncodedInTheFontsTwoTileLetters);
+    RUN_TEST(Credits_TheTwentyOneScreensFitOnThePicture);
     RUN_TEST(EndingRescue_ThePlaneFliesInToA0AndTheCloudsTurn);
     RUN_TEST(EndingRescue_TheCharacterSitsInTheCockpitAndTheBirdsComeWhileItWaits);
     RUN_TEST(EndingRescue_AfterTheWaitTheFramesFlyOffThenThePlaneIsShakenIntoView);
