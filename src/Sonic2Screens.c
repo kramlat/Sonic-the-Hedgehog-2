@@ -8,6 +8,8 @@
 #include "GM_S2Ending.h"
 #include "GM_S2Credits.h"
 #include "GM_Options.h"
+#include "GM_VersusMenu.h"
+#include "VersusFlow.h"
 #include "SpecialStage.h"
 #include "GM_Level.h"
 #include "GM_Sega.h"
@@ -62,6 +64,17 @@ static void Screen_Sega(void) {
         rings = 0;
         score = 0;
         gamemode = GameMode_Level;
+        return;
+    }
+    if (getenv("SONIC2_VS_RESULTS") != NULL) { // (a versus results page at once, for a look: the number is the page, 0 to 4)
+        static VsFlow flow;
+        VsFlow_Reset(&flow);
+        VsFlow_Choose(&flow, 0);
+        if (getenv("SONIC2_VS_DIRTY") != NULL) { VDP_SeekVRAM(0); VDP_FillVRAM(0x21, 0x10000); } // (a screen that was drawn on before: tiles of its art left in VRAM)
+        VsPlayerStats a = { .score = 12340, .time = 3600, .rings = 87, .items = 3, .total_rings = 120 }, b = { .score = 9100, .time = 4200, .rings = 91, .items = 5, .total_rings = 110 };
+        static const uint16_t ss[3] = { 40, 60, 80 };
+        VersusResults_Show(&flow, (VsPage)atoi(getenv("SONIC2_VS_RESULTS")), &a, &b, ss, ss, 0);
+        gamemode = GameMode_Sega;
         return;
     }
     if (getenv("SONIC2_START_CREDITS") != NULL) { // (the credits at once, for a look)

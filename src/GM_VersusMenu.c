@@ -675,6 +675,7 @@ static void Obj_VsBanner(Sst *self) {
 void VersusResults_Show(const VsFlow *f, VsPage page, const VsPlayerStats *p1, const VsPlayerStats *p2, const uint16_t ss1[3], const uint16_t ss2[3], int round) {
     static const uint8_t *const maps[5] = { S2Menu_VsActRes, S2Menu_VsLvlRes, S2Menu_VsGblRes, S2Menu_VsSSRes, S2Menu_VsAllSS };
     ClearScreen();
+    VDP_ClearVRAM(); // (the map's blank cells are tile 0, and tile 0 is what the screen before left in it: the level's or the special stage's art showed through as vertical stripes)
     MenuBackground_LoadCommon();
     VDP_SeekVRAM(0x0C00);
     NemDec(S2Menu_VsResultFont); // (tile $60 on)
