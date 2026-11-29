@@ -15,6 +15,7 @@ extern uint16_t ending_routine;      // (EndingRun_*)
 extern bool ending_credits_trigger;  // (the cut scene has finished: the credits come next)
 extern bool ending_palcycle_flag;    // (the logo's palette cycle runs from the pictures' end)
 extern bool ending_controls_locked;  // (the characters do not answer the pad)
+extern bool ending_plane_arrived;    // (the plane has come to its place: the clouds go left; CutScene objoff_34)
 
 /// The ending's first object: the pictures' routine, as EndingSequence makes it (routine 6, the wait of $60 frames, or $100 and the pictures skipped for Tails alone)
 Sst *EndingCutScene_Start(void);

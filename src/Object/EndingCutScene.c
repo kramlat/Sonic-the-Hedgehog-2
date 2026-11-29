@@ -16,6 +16,7 @@ uint16_t ending_routine;
 bool ending_credits_trigger;
 bool ending_palcycle_flag;
 bool ending_controls_locked;
+bool ending_plane_arrived;
 
 #include "Resource/S2Ending/Map1.h"
 #include "Resource/S2Ending/Map2.h"
@@ -57,6 +58,7 @@ Sst *EndingCutScene_Start(void) {
     self->routine = R_Wait2;
     own->wait = 0x60;
     own->frames = 1; // (objoff_30)
+    ending_plane_arrived = false;
     if (ending_routine == EndingRun_Tails) { // (Tails alone has no pictures: the fourth is already past, and he waits longer)
         own->picture = 0x10;
         own->wait = 0x100;

@@ -913,6 +913,7 @@ sources:
   - "src/Object/BrassEggman.c"
   - "src/Object/PaletteChanger.c"
   - "src/Object/EndingCutScene.c"
+  - "src/Object/EndingScenery.c"
   - "src/GM_S2Ending.c"
   - "src/Object/HTZObjects.c"
   - "src/Object/DiagSpring.c"

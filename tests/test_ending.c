@@ -6,6 +6,8 @@
 #include "Object.h"
 #include "Object/PaletteChanger.h"
 #include "Object/EndingCutScene.h"
+#include "Object/EndingScenery.h"
+#include "MathUtil.h"
 #include "EnginePalette.h"
 #include "SstLoad.h"
 #include "EngineMacros.h"
@@ -152,7 +154,96 @@ static void EndingCutScene_TailsAloneHasNoPicturesAndWaitsLonger(void) {
     CHECK_EQ(Changers(PalChange_PhotosIn), 0);
 }
 
+static Sst *Make(SstCode code, uint32_t seed) {
+    Reset(0, 0);
+    memset(Changer, 0, sizeof(*Changer));
+    random_seed.v = seed;
+    Sst *o = Sst_SpawnCode(code, 0, 0);
+    o->routine = 0;
+    return o;
+}
+
+static void EndingScenery_TheCloudsRiseFromTheBottomEdgeAndGoWhenAboveTheScreen(void) {
+    const uint32_t kept = random_seed.v;
+    ending_plane_arrived = false;
+    Sst *c = Make(Obj_EndingClouds, 0x12345678);
+    c->code(c);
+    CHECK_EQ(c->y_pos.f.u, 0x100);
+    CHECK(c->x_pos.f.u >= 0 && c->x_pos.f.u <= 0x1FF);
+    CHECK(c->mapping_frame <= 2);
+    CHECK(c->y_vel < 0);
+    const int16_t y0 = c->y_pos.f.u;
+    c->code(c);
+    CHECK(c->y_pos.f.u < y0);
+    for (int i = 0; i < 400 && c->code != NULL; i++)
+        c->code(c);
+    CHECK(c->code == NULL);                                         // (gone off the top)
+    random_seed.v = kept;
+}
+
+static void EndingScenery_TheCloudsTurnLeftAtTheSpeedTheyRoseWhenThePlaneHasArrived(void) {
+    const uint32_t kept = random_seed.v;
+    ending_plane_arrived = false;
+    Sst *c = Make(Obj_EndingClouds, 0x2468ACE0);
+    c->code(c);
+    c->code(c);
+    const int16_t rising = c->y_vel;
+    CHECK(rising < 0);
+    ending_plane_arrived = true;
+    c->code(c);
+    CHECK_EQ(c->x_vel, rising);
+    CHECK_EQ(c->y_vel, 0);
+    for (int i = 0; i < 2000 && c->code != NULL; i++)
+        c->code(c);
+    CHECK(c->code == NULL);                                         // (gone past the left edge)
+    // one made after the plane has come starts at the right, at a height of 0 to 
+    Sst *d = Make(Obj_EndingClouds, 0x2468ACE0);
+    d->code(d);
+    CHECK_EQ(d->x_pos.f.u, 0x150);
+    CHECK(d->y_pos.f.u >= 0 && d->y_pos.f.u <= 0xFF);
+    ending_plane_arrived = false;
+    random_seed.v = kept;
+}
+
+static void EndingScenery_ABirdFliesInHoversAndLeavesToTheLeft(void) {
+    const uint32_t kept = random_seed.v;
+    Sst *b = Make(Obj_EndingBird, 0x0F0F1234);
+    b->code(b);
+    CHECK(b->x_pos.f.u >= -0xA0 && b->x_pos.f.u < -0xA0 + 0x80);
+    CHECK(b->y_pos.f.u >= 8 && b->y_pos.f.u <= 8 + 0xFF);
+    CHECK_EQ(b->x_vel, 0x100);
+    CHECK(b->y_vel == 0x20 || b->y_vel == -0x20);
+    for (int i = 0; i < 0xC0; i++)
+        b->code(b);
+    CHECK_EQ(b->x_vel, 0x100);                                      // (still flying in)
+    b->code(b);
+    CHECK_EQ(b->x_vel, 0);                                          // (hovering)
+    for (int i = 0; i < 0x181; i++) // (the counter goes from $180 to below 0)
+        b->code(b);
+    CHECK_EQ(b->x_vel, -0x100);                                     // (leaving)
+    for (int i = 0; i < 0xC1 && b->code != NULL; i++)
+        b->code(b);
+    CHECK(b->code == NULL);
+    random_seed.v = kept;
+}
+
+static void EndingScenery_TheBirdsFlapEverySixFrames(void) {
+    const uint32_t kept = random_seed.v;
+    Sst *b = Make(Obj_EndingBird, 0x0F0F1234);
+    b->code(b);
+    const uint8_t f0 = b->mapping_frame;
+    for (int i = 0; i < 6; i++)
+        b->code(b);
+    CHECK(b->mapping_frame != f0);
+    CHECK(b->mapping_frame <= 1);
+    random_seed.v = kept;
+}
+
 void RegisterEndingTests(void) {
+    RUN_TEST(EndingScenery_TheCloudsRiseFromTheBottomEdgeAndGoWhenAboveTheScreen);
+    RUN_TEST(EndingScenery_TheCloudsTurnLeftAtTheSpeedTheyRoseWhenThePlaneHasArrived);
+    RUN_TEST(EndingScenery_ABirdFliesInHoversAndLeavesToTheLeft);
+    RUN_TEST(EndingScenery_TheBirdsFlapEverySixFrames);
     RUN_TEST(EndingCutScene_TheFirstPictureComesAfterSixtyOneFramesWait);
     RUN_TEST(EndingCutScene_EachPictureFadesInAndOutAndTheFourthEndsThePictures);
     RUN_TEST(EndingCutScene_TailsAloneHasNoPicturesAndWaitsLonger);
