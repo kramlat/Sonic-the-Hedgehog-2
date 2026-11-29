@@ -5,6 +5,8 @@
 #include "GM_Countdown.h"
 #endif
 #include "GM_Ending.h"
+#include "GM_S2Ending.h"
+#include "SpecialStage.h"
 #include "GM_Level.h"
 #include "GM_Sega.h"
 #ifdef SCP_SPLASH
@@ -60,6 +62,11 @@ static void Screen_Sega(void) {
         gamemode = GameMode_Level;
         return;
     }
+    if (getenv("SONIC2_START_ENDING") != NULL) { // (the ending sequence at once, for a look: the number is the emeralds held)
+        emeralds = (uint8_t)atoi(getenv("SONIC2_START_ENDING"));
+        gamemode = GameMode_Ending;
+        return;
+    }
     const char *start = getenv("SONIC2_START_SS");
     if (start != NULL) {
         ss4_stage = atoi(start);
@@ -82,7 +89,7 @@ const ScreenFunc game_screens[] = {
     [GameMode_Editor] = Screen_Level,
     [GameMode_Special] = Screen_Special,
     [GameMode_Continue] = GM_Continue,
-    [GameMode_Ending] = GM_Ending,
+    [GameMode_Ending] = GM_S2Ending,
     [GameMode_Credits] = GM_Credits,
 #ifdef SCP_SPLASH
     [GameMode_SSRG] = GM_SSRG,

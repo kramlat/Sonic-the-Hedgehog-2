@@ -5,6 +5,7 @@
 #include "Level.h"
 #include "Object.h"
 #include "Object/PaletteChanger.h"
+#include "Object/EndingCutScene.h"
 #include "EnginePalette.h"
 #include "SstLoad.h"
 #include "EngineMacros.h"
@@ -88,7 +89,73 @@ static void PaletteChanger_TheEmblemComesUpFromBlackOneChannelAtATime(void) {
     CHECK(Changer->code == NULL);
 }
 
+static Sst *Conductor;
+
+static void ResetScene(uint16_t run) {
+    Reset(0, 0);
+    for (int i = 0; i < SST_COUNT; i++)
+        if (sst[i].code == sst_object_codes[ObjId_PaletteChanger])
+            memset(&sst[i], 0, sizeof(sst[i]));
+    ending_routine = run;
+    ending_controls_locked = ending_palcycle_flag = ending_credits_trigger = false;
+    memset(Changer, 0, sizeof(*Changer)); // (the test's own changer is not wanted)
+    Conductor = EndingCutScene_Start();
+}
+
+static int Changers(int subtype) {
+    int n = 0;
+    for (int i = 0; i < SST_COUNT; i++)
+        if (sst[i].code == sst_object_codes[ObjId_PaletteChanger] && (subtype < 0 || sst[i].subtype == subtype))
+            n++;
+    return n;
+}
+
+static void RunConductor(int frames) {
+    for (int i = 0; i < frames; i++)
+        for (int s = 0; s < SST_COUNT; s++)
+            if (sst[s].code != NULL && sst[s].code != SstTestFiller)
+                sst[s].code(&sst[s]);
+}
+
+static void EndingCutScene_TheFirstPictureComesAfterSixtyOneFramesWait(void) {
+    ResetScene(EndingRun_Sonic);
+    CHECK(Conductor != NULL);
+    RunConductor(0x61);
+    CHECK_EQ(EndingCutScene_PicturesShown(Conductor), 0);
+    RunConductor(1);
+    CHECK_EQ(EndingCutScene_PicturesShown(Conductor), 1);
+    CHECK_EQ(Changers(-1), 0);                                  // (the changer is made by the routine after)
+    RunConductor(1);
+    CHECK_EQ(Changers(PalChange_PhotosIn), 1);
+}
+
+static void EndingCutScene_EachPictureFadesInAndOutAndTheFourthEndsThePictures(void) {
+    ResetScene(EndingRun_Sonic);
+    for (int f = 0; f < 4000 && EndingCutScene_PicturesShown(Conductor) < 4; f++)
+        RunConductor(1);
+    CHECK_EQ(EndingCutScene_PicturesShown(Conductor), 4);
+    CHECK(!ending_controls_locked);
+    for (int f = 0; f < 1000 && !ending_controls_locked; f++)
+        RunConductor(1);
+    CHECK(ending_controls_locked);                              // (the pictures are over: the controls are locked and the palette cycle runs)
+    CHECK(ending_palcycle_flag);
+    CHECK(Changers(PalChange_Sonic) >= 1);
+}
+
+static void EndingCutScene_TailsAloneHasNoPicturesAndWaitsLonger(void) {
+    ResetScene(EndingRun_Tails);
+    CHECK_EQ(EndingCutScene_PicturesShown(Conductor), 4);
+    RunConductor(0x100);
+    CHECK(!ending_controls_locked);
+    RunConductor(4);
+    CHECK(ending_controls_locked);
+    CHECK_EQ(Changers(PalChange_PhotosIn), 0);
+}
+
 void RegisterEndingTests(void) {
+    RUN_TEST(EndingCutScene_TheFirstPictureComesAfterSixtyOneFramesWait);
+    RUN_TEST(EndingCutScene_EachPictureFadesInAndOutAndTheFourthEndsThePictures);
+    RUN_TEST(EndingCutScene_TailsAloneHasNoPicturesAndWaitsLonger);
     RUN_TEST(PaletteChanger_PhotosFadeDownFromWhiteToTheirColoursAndGoWhenDone);
     RUN_TEST(PaletteChanger_PhotosOutGoUpToWhite);
     RUN_TEST(PaletteChanger_TheEmblemComesUpFromBlackOneChannelAtATime);
