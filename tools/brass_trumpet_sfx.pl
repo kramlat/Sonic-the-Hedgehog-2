@@ -1,5 +1,5 @@
 #!/usr/bin/perl
-# Writes the Brass Eggman's trumpet blasts as SMPS2ASM effect sources (the mobile port's Egg Trumpet plays blasts at several notes): seven notes, each its own effect with its own voice bank (the importer does not
+# Writes the Brass Eggman's trumpet blasts as SMPS2ASM effect sources (the mobile port's Egg Trumpet plays blasts at several notes): the seven notes of the do re mi scale (C major, C4 to B4), each its own effect with its own voice bank (the importer does not
 # understand shared banks), one FM voice made to sound like a brass: two parallel carriers (algorithm 4), the first with a fast, bright attack from its modulator's feedback, the second an octave up and later, and a small
 # vibrato that comes in after the attack. Convert them with tools/import_s2_music.pl --s1-tempo <asm2json> <this folder> <output folder>
 #   usage: brass_trumpet_sfx.pl <output folder>
@@ -7,7 +7,7 @@ use strict;
 use warnings;
 my $out = shift or die "usage: $0 <output folder>\n";
 mkdir $out unless -d $out;
-my @notes = (['C4', 'nC4'], ['D4', 'nD4'], ['E4', 'nE4'], ['G4', 'nG4'], ['A4', 'nA4'], ['C5', 'nC5'], ['E5', 'nE5']);
+my @notes = (['C4', 'nC4'], ['D4', 'nD4'], ['E4', 'nE4'], ['F4', 'nF4'], ['G4', 'nG4'], ['A4', 'nA4'], ['B4', 'nB4']);
 my $i = 0;
 for my $n (@notes) {
     my ($name, $const) = @$n;

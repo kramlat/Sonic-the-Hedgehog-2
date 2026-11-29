@@ -7,7 +7,7 @@
     },
     {
       "smpsHeaderVoice": [
-        "SndBrass4_G4_Voices"
+        "SndBrass6_A4_Voices"
       ]
     },
     {
@@ -23,7 +23,7 @@
     {
       "smpsHeaderSFXChannel": [
         "cFM5",
-        "SndBrass4_G4_FM5",
+        "SndBrass6_A4_FM5",
         "0x0",
         "0x0"
       ]
@@ -87,7 +87,7 @@
     }
   ],
   "SMPSplaylist": {
-    "SndBrass4_G4_FM5": [
+    "SndBrass6_A4_FM5": [
       {
         "smpsSetvoice": "0x0"
       },
@@ -100,7 +100,7 @@
         ]
       },
       {
-        "note": "G4",
+        "note": "A4",
         "duration": "0x28"
       },
       "smpsStop"
