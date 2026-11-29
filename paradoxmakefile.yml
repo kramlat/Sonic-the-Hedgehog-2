@@ -301,6 +301,10 @@ resources:
   - "S2Map128/CPZ"
   - "S2Collision/CPZ"
   - "S2Palette/CPZ"
+  - "S2Art/DEZ"            # (the final's Death Egg: tools/import_s2final_dez.pl and the user's files)
+  - "S2Map16/DEZ"
+  - "S2Map128/DEZ"
+  - "S2Collision/DEZ"
   - "S2Layout/CPZ1"
   - "S2Objects/CPZ1"
   - "S2Rings/CPZ1"

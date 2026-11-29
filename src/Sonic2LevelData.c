@@ -154,6 +154,10 @@
 #include "Resource/S2Layout/DEZ1.h"
 #include "Resource/S2Objects/DEZ1.h"
 #include "Resource/S2Rings/DEZ1.h"
+#include "Resource/S2Art/DEZ.h" // (the final's own set: its art and chunks are Chemical Plant's, its blocks differ in one tile's palette line)
+#include "Resource/S2Map16/DEZ.h"
+#include "Resource/S2Map128/DEZ.h"
+#include "Resource/S2Collision/DEZ.h"
 #include "Resource/S2Layout/SCZ1.h"
 #include "Resource/S2Objects/SCZ1.h"
 #include "Resource/S2Rings/SCZ1.h"
@@ -348,7 +352,7 @@ const LevelLoadBlock level_load_block[ZoneId_Num][4] = {
         LLB(PlcId_LZ, S2Art_CNZ, PlcId_LZ2, S2Map16_CNZ, PalId_CNZ, S2Map128_CNZ),
     },
     [0x0D] = LLB_ACTS(LLB(PlcId_MZ, S2Art_CPZ, PlcId_MZ2, S2Map16_CPZ, PalId_CPZ, S2Map128_CPZ)),
-    [0x0E] = LLB_ACTS(LLB(0, S2Art_CPZ, PlcId_DEZ2, S2Map16_CPZ, PalId_DEZ, S2Map128_CPZ)),
+    [0x0E] = LLB_ACTS(LLB(0, S2Art_DEZ, PlcId_DEZ2, S2Map16_DEZ, PalId_DEZ, S2Map128_DEZ)),
     [0x0F] = LLB_ACTS(LLB(PlcId_GHZ, S2Art_NGHZ, PlcId_GHZ2, S2Map16_NGHZ, PalId_NGHZ, S2Map128_NGHZ)),
     [0x10] = LLB_ACTS(LLB(0, S2Art_SFZ, PlcId_SCZ2, S2Map16_SFZ, PalId_SCZ, S2Map128_SFZ)),
 };
@@ -367,7 +371,7 @@ const uint8_t* level_solids[ZoneId_Num - 1] = {
     [0x0B] = S2Collision_DHZ,
     [0x0C] = S2Collision_CNZ,
     [0x0D] = S2Collision_CPZ,
-    [0x0E] = S2Collision_CPZ,
+    [0x0E] = S2Collision_DEZ,
     [0x0F] = S2Collision_NGHZ,
     [0x10] = S2Collision_SFZ,
 };
