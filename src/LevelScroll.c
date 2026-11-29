@@ -939,6 +939,9 @@ static void Deform_SFZ(void)
 	Deform_Bands(heights, 38, values, (uint16_t)bg_scrpos_y.f.u & 0x7FF, (int16_t)-scrpos_x.f.u);
 }
 
+// The ending's star field (SwScrl_DEZ with the camera still and a Y difference of $100: the background falls a pixel a frame; Object/EndingCutScene.c)
+void LevelScroll_EndingDEZ(void);
+
 // Death Egg (Bg_Scroll_DEz): the background goes with the camera too, and in 36 bands (the first $80 lines, then bands of 8, then a few) the stars each have an x of their own, which grows by 1 to 6 a frame (a word
 // each that is kept from frame to frame) except for the first and the last four, which are the camera's, and a few that are the part of a 24th: the picture of stars going by at their speeds
 static void Deform_DEZ(void)
@@ -970,6 +973,13 @@ static void Deform_DEZ(void)
 		values[i] = (int16_t)w[i];
 	Deform_Bands(heights, 36, values, (uint16_t)bg_scrpos_y.f.u, (int16_t)-scrpos_x.f.u);
 	HTZQuake_ShakeDustHill(); // (the final boss shakes the screen as it lands: Beta 4's Bg_Scroll_DEz)
+}
+
+void LevelScroll_EndingDEZ(void)
+{
+	scrshift_x = 0;
+	scrshift_y = 0x100;
+	Deform_DEZ();
 }
 
 // Sky Chase (Bg_Scroll_SCz): the level scrolls by itself: the camera goes by the Tornado's speeds (the events set them: SFZObjects.h) and not after the player; the background goes half a pixel a frame whenever the camera

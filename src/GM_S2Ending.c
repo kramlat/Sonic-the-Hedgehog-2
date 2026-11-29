@@ -21,6 +21,8 @@
 #include "MathUtil.h"
 #include "Backend/VDP.h"
 #include "Object/EndingCutScene.h"
+#include "LevelDraw.h"
+#include "GM_Level.h"
 #include "GM_S2Credits.h"
 
 #include "Resource/Art/EndingFinalTornado.h"
@@ -37,7 +39,6 @@
 
 void LevelScroll_BackgroundOff(void);
 
-#define ENDING_PLANE_HEIGHT 64
 
 extern const uint8_t Art_SFZTornado[], Art_SFZClouds[]; // (the Sky Fortress' files are the final's Tornado and clouds: Sonic2PLC.c has them)
 
@@ -75,8 +76,7 @@ static void LoadStartPalettes(void) {
 static void ApplyScroll(void) {
     vid_scrpos_y_dup = ending_vscroll;
     for (int line = 0; line < SCREEN_HEIGHT; line++) {
-        hscroll_buffer[line][0] = ending_hscroll;
-        hscroll_buffer[line][1] = 0;
+        hscroll_buffer[line][0] = ending_hscroll; // (the background's own bands are the DEZ deformation's while it runs)
     }
 }
 
@@ -87,15 +87,25 @@ void GM_S2Ending(void) {
     VDP_ClearVRAM();
     VDP_SetBackgroundColour(0x20); // (palette line 2, colour 0)
     VDPDisableWaterSplit();
-    LevelScroll_BackgroundOff();
     ClearScreen();
-    // The planes are 64 tiles tall here (the final sets it up with 64 by 64, and the rescue plane's picture is in the rows below the screen): in the scratch plane memory, A then B
-    Plane_UseScratchAt(&screen1p.plane_a, 0);
-    Plane_UseScratchAt(&screen1p.plane_b, (size_t)PLANE_WIDTH * ENDING_PLANE_HEIGHT * 2);
-    Plane_Clear(&screen1p.plane_a);
-    Plane_Clear(&screen1p.plane_b);
-    Viewport_SetSize(SCREEN_WIDTH, SCREEN_HEIGHT, PLANE_WIDTH, ENDING_PLANE_HEIGHT);
+    Level_ClearState();
+    Viewport_UseOwnPlanes(&screen1p);
+    Viewport_SetSize(SCREEN_WIDTH, SCREEN_HEIGHT, PLANE_WIDTH, PLANE_HEIGHT);
     Sst_ResetAll();
+
+    // The background: the final leaves the Death Egg's (EndingSequence keeps the level's layout, its art in VRAM and Current_ZoneAndAct) and the star field is what plane B shows until the rescue plane's picture wipes it. The level's
+    // own loader does it here: the zone's sizes and background layer, its blocks, chunks and art (the ending's own art then goes over it), the background drawn at $C8, and the foreground it also draws is cleared.
+    level_id = LEVEL_ID(ZoneId_DEZ, 0);
+    LevelSizeLoad();
+    LevelDataLoad();
+    ClearPLC(); // (the level's art lists are not the ending's)
+    scrpos_x.v = scrpos_y.v = 0;
+    bg_scrpos_x.v = 0;
+    bg_scrpos_y.v = 0;
+    bg_scrpos_y.f.u = 0xC8;
+    LoadTilesFromStart();
+    Plane_Clear(&screen1p.plane_a);
+    VDP_SetBackgroundColour(0x20);
 
     ending_routine = PickRun();
     ending_credits_trigger = false;

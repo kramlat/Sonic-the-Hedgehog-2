@@ -22,6 +22,9 @@
 
 #define ArtTile_EndingPics 0x328
 
+void LevelScroll_EndingDEZ(void); // (LevelScroll.c)
+void LevelScroll_BackgroundOff(void);
+
 uint16_t ending_routine;
 bool ending_credits_trigger;
 bool ending_palcycle_flag;
@@ -78,7 +81,13 @@ static void MakeCharacter(void) {
 // The plane's picture (what the vertical blank draws for Ending_VInt_Subrout 4): plane A is cleared and the picture, in the final Tornado's tiles, is put at column 22, row 33, 23 by 15. It is Sonic's plane for Tails alone, Tails' for the others
 void EndingCutScene_DrawPlanePicture(void) {
     static uint8_t map[23 * 15 * 2];
+    // The vertical blank's routine 4: the background (the stars) is wiped and the planes become 64 tiles tall, the rescue plane's picture being in the rows below the screen: in the scratch plane memory, A then B
+    LevelScroll_BackgroundOff();
+    Plane_UseScratchAt(&screen1p.plane_a, 0);
+    Plane_UseScratchAt(&screen1p.plane_b, (size_t)PLANE_WIDTH * 64 * 2);
     Plane_Clear(&screen1p.plane_a);
+    Plane_Clear(&screen1p.plane_b);
+    Viewport_SetSize(SCREEN_WIDTH, SCREEN_HEIGHT, PLANE_WIDTH, 64);
     EniDec(ending_routine == EndingRun_Tails ? S2Ending_MapSonicPlane : S2Ending_MapTailsPlane, map, 0x8000 | 0x156);
     CopyTilemap(map, &screen1p.plane_a, PLANE_WIDEADD + PLANE_TALLADD + (size_t)33 * PLANE_ROW_BYTES + 22 * 2, 23, 15);
 }
@@ -155,9 +164,11 @@ void Obj_EndingCutScene(Sst *self) {
         }
         break;
     }
-    case R_Scroll: // the background scrolls up for a while (SwScrl_DEZ, with the camera moving $100 in y: with the background); then the wait is $100 frames (Tails alone: $880)
-        if (--own->wait >= 0)
+    case R_Scroll: // the background falls for a while (SwScrl_DEZ, the camera still and a Y difference of $100); then the wait is $100 frames (Tails alone: $880)
+        if (--own->wait >= 0) {
+            LevelScroll_EndingDEZ();
             break;
+        }
         self->routine += 2;
         own->wait = ending_routine == EndingRun_Tails ? 0x880 : 0x100;
         break;
