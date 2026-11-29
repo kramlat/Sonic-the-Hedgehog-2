@@ -8,6 +8,8 @@
 #include "GM_S2Ending.h"
 #include "GM_S2Credits.h"
 #include "GM_Options.h"
+#include "SpecialResults.h"
+#include "GM_SpecialTrack.h"
 #include "GM_VersusMenu.h"
 #include "VersusFlow.h"
 #include "SpecialStage.h"
@@ -64,6 +66,15 @@ static void Screen_Sega(void) {
         rings = 0;
         score = 0;
         gamemode = GameMode_Level;
+        return;
+    }
+    if (getenv("SONIC2_SS_RESULTS") != NULL) { // (the special stage's results at once, for a look: "Sonic's rings,Miles' rings,emerald won (0 or 1),perfect (0 or 1),the emeralds as a bit mask")
+        int son = 50, mil = 40, won = 1, perf = 0, mask = 1;
+        sscanf(getenv("SONIC2_SS_RESULTS"), "%d,%d,%d,%d,%d", &son, &mil, &won, &perf, &mask);
+        for (int i = 0; i < 7; i++)
+            ss4_emerald[i] = (mask >> i) & 1;
+        SpecialResults_Run(son, mil, won != 0, perf != 0);
+        gamemode = GameMode_Sega;
         return;
     }
     if (getenv("SONIC2_VS_RESULTS") != NULL) { // (a versus results page at once, for a look: the number is the page, 0 to 4)

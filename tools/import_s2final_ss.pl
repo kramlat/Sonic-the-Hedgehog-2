@@ -54,6 +54,8 @@ run("$tools/kosenc", "$tmp/perspective.bin", 'res/SSData/B4Map0');
 # The palettes (32 bytes each): the stages' and the versus play's
 for my $i (1 .. 7) { copy("$src/art/palettes/Special Stage $i.bin", "res/S2Palette/SSB4Stage$i") or die }
 for my $i (1 .. 3) { copy("$src/art/palettes/Special Stage $i 2p.bin", "res/S2Palette/SSB4Vs$i") or die }
+require './tools/asm2map.pl';
+spit('res/Mappings/SSFinalResultsCard', asm_to_mappings(slurp("$src/mappings/sprite/obj6F.asm"))); # (the results object's 29 frames: its tiles are the letters at tile 2, the ZONE art at $580, the results art at $590 and the HUD's)
 copy("$src/art/palettes/SS Emerald.bin", 'res/S2Palette/SSFinalEmerald') or die;
 copy("$src/art/nemesis/Emerald from special stage.nem", 'res/Art/SSFinalEmeralds') or die;
 copy("$src/art/nemesis/Special stage results screen art and some emeralds.nem", 'res/Art/SSFinalResults') or die;

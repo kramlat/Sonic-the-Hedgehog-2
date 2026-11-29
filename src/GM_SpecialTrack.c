@@ -94,7 +94,7 @@ static void ShowPlanes(SSDisplay *d) {
     }
 }
 
-static bool resultsPending, resultsWon, versusDone;
+static bool resultsPending, resultsWon, resultsPerfect, versusDone;
 static uint16_t versusSonic[3], versusMiles[3];
 static int resultsSonic, resultsMiles;
 int ss4_stage; // Beta 4's stage to play: 0 to 6 in the one player play (the number of emeralds won on the way: it goes on only when one is won), 7 to 9 are the versus stages
@@ -243,6 +243,7 @@ void GM_SpecialTrack(void) {
             if (SS4Stage_Over() && !viewer) {
                 const int sonic_rings = SS4Stage_RingsOf(0), miles_rings = SS4Stage_RingsOf(1);
                 const bool won = SS4Stage_GotEmerald();
+                const bool perfect = SS4Stage_Perfect();
                 if (SS4Stage_GotEmerald() && ss4_stage < 7) { // (only an emerald takes the stage on)
                     ss4_emerald[ss4_stage] = true;
                     ss4_stage++;
@@ -253,6 +254,7 @@ void GM_SpecialTrack(void) {
                 resultsSonic = sonic_rings;
                 resultsMiles = miles_rings;
                 resultsWon = won;
+                resultsPerfect = perfect;
                 break;
             }
         } else {
@@ -274,7 +276,7 @@ void GM_SpecialTrack(void) {
     VDP_SetShadowHighlight(false);
     if (resultsPending) {
         resultsPending = false;
-        SpecialResults_Run(resultsSonic, resultsMiles, resultsWon);
+        SpecialResults_Run(resultsSonic, resultsMiles, resultsWon, resultsPerfect);
     }
     if (versusDone) {
         versusDone = false;

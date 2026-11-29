@@ -978,6 +978,7 @@ mappings_SonicTheHedgehog2:
   - "Mappings/SSB4Letters"
   - "Mappings/SSB4Checkpoint"
   - "Mappings/SSB4ResultsCard"
+  - "Mappings/SSFinalResultsCard"   # (the final's results object: tools/import_s2final_ss.pl)
   - "Mappings/SpecialStageSonic"
   - "Mappings/SpecialStageShadow"
   - "Mappings/SpecialStageMiles"
