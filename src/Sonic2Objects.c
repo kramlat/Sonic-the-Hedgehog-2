@@ -31,6 +31,7 @@
 #include "Object/HPZBadniks.h"
 #include "Object/Jellygnite.h"
 #include "Object/HPZObjects.h"
+#include "Object/HPZSpinner.h"
 #include "Object/HTZBadniks.h"
 #include "Object/HTZBoss.h"
 #include "Object/HTZObjects.h"
@@ -369,6 +370,7 @@ const SstCode sst_object_codes[0x100] = {
 	[0xC6] = Obj_DEZRunning,
 	[0xC7] = Obj_DEZFinalBoss,
 	[0xD9] = Obj_SFZHang,
+	[0xFE] = Obj_HPZSpinner, // (Hidden Palace's spinner: a slot near the end that nothing else uses)
 	[ObjId_FalseFloor] = Obj_NGHZRotator,
 	[ObjId_SwingingPlatform] = Obj_SwingDispatch,
 	[ObjId_Jaws] = Obj_NGHZLeaves,

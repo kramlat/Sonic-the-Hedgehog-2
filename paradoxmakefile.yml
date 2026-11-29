@@ -500,6 +500,7 @@ resources:
   - "Art/BBat"
   - "Art/Jellygnite"
   - "Art/HPZSpikeBall"   # (tools/import_hpz_spikeball.pl)
+  - "Art/HPZSpinner"        # (tools/import_hpz_spinner.pl)
   - "Art/TitleFMain"    # the final title screen's art (tools/import_s2final_title.pl)
   - "Art/TitleFSprites"
   - "Art/TitleFMenu"
@@ -877,6 +878,7 @@ sources:
   - "src/Object/DebugList.c"
   - "src/Object/DebugMarkers.c"
   - "src/Object/HPZObjects.c"
+  - "src/Object/HPZSpinner.c"
   - "src/Object/HTZObjects.c"
   - "src/Object/DiagSpring.c"
   - "src/Object/CPZTubes.c"
@@ -964,6 +966,7 @@ mappings_SonicTheHedgehog2:
   - "Mappings/Jellygnite"
   - "Mappings/HPZSpikeBall"
   - "Mappings/HPZSwing"   # (tools/make_hpz_swing.pl)
+  - "Mappings/HPZSpinner"     # (tools/import_hpz_spinner.pl)
   - "Mappings/TitleIntro"
   - "Mappings/TitleMenuF"
   - "Mappings/Booster"
