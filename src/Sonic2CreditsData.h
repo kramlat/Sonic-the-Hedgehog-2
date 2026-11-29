@@ -15,7 +15,9 @@ typedef struct {
     int count;
 } CreditsScreen;
 
-#define CREDITS_SCREEN_COUNT 21
+#define CREDITS_SCREEN_COUNT 23 // (the final's 21 and two of this remake's: tools/import_s2final_credits.pl)
+// How long each is held: the final's $18E+1 frames for its 21 screens, less so that 23 take about as long ((($18E+$16+$16)*21/23)-($16+$16) = $167)
+#define CREDITS_HOLD_FRAMES 0x168
 extern const CreditsScreen credits_screens[CREDITS_SCREEN_COUNT];
 
 #endif //_SONIC2CREDITSDATA_H

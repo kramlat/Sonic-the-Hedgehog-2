@@ -413,10 +413,19 @@ static void Credits_TheTextIsEncodedInTheFontsTwoTileLetters(void) {
     CHECK_EQ(t[7], 0x38);
 }
 
-static void Credits_TheTwentyOneScreensFitOnThePicture(void) {
+static void Credits_TheScreensFitOnThePictureAndTheHybridTakesAsLong(void) {
     CHECK_EQ(credits_screens[0].lines[0].text[0], 'S');       // (SONIC 2, CAST OF CHARACTERS)
     CHECK_EQ(credits_screens[0].count, 3);
-    CHECK_EQ(credits_screens[20].count, 3);                     // (PRESENTED BY SEGA)
+    CHECK_EQ(CREDITS_SCREEN_COUNT, 23);
+    CHECK((0x18E + 1 + 0x2C) * 21 - (CREDITS_HOLD_FRAMES + 0x2C) * CREDITS_SCREEN_COUNT < 40); // (the whole takes about as long as the final's)
+    CHECK_EQ(credits_screens[CREDITS_SCREEN_COUNT - 1].count, 3); // (PRESENTED BY SEGA: still the last)
+    bool user = false, claude = false;
+    for (int s = 0; s < CREDITS_SCREEN_COUNT; s++)
+        for (int i = 0; i < credits_screens[s].count; i++) {
+            user |= strcmp(credits_screens[s].lines[i].text, "MARK  TOMAN") == 0;
+            claude |= strcmp(credits_screens[s].lines[i].text, "CLAUDE") == 0;
+        }
+    CHECK(user && claude);                                       // (the hybrid: the remake's own two screens)
     for (int s = 0; s < CREDITS_SCREEN_COUNT; s++)
         for (int i = 0; i < credits_screens[s].count; i++) {
             const CreditsLine *l = &credits_screens[s].lines[i];
@@ -429,7 +438,7 @@ static void Credits_TheTwentyOneScreensFitOnThePicture(void) {
 
 void RegisterEndingTests(void) {
     RUN_TEST(Credits_TheTextIsEncodedInTheFontsTwoTileLetters);
-    RUN_TEST(Credits_TheTwentyOneScreensFitOnThePicture);
+    RUN_TEST(Credits_TheScreensFitOnThePictureAndTheHybridTakesAsLong);
     RUN_TEST(EndingRescue_ThePlaneFliesInToA0AndTheCloudsTurn);
     RUN_TEST(EndingRescue_TheCharacterSitsInTheCockpitAndTheBirdsComeWhileItWaits);
     RUN_TEST(EndingRescue_AfterTheWaitTheFramesFlyOffThenThePlaneIsShakenIntoView);

@@ -118,7 +118,7 @@ void S2Credits_Run(void) {
         ClearScreen();
         ShowScreen(&credits_screens[s]);
         PaletteFadeIn();
-        Wait(0x18F); // (each is shown for $18E frames and one)
+        Wait(CREDITS_HOLD_FRAMES); // (the final holds each for $18F frames; two screens more, so a little less each: Sonic2CreditsData.h)
         if ((gamemode & 0x7F) != mode)
             return;
         PaletteFadeOut();
