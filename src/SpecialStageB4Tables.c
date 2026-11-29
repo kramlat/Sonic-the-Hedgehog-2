@@ -6,15 +6,16 @@
 #include "Resource/SSData/B4Map1.h"
 #include "Resource/SSData/B4Map2.h"
 
-static uint8_t map0[0x2000], map1[0x400], map2[0x2400];
+static uint8_t map0[0x2000], map1[0x400], map2[0x3000]; // (the final's object lists, as ten stages, are about 10,700 bytes)
+static size_t map1_size, map2_size;
 static bool decoded;
 
 static void Decode(void) {
     if (decoded)
         return;
     KosDec(SSData_B4Map0, map0);
-    KosDec(SSData_B4Map1, map1);
-    KosDec(SSData_B4Map2, map2);
+    map1_size = (size_t)(KosDec(SSData_B4Map1, map1) - map1);
+    map2_size = (size_t)(KosDec(SSData_B4Map2, map2) - map2);
     decoded = true;
 }
 
@@ -30,7 +31,7 @@ int SS4_KindLength(int kind) {
 const uint8_t *SS4_StageSteps(int stage, size_t *count) {
     Decode();
     const uint16_t start = Word(map1 + stage * 2);
-    const uint16_t end = stage + 1 < SS4_STAGE_COUNT ? Word(map1 + (stage + 1) * 2) : 540;
+    const uint16_t end = stage + 1 < SS4_STAGE_COUNT ? Word(map1 + (stage + 1) * 2) : (uint16_t)map1_size;
     *count = (size_t)(end - start);
     return map1 + start;
 }
@@ -38,7 +39,7 @@ const uint8_t *SS4_StageSteps(int stage, size_t *count) {
 const uint8_t *SS4_StageObjects(int stage, size_t *size) {
     Decode();
     const uint16_t start = Word(map2 + stage * 2);
-    const uint16_t end = stage + 1 < SS4_STAGE_COUNT ? Word(map2 + (stage + 1) * 2) : 8708;
+    const uint16_t end = stage + 1 < SS4_STAGE_COUNT ? Word(map2 + (stage + 1) * 2) : (uint16_t)map2_size;
     *size = (size_t)(end - start);
     return map2 + start;
 }

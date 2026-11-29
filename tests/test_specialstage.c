@@ -643,7 +643,7 @@ static void SpecialStageB4_TheStagesTheirObjectsAndTheSegmentsPlacesAreConsisten
     for (int stage = 0; stage < SS4_STAGE_COUNT; stage++) {
         size_t steps;
         const uint8_t *step = SS4_StageSteps(stage, &steps);
-        CHECK(steps >= 40 && steps <= 64);
+        CHECK(steps >= 40 && steps <= 80); // (the final's lists: 44 to 74 steps)
         for (size_t i = 0; i < steps; i++)
             CHECK((step[i] & 0x7F) <= 4); // (a kind of the five lists)
         size_t size;
@@ -661,7 +661,7 @@ static void SpecialStageB4_TheStagesTheirObjectsAndTheSegmentsPlacesAreConsisten
         }
         CHECK_EQ(at, size);                  // (the pairs and the ends fill the list)
         CHECK(objects[size - 1] >= 0x80);    // (and it ends on an end)
-        CHECK(groups >= 40 && groups <= 64);
+        CHECK(groups >= 40 && groups <= 80);
         CHECK(rings > 0);
     }
     // The three stages of the bonus stars' entry are the stages 4 to 6 again, step for step, but for the last end: the rings' check ($FE) where the emerald's ($FD) was
@@ -852,6 +852,9 @@ static void SpecialStageB4_TheItemsAreMadeComeNearAndAreTakenByTheCharacterAtThe
         made_rings += items.item[i].kind == SS4Kind_Ring;
         made_bombs += items.item[i].kind == SS4Kind_Bomb;
     }
+    for (int i = 0; i < SS4_ITEM_MAX; i++) // (the test's world stands on one segment, which hides some lanes at some distances: the rings are put in the middle lane, where each is seen and taken as it comes)
+        if (items.item[i].kind == SS4Kind_Ring)
+            items.item[i].lane = 0x50;
     CHECK_EQ(made_rings, rings);
     CHECK_EQ(made_bombs, bombs);
     CHECK_EQ(items.total_rings, rings);

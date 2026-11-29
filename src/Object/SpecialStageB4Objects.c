@@ -1,5 +1,6 @@
 // Beta 4's special stage objects: see SpecialStageB4Objects.h
 #include "Object/SpecialStageB4Objects.h"
+#include "GM_Options.h"
 #include "Object/SpecialStageB4Art.h"
 #include "SpecialStageB4Character.h"
 #include "SpecialStageB4Items.h"
@@ -74,14 +75,20 @@ static int end_timer, end_state;
 static uint16_t ss_frames; // the stage's own frame counter (the level's `$FFFFFE0F`)
 static int prev_segment = -1, cur_segment = -1; // the segment shown now and the one before it ()
 
-// The rings that the stage asks for at each of the checkpoints (loc_8298: four for each stage)
-static const uint8_t required[40] = {
-    0x14, 0x32, 0x46, 0x46, 0x23, 0x4B, 0x82, 0xBE, 0x28, 0x55, 0x96, 0xDC, 0x2D, 0x5F, 0xAA, 0xFA, 0x32, 0x69, 0xBE, 0xFA,
-    0x32, 0x69, 0xBE, 0xFA, 0x32, 0x69, 0xBE, 0xFA, 0x28, 0x50, 0x8C, 0xC8, 0x28, 0x50, 0x8C, 0xC8, 0x28, 0x50, 0x8C, 0xC8,
+// The rings that the stage asks for at each of its checks, four for each stage (the last is unused: three checks and the emerald's is the third): the final game's two tables, SpecialStage_RingReq_Team (Sonic and Tails) and
+// SpecialStage_RingReq_Alone (either alone). Beta 4 had one (loc_8298), with ten stages. The versus play (stages 7 to 9 here) runs the final's stages 4 to 6.
+static const uint8_t required_team[28] = {
+    40, 80, 140, 120, 50, 100, 140, 150, 60, 110, 160, 170, 40, 100, 150, 160, 55, 110, 200, 200, 80, 140, 220, 220, 100, 190, 210, 210,
+};
+static const uint8_t required_alone[28] = {
+    30, 70, 130, 110, 50, 100, 140, 140, 50, 110, 160, 160, 40, 110, 150, 150, 50, 90, 160, 160, 80, 140, 210, 210, 100, 150, 190, 190,
 };
 
 int SS4Stage_Required(int stage, int cp) {
-    return required[(stage * 4 + cp) % 40];
+    if (stage >= 7)
+        stage -= 3;
+    const uint8_t *table = Options_PlayerChoice() == 0 ? required_team : required_alone;
+    return table[(stage % 7) * 4 + (cp & 3)];
 }
 
 void SS4Stage_Begin(int stage, bool versus_play) {

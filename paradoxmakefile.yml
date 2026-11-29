@@ -791,7 +791,10 @@ resources:
   - "Art/SSB4SonicMiles"
   - "Art/SSB4WingsHand"
   - "Art/SSB4Results"
+  - "Art/SSFinalEmeralds"   # (the final's special stage emerald and results art: tools/import_s2final_ss.pl, not wired yet)
+  - "Art/SSFinalResults"
   - "S2Palette/SSB4Results"
+  - "S2Palette/SSFinalEmerald"
   - "S2Palette/SSB4Main"
   - "S2Palette/SSB4Vs1"
   - "S2Palette/SSB4Vs2"
