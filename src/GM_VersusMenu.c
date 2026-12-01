@@ -93,17 +93,18 @@ static void LoadMenuArt(void) {
     EniDec(S2Menu_VsMenu, map, 0x2000 | FRAME_TILE);
     for (int i = 0; i < BOX_W * BOX_H; i++)
         card_dim[i] = Word(map, (size_t)i);
-    MenuIcons_Load();
+    MenuIcons_Init();
 }
 
 // The session screens' icon: the card's icon frame (6 by 5 cells) at the bottom, centred (the emblem's ring is to be there), and the 4 by 3 icon in it (`icon`: a word of the map, `line`: its palette line)
 static void ShowIcon(int icon, int line) {
+    MenuIcons_Load(icon / MENUICON_WORDS, 0);
     SetIconPalette(line);
     for (int y = 0; y < 5; y++)
         for (int x = 0; x < 6; x++)
             Plane_Put(&screen1p.plane_a, Cell(21 + y, 16 + x), card_selected[(5 + y) * BOX_W + 5 + x]);
     for (int i = 0; i < ICON_WORDS; i++)
-        Plane_Put(&screen1p.plane_a, Cell(22 + i / 4, 17 + i % 4), MenuIcons_Word(icon + i));
+        Plane_Put(&screen1p.plane_a, Cell(22 + i / 4, 17 + i % 4), MenuIcons_Word(0, i));
 }
 
 static size_t Cell(int row, int col) {
@@ -294,7 +295,7 @@ static bool CodeScreen(char code[21]) {
 #define PER_PAGE 4
 
 typedef struct {
-    const char *name;     // 12 cells: ' ' is the empty cell
+    const char *name;     // up to 13 cells: ' ' is the empty cell
     const char *kind;     // ZONE or STAGE
     int icon;             // the word of VsMenu2's map where its icon starts
     int palette;          // its line of the level icons' palettes
@@ -310,10 +311,10 @@ static const ZoneBox zone_boxes[] = {
     { "CASINO NIGHT", "ZONE ", 72,  6,  LEVEL_ID(ZoneId_CNZ, 0), true },
     { "   SPECIAL   ", "STAGE", 144, 12, SPECIAL_STAGE, true },
     // the second page: four more zones, not usable yet (Hill Top, Hidden Palace / Cyber City, Sand Shower)
-    { "  HILL TOP  ", "ZONE ", 0,   0,  LEVEL_ID(ZoneId_HTZ, 0), false },
-    { "HIDDEN PAL. ", "ZONE ", 0,   0,  LEVEL_ID(ZoneId_HPZ, 0), false },
-    { " CYBER CITY ", "ZONE ", 0,   0,  LEVEL_ID(ZoneId_EHZ, 0), false },
-    { " SAND SHOWER", "ZONE ", 0,   0,  LEVEL_ID(ZoneId_SSZ, 0), false },
+    { "  HILL TOP  ", "ZONE ", 24,  2,  LEVEL_ID(ZoneId_HTZ, 0), false },
+    { "HIDDEN PALACE", "ZONE ", 180, 15, LEVEL_ID(ZoneId_HPZ, 0), false },
+    { " CYBER CITY ", "ZONE ", 36,  3,  LEVEL_ID(ZoneId_EHZ, 0), false }, // (the spare icon: it has none of its own yet)
+    { " SAND SHOWER", "ZONE ", 36,  3,  LEVEL_ID(ZoneId_SSZ, 0), false },
 };
 #define BOX_COUNT ((int)(sizeof(zone_boxes) / sizeof(zone_boxes[0])))
 #define PAGE_COUNT ((BOX_COUNT + PER_PAGE - 1) / PER_PAGE)
@@ -333,14 +334,17 @@ static void DrawBox(int box, int slot, bool selected) {
     uint16_t cells[BOX_W * BOX_H];
     memcpy(cells, selected ? card_selected : card_dim, sizeof(cells));
     const uint16_t line = selected ? 0x6000 : 0; // (the text of the one chosen is yellow)
-    for (int i = 0; i < 12; i++)
+    for (int i = 0; i < 13 && z->name[i]; i++)
         cells[2 * BOX_W + 2 + i] = (uint16_t)(line | WordTile(z->name[i]));
     for (int i = 0; i < 5; i++)
         cells[4 * BOX_W + 6 + i] = (uint16_t)(line | WordTile(z->kind[i]));
     // The one chosen shows its icon, the others a blank box, a played one the crossed-out icon
     const int icon = zone_played[box] >= 0 ? PLAYED_ICON : z->icon;
+    const int icon_slot = zone_played[box] >= 0 ? 1 : 0; // (the crossed-out one has a slot of its own: it shows beside the one chosen)
+    if (selected || zone_played[box] >= 0)
+        MenuIcons_Load(icon / MENUICON_WORDS, icon_slot);
     for (int i = 0; i < ICON_WORDS; i++) // (the ones not chosen are a blank box until played, like Beta 4's)
-        cells[(6 + i / 4) * BOX_W + 6 + i % 4] = ((!selected && zone_played[box] < 0) || !z->usable) ? (0x2000 | (FRAME_TILE + 0x0B)) : MenuIcons_Word(icon + i);
+        cells[(6 + i / 4) * BOX_W + 6 + i % 4] = (!selected && zone_played[box] < 0) ? (0x2000 | (FRAME_TILE + 0x0B)) : MenuIcons_Word(icon_slot, i);
     for (int y = 0; y < BOX_H; y++)
         for (int x = 0; x < BOX_W; x++)
             Plane_Put(&screen1p.plane_a, Cell(origin_row[slot] + y, origin_col[slot] + x), cells[y * BOX_W + x]);

@@ -699,17 +699,32 @@ resources:
   - "S2Palette/SpecialStage"
   - "S2Palette/VersusMenu"   # the 2P versus menu's palette (s2b4: palette $26)
   - "S2Palette/LevelIcons"   # the zone icons' palettes, 14 lines of 16 colours (s2b4 LvsIcons.pal)
+  - "S2Palette/LevelIconsExtra"   # and the later icons' (Hidden Palace's: 16 words each, from icon 15 on)
   - "S2Menu/MenuFont"        # (s2b4) the menu font, Nemesis: $1E-$37 are A-Z, $10-$19 the digits
   - "S2Menu/MenuFrame"
   - "S2Menu/StandardFont"     # the final font with the modified level select/options emblem (Nemesis, tile $10 on)
   - "S2Menu/LevelSelectMap"   # the new level select layout (Enigma, 40x28 plus)
   - "S2Menu/MenuBox"         # the final options screen: the box with a shadow (Nemesis)
   - "S2Menu/OptionsMap"      # its 22x8 box map (Enigma)
-  - "S2Menu/LevelIcons"
+  - "S2Menu/Icon0"          # the menu icons, each by itself (tools/split_menu_icons.pl from the final game's set, tools/make_menu_icon_hpz.pl for Hidden Palace's): the menus load the one they show
+  - "S2Menu/Icon1"
+  - "S2Menu/Icon2"
+  - "S2Menu/Icon3"
+  - "S2Menu/Icon4"
+  - "S2Menu/Icon5"
+  - "S2Menu/Icon6"
+  - "S2Menu/Icon7"
+  - "S2Menu/Icon8"
+  - "S2Menu/Icon9"
+  - "S2Menu/Icon10"
+  - "S2Menu/Icon11"
+  - "S2Menu/Icon12"
+  - "S2Menu/Icon13"
+  - "S2Menu/Icon14"
+  - "S2Menu/Icon15"
   - "S2Menu/SonicMiles"      # the Sonic and Miles animation (6 frames of 10 tiles, uncompressed)
   - "S2Menu/VsMenuBg"        # the background plane every menu uses (40x28, Enigma)
   - "S2Menu/VsMenu"          # the zone menu's plane (s2b4)
-  - "S2Menu/VsMenu2"
   - "S2Menu/TwoPMenu"        # the session menus (the user's, 2026-11-13): LOCAL SPLITSCREEN / HOST SESSION / JOIN SESSION
   - "S2Menu/TwoPCode"        # ENTER CODE: the field and the 8x5 letter grid
   - "S2Menu/TwoPHostWait"    # SESSION CODE and PLEASE WAIT

@@ -105,9 +105,10 @@ static void Mark(int item, uint16_t line) {
 }
 
 static void DrawIcon(int item) {
+    MenuIcons_Load(items[item].icon, 0); // (the one icon the screen shows: its 12 tiles)
     MenuIcons_SetPalette(items[item].icon);
     for (int i = 0; i < MENUICON_WORDS; i++)
-        Plane_Put(&screen1p.plane_a, Cell(ICON_ROW + i / 4, ICON_COL + i % 4), MenuIcons_Word(items[item].icon * MENUICON_WORDS + i));
+        Plane_Put(&screen1p.plane_a, Cell(ICON_ROW + i / 4, ICON_COL + i % 4), MenuIcons_Word(0, i));
 }
 
 // The sound test's codes: a number played after the right ones in a row steps a code on; a wrong one starts it over (or is its first)
@@ -160,7 +161,7 @@ LevelSelectPick LevelSelect_Run(void) {
     PaletteFadeOut();
     ClearScreen();
     MenuBackground_LoadCommon();
-    MenuIcons_Load();
+    MenuIcons_Init();
     static uint8_t map[MAP_W * MAP_H * 2];
     EniDec(S2Menu_LevelSelectMap, map, 0);
     for (int i = 0; i < MAP_W * MAP_H; i++)
