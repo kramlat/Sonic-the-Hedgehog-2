@@ -42,7 +42,7 @@ typedef struct { uint16_t level; int8_t icon; uint8_t name_row, name_col, act_ro
 #define SOUND_ITEM 31
 #define ITEM_COUNT 32
 
-// In the order of the zone slots, as the layout draws them. A zone with no icon of its own yet shows none (-1: the cells are blank); Hidden Palace's is the set's "spare" one (3), Sand Shower's, Cyber City's (Genocide City's slot) and Wood Zone's were drawn (MenuIcons.h). Aquatic Ruin (slot $0F) is not in this layout
+// In the order of the zone slots, as the layout draws them. A zone with no icon of its own yet shows the red X (-1); Hidden Palace's is the set's "spare" one (3), Sand Shower's, Cyber City's (Genocide City's slot) and Wood Zone's were drawn (MenuIcons.h). Aquatic Ruin (slot $0F) is not in this layout
 static const Item items[ITEM_COUNT] = {
     { LEVEL_ID(ZoneId_EHZ, 0), 0, 1, LS_L, 1, NUM_L }, { LEVEL_ID(ZoneId_EHZ, 1), 0, 1, LS_L, 2, NUM_L },
     { LEVEL_ID(0x01, 0), -1, 3, LS_L, 3, NUM_L }, { LEVEL_ID(0x01, 1), -1, 3, LS_L, 4, NUM_L },          // Rock World
@@ -105,13 +105,11 @@ static void Mark(int item, uint16_t line) {
 }
 
 static void DrawIcon(int item) {
-    const int icon = items[item].icon;
-    if (icon >= 0) {
-        MenuIcons_Load(icon, 0); // (the one icon the screen shows: its 12 tiles)
-        MenuIcons_SetPalette(icon);
-    }
+    const int icon = items[item].icon >= 0 ? items[item].icon : MENUICON_PLAYED; // (a zone with no icon yet shows the red X, the empty level's)
+    MenuIcons_Load(icon, 0); // (the one icon the screen shows: its 12 tiles)
+    MenuIcons_SetPalette(icon);
     for (int i = 0; i < MENUICON_WORDS; i++)
-        Plane_Put(&screen1p.plane_a, Cell(ICON_ROW + i / 4, ICON_COL + i % 4), icon >= 0 ? MenuIcons_Word(0, i) : 0);
+        Plane_Put(&screen1p.plane_a, Cell(ICON_ROW + i / 4, ICON_COL + i % 4), MenuIcons_Word(0, i));
 }
 
 // The sound test's codes: a number played after the right ones in a row steps a code on; a wrong one starts it over (or is its first)
@@ -237,6 +235,7 @@ LevelSelectPick LevelSelect_Run(void) {
                 pick.level = items[item].level;
                 break;
             }
+            PlaySound(sfx_Error); // (a level that is not there: the error sound, as Sonic 3 & Knuckles' level select has it)
         }
     }
     pick.split = (jpad1_hold1 & JPAD_B) != 0;
