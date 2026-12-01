@@ -7,6 +7,7 @@
 #include "Resource/S2Palette/SSB4Main.h"
 #include "Resource/S2Palette/SSB4Stage1.h"
 #include "Resource/S2Palette/SSFinalEmerald.h"
+#include "Resource/S2Palette/OWZ.h"
 #include "Resource/S2Palette/SSB4Stage2.h"
 #include "Resource/S2Palette/SSB4Stage3.h"
 #include "Resource/S2Palette/SSB4Stage4.h"
@@ -110,5 +111,6 @@ PalettePointer palette_pointers[] = {
     { (const uint16_t*)S2Palette_SSB4Vs2, &dry_palette[3][0], 0x10, PAL_FORMAT_GENESIS },
     { (const uint16_t*)S2Palette_SSB4Vs3, &dry_palette[3][0], 0x10, PAL_FORMAT_GENESIS },
     /* PalId_SSB4Results */ { (const uint16_t*)S2Palette_SSB4Results, &dry_palette[0][0], 0x40, PAL_FORMAT_GENESIS },
+    /* PalId_OWZ       */ { (const uint16_t*)S2Palette_OWZ, &dry_palette[1][0], 0x30, PAL_FORMAT_GENESIS },
 };
 

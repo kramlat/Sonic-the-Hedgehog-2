@@ -322,7 +322,7 @@ extern const uint8_t titlecard_letters[][20];
 static const uint8_t name_frame[TC_NAMES] = {
     [ZoneId_EHZ] = 0, [ZoneId_Empty01] = 15, // (Rock World: no zone yet)
     [ZoneId_WZ] = 11, [ZoneId_SSZ] = 12, [ZoneId_MTZ] = 1,
-    [ZoneId_Empty05] = 16, // (Ocean Wind: no zone yet)
+    [ZoneId_OWZ] = 16, // Ocean Wind
     [ZoneId_SFZ] = 9,  // Sky Fortress
     [ZoneId_HTZ] = 2, [ZoneId_HPZ] = 14, [ZoneId_GCZ] = 13, [ZoneId_OOZ] = 3,
     [ZoneId_MCZ] = 4,  // Dust Hill

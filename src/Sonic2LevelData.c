@@ -11,6 +11,16 @@
 #include <string.h>
 
 // EHZ
+#include "Resource/S2Art/OWZ.h"
+#include "Resource/S2Map16/OWZ.h"
+#include "Resource/S2Map128/OWZ.h"
+#include "Resource/S2Collision/OWZ.h"
+#include "Resource/S2Layout/OWZ1.h"
+#include "Resource/S2Layout/OWZ2.h"
+#include "Resource/S2Objects/OWZ1.h"
+#include "Resource/S2Objects/OWZ2.h"
+#include "Resource/S2Rings/OWZ1.h"
+#include "Resource/S2Rings/OWZ2.h"
 #include "Resource/S2Art/EHZ.h"
 #include "Resource/S2Map16/EHZ.h"
 #include "Resource/S2Art/EHZPrimary.h"
@@ -182,6 +192,7 @@ const struct LevelLayout level_layouts[ZoneId_Num][4] = {
     [0x02] = {{ S2Layout_WZ1 }, { S2Layout_WZ2 }, { S2Layout_Null }, { S2Layout_Null } }, // WZ
     [0x03] = {{ S2Layout_SSZ1 }, { S2Layout_SSZ2 }, { S2Layout_Null }, { S2Layout_Null } }, // SSZ
     [0x04] = {{ S2Layout_MTZ1 }, { S2Layout_MTZ2 }, { S2Layout_MTZ3 }, { S2Layout_MTZ3 } }, // MTZ (its third act is the prototype's slot 5)
+    [0x05] = {{ S2Layout_OWZ1 }, { S2Layout_OWZ2 }, { S2Layout_Null }, { S2Layout_Null } }, // OWZ (an empty template: the Keymaker's blank level)
     [0x06] = {{ S2Layout_SFZ1 }, { S2Layout_SFZ2 }, { S2Layout_Null }, { S2Layout_Null } }, // SFZ (the pre-beta has one layout for both acts)
     [0x07] = {{ S2Layout_HTZ1 }, { S2Layout_HTZ2 }, { S2Layout_Null }, { S2Layout_Null } }, // HTZ
     [0x08] = {{ S2Layout_HPZ1 }, { S2Layout_HPZ1 }, { S2Layout_Null }, { S2Layout_Null } }, // HPZ
@@ -221,6 +232,12 @@ const int16_t *LevelSizes(int zone, int act) {
             { 0x0004, 0x0000, 0x1E80 + SCREEN_WIDEADD2, 0xFF00, 0x0800 + SCREEN_TALLADD, 96 + SCREEN_TALLADD2 },
             { 0x0004, 0x0000, 0x2A80 + SCREEN_WIDEADD2, 0xFF00, 0x0800 + SCREEN_TALLADD, 96 + SCREEN_TALLADD2 }, // (the third act: the prototype's slot 5)
             { 0x0004, 0x0000, 0x3FFF + SCREEN_WIDEADD2, 0xFF00, 0x0800 + SCREEN_TALLADD, 96 + SCREEN_TALLADD2 },
+        },
+        [0x05] = { // OWZ (the template: wide, and as tall as its layout)
+            { 0x0004, 0x0000, 0x3FFF + SCREEN_WIDEADD2, 0x0000, 0x0800 + SCREEN_TALLADD, 96 + SCREEN_TALLADD2 },
+            { 0x0004, 0x0000, 0x3FFF + SCREEN_WIDEADD2, 0x0000, 0x0800 + SCREEN_TALLADD, 96 + SCREEN_TALLADD2 },
+            { 0x0004, 0x0000, 0x3FFF + SCREEN_WIDEADD2, 0x0000, 0x0800 + SCREEN_TALLADD, 96 + SCREEN_TALLADD2 },
+            { 0x0004, 0x0000, 0x3FFF + SCREEN_WIDEADD2, 0x0000, 0x0800 + SCREEN_TALLADD, 96 + SCREEN_TALLADD2 },
         },
         [0x06] = { // SFZ
             { 0x0004, 0x0000, 0x3FFF + SCREEN_WIDEADD2, 0x0000, 0x0720 + SCREEN_TALLADD, 96 + SCREEN_TALLADD2 },
@@ -300,6 +317,7 @@ const int16_t StartLocArray[ZoneId_Num][4][2] = {
     [0x02] = { { 0x0060, 0x01AC }, { 0x0040, 0x01AC }, { 0x0060, 0x01AC }, { 0x0060, 0x01AC } }, // WZ
     [0x03] = { { 0x0060, 0x0480 }, { 0x0060, 0x0480 }, { 0x0060, 0x0480 }, { 0x0060, 0x0480 } }, // SSZ
     [0x04] = { { 0x0060, 0x028C }, { 0x0060, 0x05EC }, { 0x0060, 0x020C }, { 0x0060, 0x028C } }, // MTZ
+    [0x05] = { { 0x0080, 0x0100 }, { 0x0080, 0x0100 }, { 0x0080, 0x0100 }, { 0x0080, 0x0100 } }, // OWZ (the template's start: above its floor)
     [0x06] = { { 0x0060, 0x04CC }, { 0x01E0, 0x04CC }, { 0x0060, 0x04CC }, { 0x0060, 0x04CC } }, // SFZ
     [0x07] = { { 0x0060, 0x03EF }, { 0x0060, 0x06AF }, { 0x0060, 0x03EF }, { 0x0060, 0x03EF } }, // HTZ
     [0x08] = { { 0x0139, 0x009F }, { 0x0030, 0x01BD }, { 0x0230, 0x01AC }, { 0x0230, 0x01AC } }, // HPZ
@@ -319,6 +337,7 @@ const int16_t BGScrollBlockSizes[ZoneId_Num][4] = {
     [0x02] = { 0x800, 0x100, 0x100, 0 },
     [0x03] = { 0x800, 0x100, 0x100, 0 },
     [0x04] = { 0x800, 0x100, 0x100, 0 },
+    [0x05] = { 0x800, 0x100, 0x100, 0 },
     [0x06] = { 0x800, 0x100, 0x100, 0 },
     [0x07] = { 0x800, 0x100, 0x100, 0 },
     [0x08] = { 0x800, 0x100, 0x100, 0 },
@@ -339,6 +358,7 @@ const LevelLoadBlock level_load_block[ZoneId_Num][4] = {
     [0x02] = LLB_ACTS(LLB(0, S2Art_WZ, PlcId_SLZ2, S2Map16_WZ, PalId_WZ, S2Map128_WZ)),
     [0x03] = LLB_ACTS(LLB(PlcId_SSZ, S2Art_SSZ, PlcId_SSZ2, S2Map16_SSZ, PalId_SSZ, S2Map128_SSZ)),
     [0x04] = LLB_ACTS(LLB(PlcId_MTZ, S2Art_MTZ, PlcId_MTZ2, S2Map16_MTZ, PalId_MTZ, S2Map128_MTZ)),
+    [0x05] = LLB_ACTS(LLB(0, S2Art_OWZ, 0, S2Map16_OWZ, PalId_OWZ, S2Map128_OWZ)), // OWZ
     [0x06] = LLB_ACTS(LLB(PlcId_SFZ, S2Art_SFZ, PlcId_SFZ2, S2Map16_SFZ, PalId_SFZ, S2Map128_SFZ)),
     [0x07] = LLB_ACTS({ PlcId_SBZ, PlcId_SBZ2, PalId_HTZ, { S2Art_EHZPrimary, S2Art_HTZSecondary }, { S2Map16_EHZPrimary, S2Map16_HTZSecondary }, { S2Map128_EHZ, S2Map128_EHZ } }), // (the pre-beta's Hill Top has Green Hill's chunks)
     [0x08] = LLB_ACTS(LLB(PlcId_SYZ, S2Art_HPZ, 0, S2Map16_HPZ, PalId_HPZ, S2Map128_HPZ)),
@@ -363,6 +383,7 @@ const uint8_t* level_solids[ZoneId_Num - 1] = {
     [0x02] = S2Collision_WZ,
     [0x03] = S2Collision_SSZ,
     [0x04] = S2Collision_MTZ,
+    [0x05] = S2Collision_OWZ,
     [0x06] = S2Collision_SFZ,
     [0x07] = S2Collision_EHZ, // (and its collision: Hill_Top_Colision_Data is Green_Hill_Colision_Data's address)
     [0x08] = S2Collision_HPZ,
@@ -382,6 +403,7 @@ const uint8_t* level_obj[ZoneId_Num][4] = {
     [0x02] = { obj_null, obj_null, obj_null, obj_null }, // WZ
     [0x03] = { S2Objects_SSZ1, S2Objects_SSZ2, S2Objects_Null, S2Objects_Null }, // SSZ
     [0x04] = { S2Objects_MTZ1, S2Objects_MTZ2, S2Objects_MTZ3, S2Objects_Null }, // MTZ
+    [0x05] = { S2Objects_OWZ1, S2Objects_OWZ2, S2Objects_Null, S2Objects_Null }, // OWZ
     [0x06] = { S2Objects_SFZ1, S2Objects_SFZ2, S2Objects_Null, S2Objects_Null }, // SFZ
     [0x07] = { S2Objects_HTZ1, S2Objects_HTZ2, S2Objects_Null, S2Objects_Null }, // HTZ
     [0x08] = { S2Objects_HPZ1, S2Objects_HPZ1, S2Objects_Null, S2Objects_Null }, // HPZ
@@ -400,6 +422,7 @@ const uint8_t* level_ring[ZoneId_Num][4] = {
     [0x02] = { S2Rings_WZ1, S2Rings_WZ2, S2Rings_Null, S2Rings_Null }, // WZ
     [0x03] = { S2Rings_SSZ1, S2Rings_SSZ2, S2Rings_Null, S2Rings_Null }, // SSZ
     [0x04] = { S2Rings_MTZ1, S2Rings_MTZ2, S2Rings_MTZ3, S2Rings_Null }, // MTZ
+    [0x05] = { S2Rings_OWZ1, S2Rings_OWZ2, S2Rings_Null, S2Rings_Null }, // OWZ
     [0x06] = { S2Rings_SFZ1, S2Rings_SFZ2, S2Rings_Null, S2Rings_Null }, // SFZ
     [0x07] = { S2Rings_HTZ1, S2Rings_HTZ2, S2Rings_Null, S2Rings_Null }, // HTZ
     [0x08] = { S2Rings_HPZ1, S2Rings_HPZ1, S2Rings_Null, S2Rings_Null }, // HPZ
@@ -432,6 +455,7 @@ const char *Peek_ZoneCode(int zone) {
         [0x02] = "WZ",
         [0x03] = "SSZ",
         [0x04] = "MTZ",
+        [0x05] = "OWZ",
         [0x06] = "SFZ",
         [0x07] = "HTZ",
         [0x08] = "HPZ",
@@ -454,6 +478,7 @@ const char *Peek_LevelName(int zone, int act) {
         [0x02] = { "WZ1", "WZ2", "WZ3", "WZ4" },
         [0x03] = { "SSZ1", "SSZ2", "SSZ3", "SSZ4" },
         [0x04] = { "MTZ1", "MTZ2", "MTZ3", "MTZ4" },
+        [0x05] = { "OWZ1", "OWZ2", "OWZ3", "OWZ4" },
         [0x06] = { "SFZ1", "SFZ2", "SFZ3", "SFZ4" },
         [0x07] = { "HTZ1", "HTZ2", "HTZ3", "HTZ4" },
         [0x08] = { "HPZ1", "HPZ2", "HPZ3", "HPZ4" },
