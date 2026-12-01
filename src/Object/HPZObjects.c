@@ -421,28 +421,39 @@ void Obj_HPZBreakWall(Sst *self) {
 // and the same, flipped across, on the right
 // ---------------------------------------------------------------------------------------------------------------------------------------
 
-// The block is 16 pieces of 4 by 1 tiles (the tile words of a piece are consecutive tiles): the tiles are made once from the level's art (HPZWoodBlockArt.h, tools/make_hpz_woodblock.pl) and written to the free tiles
-// $5E2 to $5F1 whenever a block is made. It was 64 pieces of one tile before, which crowded the sprite table: where there were many sprites the block went missing.
+// The block is 10 pieces: the beam row (4 by 1 tiles, a piece for each half) at the top and at the bottom, and between them the plank rows as 4 by 2 pieces, three high, one for each half. The tiles are made once from the
+// level's art (HPZWoodBlockArt.h, tools/make_hpz_woodblock.pl) and written to the free tiles $5E2 to $5F9 whenever a block is made. It was 64 pieces of one tile before, which crowded the sprite table (it holds 120, and
+// Hidden Palace's waterfalls use most of them): the block lost its lower rows where there were many sprites.
 // (the status table's objects are drawn from Sonic 3 & Knuckles' mappings: a piece is six bytes, y, size, the tile word and x as a word; the resource mappings are converted to it, the ones made here are written in it)
+static void WoodBlock_Piece(uint8_t *piece, int y, int x, uint8_t size, int tile) {
+    const uint16_t word = (uint16_t)(0x4000 | (ArtTile_HPZWoodBlock + tile)); // (palette line 2)
+    piece[0] = (uint8_t)(int8_t)y;
+    piece[1] = size;
+    piece[2] = (uint8_t)(word >> 8);
+    piece[3] = (uint8_t)word;
+    piece[4] = (uint8_t)(x >> 8);
+    piece[5] = (uint8_t)x;
+}
+
 const uint8_t *HPZWoodBlockMappings(void) {
-    static uint8_t map[4 + SPRITE_PIECE_SIZE_S3 * 16];
+    static uint8_t map[4 + SPRITE_PIECE_SIZE_S3 * 10];
     VDP_SeekVRAM((size_t)ArtTile_HPZWoodBlock * 32);
     VDP_WriteVRAM(HPZWoodBlock_Tiles, sizeof(HPZWoodBlock_Tiles));
     if (map[3] == 0) {
         map[1] = 2; // (the frame's offset, then its pieces)
-        map[3] = 16;
-        for (int row = 0; row < 8; row++)
-            for (int half = 0; half < 2; half++) {
-                uint8_t *piece = map + 4 + (row * 2 + half) * SPRITE_PIECE_SIZE_S3;
-                const int y = row * 8 - 32, x = half * 32 - 32;
-                const uint16_t tile = (uint16_t)(0x4000 | (ArtTile_HPZWoodBlock + ((row == 0 || row == 7) ? 0 : 8) + half * 4)); // (palette line 2)
-                piece[0] = (uint8_t)(int8_t)y;
-                piece[1] = 0x0C; // 4 tiles across, 1 down
-                piece[2] = (uint8_t)(tile >> 8);
-                piece[3] = (uint8_t)tile;
-                piece[4] = (uint8_t)(x >> 8);
-                piece[5] = (uint8_t)x;
+        map[3] = 10;
+        uint8_t *piece = map + 4;
+        for (int half = 0; half < 2; half++) {
+            const int x = half * 32 - 32;
+            WoodBlock_Piece(piece, -32, x, 0x0C, half * 4);        // the top beam row: 4 tiles across, 1 down
+            piece += SPRITE_PIECE_SIZE_S3;
+            for (int k = 0; k < 3; k++) {                            // the plank rows, two at a time: 4 across, 2 down
+                WoodBlock_Piece(piece, -24 + k * 16, x, 0x0D, 8 + half * 8);
+                piece += SPRITE_PIECE_SIZE_S3;
             }
+            WoodBlock_Piece(piece, 24, x, 0x0C, half * 4);         // the bottom beam row
+            piece += SPRITE_PIECE_SIZE_S3;
+        }
     }
     return map;
 }
