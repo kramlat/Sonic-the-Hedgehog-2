@@ -53,7 +53,7 @@ static int16_t HookY(const Sst *self) {
     return (int16_t)(self->y_pos.f.u + CHAIN_TOP + LINKS * LINK_STEP + 2);
 }
 
-// Across, the way it goes down: the art leans to the left, so not flipped is -1 (left) and flipped is 1
+// Across, the way it goes while it is pulled: not flipped is to the left and flipped to the right, and either way it goes UP (the cable rises that way: it falls back when let go)
 static int Direction(const Sst *self) {
     return (self->render_flags & SST_RENDER_X_FLIP) ? 1 : -1;
 }
@@ -75,7 +75,7 @@ static void Follow(const Sst *self, const Own_HPZTrolley *own, int who, Sst *chr
 static void Place(Sst *self, const Own_HPZTrolley *own) {
     const int across = own->progress >> 8;
     self->x_pos.f.u = (int16_t)(own->start_x + Direction(self) * across);
-    self->y_pos.f.u = (int16_t)(own->start_y + across * HPZTROLLEY_SLOPE_DOWN / HPZTROLLEY_SLOPE_ACROSS);
+    self->y_pos.f.u = (int16_t)(own->start_y - across * HPZTROLLEY_SLOPE_DOWN / HPZTROLLEY_SLOPE_ACROSS); // (it climbs while it is pulled, whichever way it faces, and comes back down)
 }
 
 

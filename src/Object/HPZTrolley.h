@@ -4,8 +4,8 @@
 #include "Sst.h"
 
 // Hidden Palace's cable trolley (object $FC): a gold wheeled trolley on a diagonal cable (the cable is the level's own art), with a chain of round links and the grabber hook at the end of it. A character that takes
-// hold of the hook sets it going: it rides down the cable the way it faces as far as the subtype says (the number of half chunks, 64 pixels each, it travels across), with a rocket flame while it is pulled; when
-// everyone has let go it comes back up, gradually. The art as it is leans down to the LEFT, so a trolley that is not flipped (the object's x flip) goes down to the left and a flipped one down to the right. The body and
+// hold of the hook sets it going: it rides UP the cable the way it faces as far as the subtype says (the number of half chunks, 64 pixels each, it travels across), with a rocket flame while it is pulled; when
+// everyone has let go it comes back down, gradually. A trolley that is not flipped (the object's x flip) goes to the left and a flipped one to the right, up the cable either way. The body and
 // the flame are one object (multi-draw: the flame is a child of the body), flipped for its facing; the chain and the hook are a second one, drawn the same whichever way it faces (they hang straight down) but placed
 // by the facing as the physics is. Made by tools/import_hpz_trolley.pl.
 void Obj_HPZTrolley(Sst *self);

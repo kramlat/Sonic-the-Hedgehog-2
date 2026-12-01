@@ -62,22 +62,35 @@ static void HPZTrolley_StaysPutUntilSomeoneTakesHold(void) {
     CHECK(Trolley->render_flags & SST_RENDER_MULTI_DRAW);
 }
 
-static void HPZTrolley_RidesDownTheCableTheWayItFacesAndStopsAtItsHalfChunks(void) {
+static void HPZTrolley_RidesUpTheCableTheWayItFacesAndStopsAtItsHalfChunks(void) {
     Reset(2, false);
     SonicAtTheHook();
     Frames(1);
     CHECK_EQ(HPZTrolley_Holders(Trolley), 1);   // (he took hold)
     CHECK_EQ(OBJ_CONTROL(player), 1);
     Frames(20);
-    CHECK(Trolley->x_pos.f.u < 0x300);          // (down to the left: the art leans that way)
-    CHECK(Trolley->y_pos.f.u > 0x200);          // (and down the cable)
+    CHECK(Trolley->x_pos.f.u < 0x300);          // (to the left)
+    CHECK(Trolley->y_pos.f.u < 0x200);          // (and up the cable: it climbs to the left)
     CHECK_EQ(player->x_pos.f.u, Trolley->x_pos.f.u); // (he goes with it)
     CHECK(Trolley->child_count > 0);
     CHECK(Trolley->children[Trolley->child_count - 1].frame != 0); // (the flame while it is pulled)
     Frames(200);
     CHECK_EQ(Trolley->x_pos.f.u, 0x300 - 2 * HPZTROLLEY_HALF_CHUNK);   // (two half chunks across, then it stops)
-    CHECK_EQ(Trolley->y_pos.f.u, 0x200 + 2 * HPZTROLLEY_HALF_CHUNK * HPZTROLLEY_SLOPE_DOWN / HPZTROLLEY_SLOPE_ACROSS);
+    CHECK_EQ(Trolley->y_pos.f.u, 0x200 - 2 * HPZTROLLEY_HALF_CHUNK * HPZTROLLEY_SLOPE_DOWN / HPZTROLLEY_SLOPE_ACROSS);
     CHECK_EQ(Trolley->children[Trolley->child_count - 1].frame, 0);    // (no flame: it is not pulled any more)
+}
+
+#include "Object/Sonic.h"
+static void HPZTrolley_TheCharacterHangsFromTheHookInTheHangingAnimation(void) {
+    Reset(2, false);
+    SonicAtTheHook();
+    Frames(1);
+    CHECK_EQ(player->anim, 0x14);
+    for (int i = 0; i < 5; i++) {
+        Obj_Sonic(player); // (his own frame: it must not put the walking animation back)
+        Frames(1);
+    }
+    CHECK_EQ(player->anim, 0x14);
 }
 
 static void HPZTrolley_ComesBackGraduallyWhenLetGo(void) {
@@ -108,7 +121,7 @@ static void HPZTrolley_FlippedGoesTheOtherWay(void) {
     Frames(1);
     Frames(300);
     CHECK_EQ(Trolley->x_pos.f.u, 0x300 + HPZTROLLEY_HALF_CHUNK); // (to the right: one half chunk)
-    CHECK(Trolley->y_pos.f.u > 0x200);                           // (still down)
+    CHECK(Trolley->y_pos.f.u < 0x200);                           // (up as well: it climbs whichever way it faces)
     // the chain and the hook are drawn the same either way (no flip) while the body is flipped, and hang from it
     CHECK(Trolley->render_flags & SST_RENDER_X_FLIP);
     CHECK(!(HPZTrolley_Chain(Trolley)->render_flags & SST_RENDER_X_FLIP));
@@ -119,7 +132,8 @@ static void HPZTrolley_FlippedGoesTheOtherWay(void) {
 
 void RegisterHPZTrolleyTests(void) {
     RUN_TEST(HPZTrolley_StaysPutUntilSomeoneTakesHold);
-    RUN_TEST(HPZTrolley_RidesDownTheCableTheWayItFacesAndStopsAtItsHalfChunks);
+    RUN_TEST(HPZTrolley_RidesUpTheCableTheWayItFacesAndStopsAtItsHalfChunks);
+    RUN_TEST(HPZTrolley_TheCharacterHangsFromTheHookInTheHangingAnimation);
     RUN_TEST(HPZTrolley_ComesBackGraduallyWhenLetGo);
     RUN_TEST(HPZTrolley_FlippedGoesTheOtherWay);
 }
