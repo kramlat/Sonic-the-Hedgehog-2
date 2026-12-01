@@ -393,12 +393,12 @@ static void Countdown_FreeMovementDuringDrowningResetsItOnExit(void) {
     CHECK(OBJ_CONTROL(sonic) != 0);
 
     debug_cheat = true;
-    jpad1_press1 = JPAD_B;
+    jpad1_press1 = JPAD_A;
     Obj_Sonic(sonic);
     CHECK(debug_use != 0);
     jpad1_press1 = 0;
     Obj_Sonic(sonic);
-    jpad1_press1 = JPAD_B;
+    jpad1_press1 = JPAD_A;
     Obj_Sonic(sonic);
     CHECK_EQ(debug_use, 0);
     CHECK_EQ(OBJ_CONTROL(sonic), 0);
@@ -541,7 +541,7 @@ static void Slicer_RaisesItsBladesAndSendsTwoPincers(void) {
 
 // Sky Fortress's rotating platforms ($C3) are only a picture with a collision type in the pre-beta: tile $46D, $20 wide, type $2A, and it stays where it is
 // The debug cheat no longer saves Sonic from dying; B in the hurt and the dead states enters object placement mode (and B again gives him back his normal state)
-static void Sonic_DebugCheatDiesButBEntersPlacementModeFromHurtAndDead(void) {
+static void Sonic_DebugCheatDiesButAEntersPlacementModeFromHurtAndDead(void) {
     SstTestClear();
     player->code = sst_object_codes[ObjId_Sonic];
     player->routine = 2;
@@ -554,12 +554,12 @@ static void Sonic_DebugCheatDiesButBEntersPlacementModeFromHurtAndDead(void) {
     CHECK_EQ(HurtSonicFrom(player, 0x500, false), -1);
     CHECK_EQ(player->routine, 6); // (dead, whatever the cheat)
 
-    jpad1_press1 = JPAD_B;
+    jpad1_press1 = JPAD_A;
     Obj_Sonic(player);
     CHECK(debug_use != 0); // (placement mode from the dead state)
     jpad1_press1 = 0;
     Obj_Sonic(player);
-    jpad1_press1 = JPAD_B;
+    jpad1_press1 = JPAD_A;
     Obj_Sonic(player); // (B again: out)
     CHECK_EQ(debug_use, 0);
     CHECK_EQ(player->routine, 2);
@@ -1676,7 +1676,7 @@ void RegisterObjectCoverageTests(void) {
     RUN_TEST(SFZBoss_BodyMakesItsPartsAndTheBouncersAndIsBeaten);
     RUN_TEST(SFZTornado_TheEndingMakesItsPartsPutsSonicOnAndChangesTheLevel);
     RUN_TEST(ObjectHit_FollowsThePreBetasTimingAndArt);
-    RUN_TEST(Sonic_DebugCheatDiesButBEntersPlacementModeFromHurtAndDead);
+    RUN_TEST(Sonic_DebugCheatDiesButAEntersPlacementModeFromHurtAndDead);
     RUN_TEST(Animals_ZonesHaveTheirPairAndEndAnimalsTheirOwnMovement);
     RUN_TEST(DustSplash_FollowsTheSpinDashAndSplashesAtTheWater);
     RUN_TEST(Sonic_SuperSonicHasHisOwnAnimations);
