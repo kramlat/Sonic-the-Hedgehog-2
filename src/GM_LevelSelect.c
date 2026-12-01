@@ -33,7 +33,7 @@
 #define LS_YELLOW 0x6000
 
 // One entry of the menu (a zone's act, the special stage or the sound test): the zone slot and act, the icon, where the name of the zone is (the row of its first act) and the act's number
-typedef struct { uint16_t level; uint8_t icon, name_row, name_col, act_row, act_col; } Item;
+typedef struct { uint16_t level; int8_t icon; uint8_t name_row, name_col, act_row, act_col; } Item; // (icon: -1 is none)
 #define LS_L 3   // (the columns of the names and of the act numbers)
 #define LS_R 22
 #define NUM_L 18
@@ -42,18 +42,18 @@ typedef struct { uint16_t level; uint8_t icon, name_row, name_col, act_row, act_
 #define SOUND_ITEM 31
 #define ITEM_COUNT 32
 
-// In the order of the zone slots, as the layout draws them. Zones with no icon of their own show the spare one (3). Aquatic Ruin (slot $0F) is not in this layout
+// In the order of the zone slots, as the layout draws them. A zone with no icon of its own yet shows none (-1: the cells are blank); Hidden Palace's is the set's "spare" one (3), Sand Shower's, Cyber City's (Genocide City's slot) and Wood Zone's were drawn (MenuIcons.h). Aquatic Ruin (slot $0F) is not in this layout
 static const Item items[ITEM_COUNT] = {
     { LEVEL_ID(ZoneId_EHZ, 0), 0, 1, LS_L, 1, NUM_L }, { LEVEL_ID(ZoneId_EHZ, 1), 0, 1, LS_L, 2, NUM_L },
-    { LEVEL_ID(0x01, 0), 3, 3, LS_L, 3, NUM_L }, { LEVEL_ID(0x01, 1), 3, 3, LS_L, 4, NUM_L },          // Rock World
-    { LEVEL_ID(ZoneId_WZ, 0), 3, 5, LS_L, 5, NUM_L }, { LEVEL_ID(ZoneId_WZ, 1), 3, 5, LS_L, 6, NUM_L },
-    { LEVEL_ID(ZoneId_SSZ, 0), 3, 7, LS_L, 7, NUM_L }, { LEVEL_ID(ZoneId_SSZ, 1), 3, 7, LS_L, 8, NUM_L },
+    { LEVEL_ID(0x01, 0), -1, 3, LS_L, 3, NUM_L }, { LEVEL_ID(0x01, 1), -1, 3, LS_L, 4, NUM_L },          // Rock World
+    { LEVEL_ID(ZoneId_WZ, 0), 17, 5, LS_L, 5, NUM_L }, { LEVEL_ID(ZoneId_WZ, 1), 17, 5, LS_L, 6, NUM_L },
+    { LEVEL_ID(ZoneId_SSZ, 0), 15, 7, LS_L, 7, NUM_L }, { LEVEL_ID(ZoneId_SSZ, 1), 15, 7, LS_L, 8, NUM_L },
     { LEVEL_ID(ZoneId_MTZ, 0), 1, 9, LS_L, 9, NUM_L }, { LEVEL_ID(ZoneId_MTZ, 1), 1, 9, LS_L, 10, NUM_L }, { LEVEL_ID(ZoneId_MTZ, 2), 1, 9, LS_L, 11, NUM_L },
-    { LEVEL_ID(0x05, 0), 3, 12, LS_L, 12, NUM_L }, { LEVEL_ID(0x05, 1), 3, 12, LS_L, 13, NUM_L },       // Ocean Wind (slot 5)
+    { LEVEL_ID(0x05, 0), -1, 12, LS_L, 12, NUM_L }, { LEVEL_ID(0x05, 1), -1, 12, LS_L, 13, NUM_L },       // Ocean Wind (slot 5)
     { LEVEL_ID(ZoneId_SFZ, 0), 10, 14, LS_L, 0, 0 },
     { LEVEL_ID(ZoneId_HTZ, 0), 2, 16, LS_L, 16, NUM_L }, { LEVEL_ID(ZoneId_HTZ, 1), 2, 16, LS_L, 17, NUM_L },
     { LEVEL_ID(ZoneId_HPZ, 0), 3, 18, LS_L, 18, NUM_L }, { LEVEL_ID(ZoneId_HPZ, 1), 3, 18, LS_L, 19, NUM_L },
-    { LEVEL_ID(ZoneId_GCZ, 0), 3, 1, LS_R, 1, NUM_R }, { LEVEL_ID(ZoneId_GCZ, 1), 3, 1, LS_R, 2, NUM_R },
+    { LEVEL_ID(ZoneId_GCZ, 0), 16, 1, LS_R, 1, NUM_R }, { LEVEL_ID(ZoneId_GCZ, 1), 16, 1, LS_R, 2, NUM_R },
     { LEVEL_ID(ZoneId_OOZ, 0), 4, 3, LS_R, 3, NUM_R }, { LEVEL_ID(ZoneId_OOZ, 1), 4, 3, LS_R, 4, NUM_R },
     { LEVEL_ID(ZoneId_MCZ, 0), 5, 5, LS_R, 5, NUM_R }, { LEVEL_ID(ZoneId_MCZ, 1), 5, 5, LS_R, 6, NUM_R },
     { LEVEL_ID(ZoneId_CNZ, 0), 6, 7, LS_R, 7, NUM_R }, { LEVEL_ID(ZoneId_CNZ, 1), 6, 7, LS_R, 8, NUM_R },
@@ -105,10 +105,13 @@ static void Mark(int item, uint16_t line) {
 }
 
 static void DrawIcon(int item) {
-    MenuIcons_Load(items[item].icon, 0); // (the one icon the screen shows: its 12 tiles)
-    MenuIcons_SetPalette(items[item].icon);
+    const int icon = items[item].icon;
+    if (icon >= 0) {
+        MenuIcons_Load(icon, 0); // (the one icon the screen shows: its 12 tiles)
+        MenuIcons_SetPalette(icon);
+    }
     for (int i = 0; i < MENUICON_WORDS; i++)
-        Plane_Put(&screen1p.plane_a, Cell(ICON_ROW + i / 4, ICON_COL + i % 4), MenuIcons_Word(0, i));
+        Plane_Put(&screen1p.plane_a, Cell(ICON_ROW + i / 4, ICON_COL + i % 4), icon >= 0 ? MenuIcons_Word(0, i) : 0);
 }
 
 // The sound test's codes: a number played after the right ones in a row steps a code on; a wrong one starts it over (or is its first)

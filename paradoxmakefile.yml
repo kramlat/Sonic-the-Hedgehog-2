@@ -701,6 +701,7 @@ resources:
   - "S2Palette/LevelIcons"   # the zone icons' palettes, 14 lines of 16 colours (s2b4 LvsIcons.pal)
   - "S2Palette/IconPalette15"  # the palette lines of the icons drawn here, one each (16 words)
   - "S2Palette/IconPalette16"
+  - "S2Palette/IconPalette17"
   - "S2Menu/MenuFont"        # (s2b4) the menu font, Nemesis: $1E-$37 are A-Z, $10-$19 the digits
   - "S2Menu/MenuFrame"
   - "S2Menu/StandardFont"     # the final font with the modified level select/options emblem (Nemesis, tile $10 on)
@@ -724,6 +725,7 @@ resources:
   - "S2Menu/Icon14"
   - "S2Menu/Icon15"         # Sand Shower's (tools/make_menu_icon_ssz.pl)
   - "S2Menu/Icon16"         # Cyber City's (tools/make_menu_icon_ccz.pl)
+  - "S2Menu/Icon17"         # Wood Zone's (tools/make_menu_icon_wz.pl)
   - "S2Menu/SonicMiles"      # the Sonic and Miles animation (6 frames of 10 tiles, uncompressed)
   - "S2Menu/VsMenuBg"        # the background plane every menu uses (40x28, Enigma)
   - "S2Menu/VsMenu"          # the zone menu's plane (s2b4)
