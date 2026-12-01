@@ -44,7 +44,7 @@ static void Reset(uint8_t subtype, bool flipped) {
 // Sonic at the hook (the chain hangs 14 + 5 * 8 + 2 below the body)
 static void SonicAtTheHook(void) {
     player->x_pos.f.u = Trolley->x_pos.f.u;
-    player->y_pos.f.u = (int16_t)(Trolley->y_pos.f.u + 56);
+    player->y_pos.f.u = (int16_t)(Trolley->y_pos.f.u + 56 + 0x1C); // (his hands are on the hook: his middle is below it)
 }
 
 static void Frames(int n) {

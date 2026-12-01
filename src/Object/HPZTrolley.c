@@ -28,6 +28,7 @@ enum { Frame_None = 0, Frame_Body1 = 1, Frame_Body2 = 2, Frame_FlameBig = 3, Fra
 #define FLAME_BACK   10    // the flame leaves the body this far back (across) and up
 #define FLAME_UP     18
 #define WHEEL_FRAMES 4     // frames of each wheel pose while it moves
+#define HANG_BELOW   0x1C  // a hanging character's middle is this far below the hook: the hanging frames have the hands this far above it (their top piece starts at -$20), so that he holds the hook, not the chain above it
 
 typedef struct {
     int16_t start_x, start_y;
@@ -68,7 +69,7 @@ static void Follow(const Sst *self, const Own_HPZTrolley *own, int who, Sst *chr
     if (!own->holding[who])
         return;
     chr->x_pos.f.u = self->x_pos.f.u;
-    chr->y_pos.f.u = HookY(self);
+    chr->y_pos.f.u = (int16_t)(HookY(self) + HANG_BELOW);
 }
 
 // The body's place along the cable
@@ -101,7 +102,7 @@ static void Hold(Sst *self, Own_HPZTrolley *own, int who, Sst *chr, uint8_t pres
         return;
     if ((uint16_t)(chr->x_pos.f.u - HookX(self) + 0x10) >= 0x20)
         return;
-    if ((uint16_t)(chr->y_pos.f.u - HookY(self) + 0x10) >= 0x20)
+    if ((uint16_t)(chr->y_pos.f.u - HANG_BELOW - HookY(self) + 0x10) >= 0x20)
         return;
     if ((int8_t)OBJ_CONTROL(chr) < 0 || chr->routine >= 6 || debug_use)
         return;
@@ -109,8 +110,13 @@ static void Hold(Sst *self, Own_HPZTrolley *own, int who, Sst *chr, uint8_t pres
     chr->y_vel = 0;
     chr->ground_vel = 0;
     chr->x_pos.f.u = HookX(self);
-    chr->y_pos.f.u = HookY(self);
+    chr->y_pos.f.u = (int16_t)(HookY(self) + HANG_BELOW);
+    chr->status &= (uint8_t)~SST_PSTATUS_IN_BALL; // (he took hold rolling or not: he hangs by his hands, his own size)
+    chr->status |= SST_PSTATUS_IN_AIR;
+    chr->y_radius = 0x13;
+    chr->x_radius = 9;
     chr->anim = 0x14; // (the hanging animation)
+    chr->prev_anim = 0xFF; // (and it starts from its first frame whatever he was doing)
     OBJ_CONTROL(chr) = 1;
     own->holding[who] = 1;
 }
