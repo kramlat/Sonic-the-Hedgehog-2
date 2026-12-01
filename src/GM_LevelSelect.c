@@ -1,5 +1,7 @@
 // The level select: see GM_LevelSelect.h
 #include "GM_LevelSelect.h"
+#include "GM_SpecialTrack.h"
+#include "SpecialStage.h"
 #include "Constants.h"
 #include "Sound.h"
 #include "Game.h"
@@ -108,12 +110,50 @@ static void DrawIcon(int item) {
         Plane_Put(&screen1p.plane_a, Cell(ICON_ROW + i / 4, ICON_COL + i % 4), MenuIcons_Word(items[item].icon * MENUICON_WORDS + i));
 }
 
+// The sound test's codes: a number played after the right ones in a row steps a code on; a wrong one starts it over (or is its first)
+static bool CodeStep(uint8_t *progress, const uint8_t *code, int length, int id) {
+    if (id == code[*progress]) {
+        if (++*progress >= length) {
+            *progress = 0;
+            return true;
+        }
+    } else {
+        *progress = id == code[0] ? 1 : 0;
+    }
+    return false;
+}
+
+static bool ending_code; // (01 28 19 82 was played: the level select takes the player to the ending)
+
+static void CheckCodes(int id) {
+    static const uint8_t debug_code[8] = { 0x01, 0x09, 0x09, 0x02, 0x01, 0x01, 0x02, 0x04 };
+    static const uint8_t emeralds_code[4] = { 0x04, 0x01, 0x02, 0x06 };
+    static const uint8_t ending_code_numbers[4] = { 0x01, 0x28, 0x19, 0x82 };
+    static uint8_t debug_progress, emeralds_progress, ending_progress;
+    if (CodeStep(&debug_progress, debug_code, 8, id)) {
+        debug_cheat = true;
+        credits_cheat = true;
+        PlaySound(sfx_Ring);
+    }
+    if (CodeStep(&emeralds_progress, emeralds_code, 4, id)) {
+        emeralds = 7;
+        for (int i = 0; i < 7; i++)
+            ss4_emerald[i] = true;
+        PlaySound(sfx_Ring);
+    }
+    if (CodeStep(&ending_progress, ending_code_numbers, 4, id)) {
+        ending_code = true;
+        PlaySound(sfx_Ring);
+    }
+}
+
 static void PlaySoundTest(void) {
     const int id = sound_test; // (the number is the engine's own sound id: music from 01, effects after it, silence past the last one)
     if (id >= mus_VsResults && id <= mus_Drowning || id == mus_MzSwap)
         PlayMusic((uint8_t)id);
     else if (id >= sfx_Jump && id <= SOUND_ID_LAST)
         PlaySound((uint8_t)id);
+    CheckCodes(id);
 }
 
 LevelSelectPick LevelSelect_Run(void) {
@@ -166,6 +206,11 @@ LevelSelectPick LevelSelect_Run(void) {
             sound_test = v;
             if (jpad1_press1 & (JPAD_B | JPAD_C))
                 PlaySoundTest();
+            if (ending_code) {
+                ending_code = false;
+                pick.kind = LevelSelect_Ending;
+                break;
+            }
         } else if (jpad1_press1 & (JPAD_LEFT | JPAD_RIGHT)) {
             item = side[item];
         }

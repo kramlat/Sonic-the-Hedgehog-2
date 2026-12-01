@@ -4,11 +4,27 @@
 use strict;
 use warnings;
 
+# the symbolic ids ("ObjId_PaletteChanger") are #defines in the headers
+my %symbol;
+for my $h (glob('src/*.h src/Object/*.h ../"Sonic the Hedgehog"/src/*.h ../"Sonic the Hedgehog"/src/Object/*.h ../ParadoxEngine/src/*.h')) {
+    open my $hin, '<', $h or next;
+    while (<$hin>) {
+        $symbol{$1} = hex($2) if /^\s*#define\s+(ObjId_\w+)\s+(?:\(\s*)?(0x[0-9A-Fa-f]+)/;
+        $symbol{$2} = hex($1) if /\/\*\s*([0-9A-Fa-f]{2})\s*\*\/\s*(ObjId_\w+)\s*,/; # (an enum with each value in a comment: /*26*/ ObjId_Monitor,)
+        $symbol{$1} = (substr($2, 0, 2) eq '0x' ? hex($2) : $2 + 0) if /^\s*(ObjId_\w+)\s*=\s*(0x[0-9A-Fa-f]+|\d+)\s*[,}]/;
+    }
+    close $hin;
+}
+
 open my $in, '<', 'src/Sonic2Objects.c' or die "src/Sonic2Objects.c: $!\n";
 my %name;
 while (<$in>) {
-    next unless m{^\s*/\*\s*([0-9A-Fa-f]{2})\s+\S+\s*\*/\s*(Obj_\w+)\s*,};
-    my ($id, $fn) = (hex($1), $2);
+    # the table's entries: [0x54] = Obj_MTZBoss, or [ObjId_EndingBird] = Obj_EndingBird, (an older form: /* 54 name */ Obj_MTZBoss,)
+    my ($id, $fn);
+    if (m{^\s*\[\s*0x([0-9A-Fa-f]{2})\s*\]\s*=\s*(Obj_\w+)\s*,}) { ($id, $fn) = (hex($1), $2); }
+    elsif (m{^\s*\[\s*(ObjId_\w+)\s*\]\s*=\s*(Obj_\w+)\s*,}) { next unless exists $symbol{$1}; ($id, $fn) = ($symbol{$1}, $2); }
+    elsif (m{^\s*/\*\s*([0-9A-Fa-f]{2})\s+\S+\s*\*/\s*(Obj_\w+)\s*,}) { ($id, $fn) = (hex($1), $2); }
+    else { next; }
     next if $fn eq 'Obj_Null';
     (my $n = $fn) =~ s/^Obj_//;
     $n =~ s/_/ /g;

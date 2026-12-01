@@ -277,29 +277,29 @@ void Obj_CollapsingLedge(Sst *self) {
 
 #define WALL_TILE 0x42B8 // (block $29C's first tile, in the palette's third line; the object's own art tile is 0)
 #define WALL_MAX_BLOCKS 32
-#define WALL_MAP_SIZE (4 + SPRITE_PIECE_SIZE * 4 * WALL_MAX_BLOCKS)
+#define WALL_MAP_SIZE (4 + SPRITE_PIECE_SIZE_S3 * 4 * WALL_MAX_BLOCKS)
 
 // A wall's sprite, made when it starts: a one-frame mappings (the frame's offset, then its pieces), a piece to each tile: the art is stored for a block's four tiles one row after the other, and
 // a larger piece takes its tiles one column after the other
 static uint8_t wall_maps[SST_COUNT][WALL_MAP_SIZE];
 
+// (a piece of the status table's mappings, Sonic 3 & Knuckles' format: y, size, the tile word, x as a word)
 static void Wall_Piece(uint8_t *piece, int y, int x, uint16_t tile) {
     piece[0] = (uint8_t)(int8_t)y;
     piece[1] = 0; // one tile
     piece[2] = (uint8_t)(tile >> 8);
     piece[3] = (uint8_t)tile;
-    piece[4] = piece[5] = 0; // (the second player's tile)
-    piece[6] = (uint8_t)(x >> 8);
-    piece[7] = (uint8_t)x;
+    piece[4] = (uint8_t)(x >> 8);
+    piece[5] = (uint8_t)x;
 }
 
 // A fragment: one block, drawn in its own four pieces
-static const uint8_t wall_block_map[2 + 2 + SPRITE_PIECE_SIZE * 4] = {
+static const uint8_t wall_block_map[2 + 2 + SPRITE_PIECE_SIZE_S3 * 4] = {
     0x00, 0x02, 0x00, 0x04,
-    0xF8, 0x00, 0x42, 0xB8, 0x00, 0x00, 0xFF, 0xF8,
-    0xF8, 0x00, 0x42, 0xB9, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x42, 0xBA, 0x00, 0x00, 0xFF, 0xF8,
-    0x00, 0x00, 0x42, 0xBB, 0x00, 0x00, 0x00, 0x00,
+    0xF8, 0x00, 0x42, 0xB8, 0xFF, 0xF8,
+    0xF8, 0x00, 0x42, 0xB9, 0x00, 0x00,
+    0x00, 0x00, 0x42, 0xBA, 0xFF, 0xF8,
+    0x00, 0x00, 0x42, 0xBB, 0x00, 0x00,
 };
 
 typedef struct {
@@ -320,7 +320,7 @@ static void Wall_BuildMap(Sst *self, int cols, int rows) {
     uint8_t *piece = map + 4;
     for (int r = 0; r < rows; r++)
         for (int c = 0; c < cols; c++)
-            for (int k = 0; k < 4; k++, piece += SPRITE_PIECE_SIZE)
+            for (int k = 0; k < 4; k++, piece += SPRITE_PIECE_SIZE_S3)
                 Wall_Piece(piece, -rows * 8 + r * 16 + (k >> 1) * 8, -cols * 8 + c * 16 + (k & 1) * 8, (uint16_t)(WALL_TILE + k));
     self->mappings = map;
     self->width_pixels = (uint8_t)(cols * 8);
@@ -430,13 +430,22 @@ static const uint16_t wood_block_tiles[64] = {
     0x4001, 0x4002, 0x4004, 0x4005, 0x4805, 0x4804, 0x4802, 0x4801,
 };
 
+// (the status table's objects are drawn from Sonic 3 & Knuckles' mappings: a piece is six bytes, y, size, the tile word and x as a word; the resource mappings are converted to it, the ones made here are written in it)
 const uint8_t *HPZWoodBlockMappings(void) {
-    static uint8_t map[4 + SPRITE_PIECE_SIZE * 64];
+    static uint8_t map[4 + SPRITE_PIECE_SIZE_S3 * 64];
     if (map[3] == 0) {
         map[1] = 2; // (the frame's offset, then its pieces)
         map[3] = 64;
-        for (int i = 0; i < 64; i++)
-            Wall_Piece(map + 4 + i * SPRITE_PIECE_SIZE, (i >> 3) * 8 - 32, (i & 7) * 8 - 32, wood_block_tiles[i]);
+        for (int i = 0; i < 64; i++) {
+            uint8_t *piece = map + 4 + i * SPRITE_PIECE_SIZE_S3;
+            const int y = (i >> 3) * 8 - 32, x = (i & 7) * 8 - 32;
+            piece[0] = (uint8_t)(int8_t)y;
+            piece[1] = 0; // one tile
+            piece[2] = (uint8_t)(wood_block_tiles[i] >> 8);
+            piece[3] = (uint8_t)wood_block_tiles[i];
+            piece[4] = (uint8_t)(x >> 8);
+            piece[5] = (uint8_t)x;
+        }
     }
     return map;
 }

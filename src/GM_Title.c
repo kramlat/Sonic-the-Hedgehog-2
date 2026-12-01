@@ -42,6 +42,10 @@ static void LevelSelect(void) {
         gamemode = GameMode_Sega;
         return;
     }
+    if (pick.kind == LevelSelect_Ending) { // (the sound test's code 01 28 19 82: the ending, with the emeralds held, as the end of the game goes into it)
+        gamemode = GameMode_Ending;
+        return;
+    }
     two_player_mode = pick.split;
     true_two_player = two_player_mode; // (the level select's B is the versus: a second human plays Tails)
     if (pick.kind == LevelSelect_Special) {
@@ -65,13 +69,7 @@ static void LevelSelect(void) {
 // slow motion is not implemented). In both cases, presses of unrelated buttons in between are allowed/ignored, and entering the sequence's first button again after a mismatch restarts the count from
 // there rather than requiring a clean restart.
 static const uint8_t levsel_cheat_sequence[6] = {JPAD_UP, JPAD_DOWN, JPAD_DOWN, JPAD_DOWN, JPAD_DOWN, JPAD_UP};
-#ifdef NDEBUG
-// Only used in release builds -- debug builds skip entry entirely (see
-// GM_Title() below).
-static const uint8_t debug_cheat_sequence[10] = {
-    JPAD_C, JPAD_C, JPAD_C, JPAD_C, JPAD_UP, JPAD_DOWN, JPAD_DOWN, JPAD_DOWN, JPAD_DOWN, JPAD_UP,
-};
-#endif
+
 
 static bool TitleCheatStep(uint8_t *progress, const uint8_t *sequence, uint8_t length) {
     uint8_t input = jpad1_press1 & (JPAD_UP | JPAD_DOWN | JPAD_LEFT | JPAD_RIGHT | JPAD_C);
@@ -380,9 +378,8 @@ void GM_Title(void) {
     // the "hold A" requirement below are skipped entirely, so debug mode is
     // always one level-start away while testing.
 #ifndef NDEBUG
-    debug_cheat = !cli_no_debug;
-#else
-    uint8_t debug_progress = 0;
+    debug_cheat = !cli_no_debug; // (a debug build has debug mode and the level select on from the start: a release build has the sound test's codes in the level select, and the options screen's for the level select)
+    options_level_select_cheat = !cli_no_debug;
 #endif
 
     // Loop
@@ -407,14 +404,7 @@ void GM_Title(void) {
             level_select_cheat = true;
             PlaySound(sfx_Ring);
         }
-#ifdef NDEBUG
-        // Check for debug mode cheat entry (C, C, C, C, Up, Down, Down, Down, Down, Up)
-        if (TitleCheatStep(&debug_progress, debug_cheat_sequence, 10)) {
-            debug_cheat = true;
-            credits_cheat = true;
-            PlaySound(sfx_Ring);
-        }
-#endif
+
 
         // The time is up: a demo
         if (!demo_length) {
