@@ -656,6 +656,7 @@ void Obj_NGHZRotator(Sst *self) {
             chain->height_pixels = chain->y_radius;
             chain->y_radius = 0x40;
             chain->width_pixels = 0xFF;
+            chain->mapping_frame = 1; // (the chain's own place is the first arm's first link: a link of the chain)
             chain->child_count = 8;
             for (int i = 0; i < 8; i++)
                 chain->children[i].frame = 1;
