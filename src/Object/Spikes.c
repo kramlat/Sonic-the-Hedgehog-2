@@ -28,7 +28,9 @@ void Spikes_HurtCharacter(Sst *self, Sst *chr, int who) {
     // (the pre-beta tests the character's own invincibility, and only Sonic's monitor makes one: Tails is hurt by spikes while Sonic is invincible. Sand Shower, the final game's data, keeps the one flag for both)
     if (VsStats_Has(chr, VS_INVINCIBLE) && (who == SolidChar_Sonic || LEVEL_ZONE(level_id) == ZoneId_SSZ || vs_stats_active)) // (Beta 4: in the versus play each character's own)
         return;
-    // (the prototype's Touch_ChkHurt2 has no check for the flashing after a hit -- Sonic 1's "Proper Spike Bug Fix" is not in it: spikes hurt a character who is still flashing, and the port keeps that)
+    // (the final game's Touch_ChkHurt2 has the check the prototype lacks: a character who is still flashing after a hit is not hurt by spikes again, the spike bug Sonic 1's "Proper Spike Bug Fix" is about)
+    if (((const Scratch_Sonic *)chr->own.u8)->flash_time)
+        return;
     if (chr->routine >= 4)
         return;
     chr->y_pos.v -= chr->y_vel << 8;

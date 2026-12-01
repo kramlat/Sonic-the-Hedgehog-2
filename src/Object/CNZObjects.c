@@ -452,6 +452,7 @@ void Obj_CNZBlueBox(Sst *self) {
         }
         self->render_flags |= SST_RENDER_LEVEL;
         self->width_pixels = 0x20;
+        self->height_pixels = 0x20; // (the block is 64 by 64: its height is what keeps it drawn while any of it is on the screen, not only while its middle is)
         self->priority = 4 * 0x80;
         own->home_x = self->x_pos.f.u;
         own->home_y = self->y_pos.f.u;

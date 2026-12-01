@@ -1468,6 +1468,24 @@ static bool TailsHurtBySpikes(int zone) {
     return hurt;
 }
 
+// The final game's Touch_ChkHurt2 does not hurt a character who is still flashing from a hit (the spike bug's fix); a character who is not flashing is hurt
+static void DHZ_SpikesDoNotHurtACharacterWhoIsStillFlashing(void) {
+    Reset(ZoneId_MCZ);
+    Sst *spikes = Spawn(0x36, 0, 300, 400);
+    TAILS_OBJ->code = SstTestFiller;
+    TAILS_OBJ->routine = 2;
+    TAILS_OBJ->x_pos.f.u = 300;
+    TAILS_OBJ->y_pos.f.u = 380;
+    invincibility = false;
+    ((Scratch_Sonic *)TAILS_OBJ->own.u8)->flash_time = 60;
+    Spikes_HurtCharacter(spikes, TAILS_OBJ, SolidChar_Tails);
+    CHECK_EQ(TAILS_OBJ->routine, 2);
+    ((Scratch_Sonic *)TAILS_OBJ->own.u8)->flash_time = 0;
+    Spikes_HurtCharacter(spikes, TAILS_OBJ, SolidChar_Tails);
+    CHECK_EQ(TAILS_OBJ->routine, 4);
+    TAILS_OBJ->code = NULL;
+}
+
 static void DHZ_SpikesHurtTailsWhileSonicIsInvincibleExceptInSandShower(void) {
     CHECK(TailsHurtBySpikes(ZoneId_MCZ));
     CHECK(!TailsHurtBySpikes(ZoneId_SSZ));
@@ -1850,6 +1868,7 @@ void RegisterDHZObjectTests(void) {
     RUN_TEST(DHZ_TheCrawltonsBodyIsAsBigAsTheChainsAndGoesWhereTheHeadGoes);
     RUN_TEST(DHZ_TheFlashersAnimationsEachStartFromTheirBeginning);
     RUN_TEST(DHZ_SpikesHurtTailsWhileSonicIsInvincibleExceptInSandShower);
+    RUN_TEST(DHZ_SpikesDoNotHurtACharacterWhoIsStillFlashing);
     RUN_TEST(OOZ_ABlockBreaksUnderARollingCharacterAndCarriesHimAlong);
     RUN_TEST(OOZ_TheVerticalBlockSendsHimUp);
     RUN_TEST(OOZ_TheOctusWaitsReadiesLeapsAndFiresAShot);
