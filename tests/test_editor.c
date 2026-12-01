@@ -3,6 +3,8 @@
 #include <string.h>
 
 #include "EditorModel.h"
+#include "EditorLive.h"
+#include "EnginePalette.h"
 #include "Level.h"
 
 // The built-in level editor's model (EditorModel.h): every object and ring layout of every zone must read in and write out as the same bytes, so a level saved without a change is the file it was.
@@ -122,7 +124,39 @@ static void Editor_NoMoreRingsThanTheStatusTableHolds(void) {
     CHECK_EQ(level.ring_count, 64);
 }
 
+// The water palette in the terrain editor: with the water view on the colour calls read and write the wet palette and leave the dry one alone; "start from the dry palette" mixes the reds down and keeps the blues
+static void Editor_TheWaterViewEditsTheWetPaletteAndNotTheDryOne(void) {
+    dry_palette[1][1] = 0x0EEE;
+    dry_palette_dup[1][1] = 0x0EEE;
+    wet_palette[1][1] = 0x0000;
+    wet_palette_dup[1][1] = 0x0000;
+    Editor_SetWaterView(true);
+    CHECK(Editor_WaterView());
+    Editor_SetColour(1, 1, 0x0E20);
+    CHECK_EQ(Editor_GetColour(1, 1), 0x0E20);
+    CHECK_EQ(wet_palette[1][1], 0x0E20);
+    CHECK_EQ(dry_palette[1][1], 0x0EEE);
+    CHECK(Editor_WaterPaletteInUse());
+    Editor_SetWaterView(false);
+    CHECK_EQ(Editor_GetColour(1, 1), 0x0EEE);
+}
+
+static void Editor_StartFromTheDryPaletteGivesBlueGreys(void) {
+    for (int l = 0; l < 4; l++)
+        for (int i = 0; i < 16; i++) {
+            dry_palette_dup[l][i] = 0x0EEE; // white
+            dry_palette[l][i] = 0x0EEE;
+        }
+    Editor_SetWaterView(false);
+    Editor_WaterFromDry();
+    Editor_SetWaterView(true);
+    CHECK_EQ(Editor_GetColour(2, 3), 0x0EA4); // red 2, green 5, blue 7
+    Editor_SetWaterView(false);
+}
+
 void RegisterEditorTests(void) {
+    RUN_TEST(Editor_TheWaterViewEditsTheWetPaletteAndNotTheDryOne);
+    RUN_TEST(Editor_StartFromTheDryPaletteGivesBlueGreys);
     RUN_TEST(Editor_EveryZonesObjectsAndRingsWriteBackAsTheyWereRead);
     RUN_TEST(Editor_AnObjectGoesInXOrderAndWritesItsFlags);
     RUN_TEST(Editor_MovingAnObjectPastAnotherReordersAndRemovingShrinks);
