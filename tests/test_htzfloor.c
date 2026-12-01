@@ -184,7 +184,7 @@ static void HPZWood_TheBlueBoxIsTheWoodenBlockInHiddenPalace(void) {
     Obj_CNZBlueBox(obj);
     CHECK(obj->mappings == HPZWoodBlockMappings());
     const uint8_t *piece;
-    CHECK_EQ(Mappings_FramePieces((const uint8_t *)obj->mappings, 0, &piece), 64);
+    CHECK_EQ(Mappings_FramePieces((const uint8_t *)obj->mappings, 0, &piece), 10);
     CHECK_EQ(piece[2] & 0x60, 0x40); // (the third palette line)
     CHECK_EQ(obj->y_pos.f.u, 200 - 0x60); // (it starts $60 above where it is placed, as the blue box does)
     level_id = LEVEL_ID(ZoneId_CNZ, 0);

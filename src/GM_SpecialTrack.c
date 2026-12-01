@@ -269,7 +269,7 @@ void GM_SpecialTrack(void) {
         scrpos_x.v = (int32_t)(-wide.x0) << 16; // (the sprites are at the 256-pixel stage's places: the camera puts them in the middle of a wider screen)
         scrpos_y.v = 0;
         ExecuteObjects();
-        uint8_t sprite_i;
+        uint16_t sprite_i;
         BuildSprites(&sprite_i);
     }
     Viewport_SetSize(SCREEN_WIDTH, SCREEN_HEIGHT, PLANE_WIDTH, PLANE_HEIGHT);
