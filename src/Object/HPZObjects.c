@@ -23,6 +23,7 @@
 #include "Resource/Mappings/HPZSpikeBall.h"
 #include "Resource/Art/HPZSpikeBall.h"
 #include "Backend/VDP.h"
+#include "Object/HPZWoodBlockArt.h"
 
 static Sst *Character(int who) {
     return who == SolidChar_Sonic ? player : (TAILS_OBJ->code != NULL ? TAILS_OBJ : NULL);
@@ -419,33 +420,29 @@ void Obj_HPZBreakWall(Sst *self) {
 // third palette line: a beam above and below (tiles 1, 2, 4 and 5, flipped for the right half: the beams of the level's own ledges) and between them the vertical planks of blocks 25 and 26 ($3F-$42) with the post of block 401 ($191: tiles $14 and $15) on the left
 // and the same, flipped across, on the right
 // ---------------------------------------------------------------------------------------------------------------------------------------
-static const uint16_t wood_block_tiles[64] = {
-    0x4001, 0x4002, 0x4004, 0x4005, 0x4805, 0x4804, 0x4802, 0x4801,
-    0x4014, 0x4815, 0x403F, 0x4041, 0x4042, 0x4040, 0x4015, 0x4814,
-    0x4014, 0x4815, 0x403F, 0x4041, 0x4042, 0x4040, 0x4015, 0x4814,
-    0x4014, 0x4815, 0x403F, 0x4041, 0x4042, 0x4040, 0x4015, 0x4814,
-    0x4014, 0x4815, 0x403F, 0x4041, 0x4042, 0x4040, 0x4015, 0x4814,
-    0x4014, 0x4815, 0x403F, 0x4041, 0x4042, 0x4040, 0x4015, 0x4814,
-    0x4014, 0x4815, 0x403F, 0x4041, 0x4042, 0x4040, 0x4015, 0x4814,
-    0x4001, 0x4002, 0x4004, 0x4005, 0x4805, 0x4804, 0x4802, 0x4801,
-};
 
+// The block is 16 pieces of 4 by 1 tiles (the tile words of a piece are consecutive tiles): the tiles are made once from the level's art (HPZWoodBlockArt.h, tools/make_hpz_woodblock.pl) and written to the free tiles
+// $5E2 to $5F1 whenever a block is made. It was 64 pieces of one tile before, which crowded the sprite table: where there were many sprites the block went missing.
 // (the status table's objects are drawn from Sonic 3 & Knuckles' mappings: a piece is six bytes, y, size, the tile word and x as a word; the resource mappings are converted to it, the ones made here are written in it)
 const uint8_t *HPZWoodBlockMappings(void) {
-    static uint8_t map[4 + SPRITE_PIECE_SIZE_S3 * 64];
+    static uint8_t map[4 + SPRITE_PIECE_SIZE_S3 * 16];
+    VDP_SeekVRAM((size_t)ArtTile_HPZWoodBlock * 32);
+    VDP_WriteVRAM(HPZWoodBlock_Tiles, sizeof(HPZWoodBlock_Tiles));
     if (map[3] == 0) {
         map[1] = 2; // (the frame's offset, then its pieces)
-        map[3] = 64;
-        for (int i = 0; i < 64; i++) {
-            uint8_t *piece = map + 4 + i * SPRITE_PIECE_SIZE_S3;
-            const int y = (i >> 3) * 8 - 32, x = (i & 7) * 8 - 32;
-            piece[0] = (uint8_t)(int8_t)y;
-            piece[1] = 0; // one tile
-            piece[2] = (uint8_t)(wood_block_tiles[i] >> 8);
-            piece[3] = (uint8_t)wood_block_tiles[i];
-            piece[4] = (uint8_t)(x >> 8);
-            piece[5] = (uint8_t)x;
-        }
+        map[3] = 16;
+        for (int row = 0; row < 8; row++)
+            for (int half = 0; half < 2; half++) {
+                uint8_t *piece = map + 4 + (row * 2 + half) * SPRITE_PIECE_SIZE_S3;
+                const int y = row * 8 - 32, x = half * 32 - 32;
+                const uint16_t tile = (uint16_t)(0x4000 | (ArtTile_HPZWoodBlock + ((row == 0 || row == 7) ? 0 : 8) + half * 4)); // (palette line 2)
+                piece[0] = (uint8_t)(int8_t)y;
+                piece[1] = 0x0C; // 4 tiles across, 1 down
+                piece[2] = (uint8_t)(tile >> 8);
+                piece[3] = (uint8_t)tile;
+                piece[4] = (uint8_t)(x >> 8);
+                piece[5] = (uint8_t)x;
+            }
     }
     return map;
 }
