@@ -350,10 +350,11 @@ static bool togo_hidden = true, msg_hidden;
 static int togo_life, togo_bcd;      // $FFFFDB8C: the rings the next check asks (the two characters' together)
 
 // The letters of each chunk of words (loc_31E62: 17 of them), and which chunks make each of the stage's sentences (loc_31FBE; the byte is the chunk's number times 2)
-static const uint8_t chunks[17][7] = {
+static const uint8_t chunks[18][7] = {
     { 0, 1, 2, 0xFF }, { 3, 4, 5, 0, 6, 0xFF }, { 7, 8, 8, 9, 0x11, 0xFF }, { 5, 8, 2, 0xFF }, { 1, 5, 8, 0xA, 0, 0xB, 0xFF }, { 0xC, 9, 0xD, 0xE, 1, 3, 0xFF }, { 0xF, 8, 6, 2, 0xFF },
     { 0x10, 4, 5, 6, 0x11, 0xFF }, { 6, 8, 5, 4, 7, 0xFF }, { 0xF, 4, 9, 1, 6, 0xFF }, { 2, 4, 1, 0xFF }, { 0x10, 4, 5, 0xFF }, { 2, 0x10, 4, 7, 1, 0xFF }, { 0xD, 9, 9, 0x11, 0xFF },
     { 0x11, 0xFF }, { 0x12, 0x12, 0x12, 0xFF }, { 0x13, 0xFF },
+    { 2, 0xD, 4, 9, 6, 0xFF }, // (TAILS: the final's byte_35CDB, for the name the final game uses; MILES is the prototype's)
 };
 static const uint8_t sentences[10][6] = {
     { 0xFF }, { 2, 0x1C, 0xFF }, { 4, 0xFF }, { 6, 8, 2, 0x1E, 0xFF }, { 0xA, 0x20, 0xA, 0xFF }, { 0xC, 2, 0xE, 0xFF }, { 0x10, 0xE, 0xFF }, { 0x12, 0xE, 0xFF }, { 0x14, 0xFF }, { 0x16, 0x18, 0x16, 0x1A, 0xFF },
@@ -430,7 +431,9 @@ static void SpawnSentence(int index, int x, int y) { // loc_31F50
 static void VersusSentence(int d0) {
     static const uint8_t xs[6] = { 0x44, 0x44, 0x58, 0x58, 0x74, 0x3C };
     int x = xs[(d0 - 8) >> 1];
-    for (const uint8_t *c = sentences[d0 >> 1]; *c != 0xFF; c++)
+    static const uint8_t tails_wins[3] = { 0x22, 0xE, 0xFF }; // (the final's $14: "TAILS WINS!" where the name is Tails)
+    const uint8_t *words = (d0 == 0xE && !options_miles_swap) ? tails_wins : sentences[d0 >> 1];
+    for (const uint8_t *c = words; *c != 0xFF; c++)
         x = SpawnChunk(*c, x, 0x48) + 8;
 }
 
