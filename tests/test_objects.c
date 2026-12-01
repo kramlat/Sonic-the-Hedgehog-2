@@ -249,6 +249,8 @@ static void Music_EveryFinalTrackHasASongAndZonesFollowTheAlphasPlaylist(void) {
             CHECK_EQ(Level_Music(LEVEL_ID(zone, 0)), mus_DEZ); // Death Egg (the slot Cyber City left) has its final music, $8A, as in Beta 4 (the pre-beta's list has $8F for it)
         else if (zone == 10)
             CHECK_EQ(Level_Music(LEVEL_ID(zone, 0)), mus_OOZ); // Oil Ocean has its final music (the alpha's list has Casino Night's 2P theme there; Sand Shower's slot, $03, has the same song (id 4) until it gets its own)
+        else if (zone == 5)
+            CHECK_EQ(Level_Music(LEVEL_ID(zone, 0)), mus_EHZ2P); // Ocean Wind (an empty template zone for now) plays the Emerald Hill 2P theme, the best fit for the time being
         else if (zone == 6)
             CHECK_EQ(Level_Music(LEVEL_ID(zone, 0)), mus_WFZ); // Sky Fortress (the pre-beta's zone $06: its music list has $8F there; the alpha's slot has the Emerald Hill 2P theme)
         else
