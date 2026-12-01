@@ -159,7 +159,21 @@ static void Editor_StartFromTheDryPaletteGivesBlueGreys(void) {
     Editor_SetWaterView(false);
 }
 
+static void Editor_TheTintComesFromTheLevelsWaterPalette(void) {
+    for (int l = 0; l < 4; l++)
+        for (int i = 0; i < 16; i++)
+            wet_palette_dup[l][i] = 0;
+    int r, g, b;
+    CHECK(!Editor_WaterTint(&r, &g, &b)); // (no water palette)
+    wet_palette_dup[1][1] = (uint16_t)((1 << 1) | (3 << 5) | (6 << 9)); // r1 g3 b6
+    wet_palette_dup[1][2] = (uint16_t)((1 << 1) | (3 << 5) | (6 << 9));
+    CHECK(Editor_WaterTint(&r, &g, &b));
+    CHECK_EQ(b, 255);
+    CHECK(r < g && g < b);
+}
+
 void RegisterEditorTests(void) {
+    RUN_TEST(Editor_TheTintComesFromTheLevelsWaterPalette);
     RUN_TEST(Editor_TheWaterViewEditsTheWetPaletteAndNotTheDryOne);
     RUN_TEST(Editor_StartFromTheDryPaletteGivesBlueGreys);
     RUN_TEST(Editor_EveryZonesObjectsAndRingsWriteBackAsTheyWereRead);
