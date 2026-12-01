@@ -312,9 +312,9 @@ static const ZoneBox zone_boxes[] = {
     { "   SPECIAL   ", "STAGE", 144, 12, SPECIAL_STAGE, true },
     // the second page: four more zones, not usable yet (Hill Top, Hidden Palace / Cyber City, Sand Shower)
     { "  HILL TOP  ", "ZONE ", 24,  2,  LEVEL_ID(ZoneId_HTZ, 0), false },
-    { "HIDDEN PALACE", "ZONE ", 180, 15, LEVEL_ID(ZoneId_HPZ, 0), false },
-    { " CYBER CITY ", "ZONE ", 36,  3,  LEVEL_ID(ZoneId_EHZ, 0), false }, // (the spare icon: it has none of its own yet)
-    { " SAND SHOWER", "ZONE ", 36,  3,  LEVEL_ID(ZoneId_SSZ, 0), false },
+    { "HIDDEN PALACE", "ZONE ", 36,  3,  LEVEL_ID(ZoneId_HPZ, 0), false },
+    { " CYBER CITY ", "ZONE ", -1,  0,  LEVEL_ID(ZoneId_EHZ, 0), false }, // (no icon yet: a blank box)
+    { " SAND SHOWER", "ZONE ", -1,  0,  LEVEL_ID(ZoneId_SSZ, 0), false }, // (none yet either)
 };
 #define BOX_COUNT ((int)(sizeof(zone_boxes) / sizeof(zone_boxes[0])))
 #define PAGE_COUNT ((BOX_COUNT + PER_PAGE - 1) / PER_PAGE)
@@ -341,10 +341,11 @@ static void DrawBox(int box, int slot, bool selected) {
     // The one chosen shows its icon, the others a blank box, a played one the crossed-out icon
     const int icon = zone_played[box] >= 0 ? PLAYED_ICON : z->icon;
     const int icon_slot = zone_played[box] >= 0 ? 1 : 0; // (the crossed-out one has a slot of its own: it shows beside the one chosen)
-    if (selected || zone_played[box] >= 0)
+    const bool no_icon = zone_played[box] < 0 && z->icon < 0; // (a zone with no icon of its own yet shows the blank box)
+    if ((selected || zone_played[box] >= 0) && !no_icon)
         MenuIcons_Load(icon / MENUICON_WORDS, icon_slot);
     for (int i = 0; i < ICON_WORDS; i++) // (the ones not chosen are a blank box until played, like Beta 4's)
-        cells[(6 + i / 4) * BOX_W + 6 + i % 4] = (!selected && zone_played[box] < 0) ? (0x2000 | (FRAME_TILE + 0x0B)) : MenuIcons_Word(icon_slot, i);
+        cells[(6 + i / 4) * BOX_W + 6 + i % 4] = ((!selected && zone_played[box] < 0) || no_icon) ? (0x2000 | (FRAME_TILE + 0x0B)) : MenuIcons_Word(icon_slot, i);
     for (int y = 0; y < BOX_H; y++)
         for (int x = 0; x < BOX_W; x++)
             Plane_Put(&screen1p.plane_a, Cell(origin_row[slot] + y, origin_col[slot] + x), cells[y * BOX_W + x]);

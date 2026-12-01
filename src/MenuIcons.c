@@ -19,15 +19,13 @@
 #include "Resource/S2Menu/Icon12.h"
 #include "Resource/S2Menu/Icon13.h"
 #include "Resource/S2Menu/Icon14.h"
-#include "Resource/S2Menu/Icon15.h"
 #include "Resource/S2Palette/LevelIcons.h"
-#include "Resource/S2Palette/LevelIconsExtra.h"
 
 #define ICON_TILE 0x80 // (the first slot's first tile: the slots follow, 12 tiles each)
 
 static const uint8_t *const icon_data[MENUICON_COUNT] = {
     S2Menu_Icon0, S2Menu_Icon1, S2Menu_Icon2, S2Menu_Icon3, S2Menu_Icon4, S2Menu_Icon5, S2Menu_Icon6, S2Menu_Icon7,
-    S2Menu_Icon8, S2Menu_Icon9, S2Menu_Icon10, S2Menu_Icon11, S2Menu_Icon12, S2Menu_Icon13, S2Menu_Icon14, S2Menu_Icon15,
+    S2Menu_Icon8, S2Menu_Icon9, S2Menu_Icon10, S2Menu_Icon11, S2Menu_Icon12, S2Menu_Icon13, S2Menu_Icon14,
 };
 
 static int slot_icon[MENUICON_SLOTS] = { -1, -1 };
@@ -56,9 +54,10 @@ void MenuIcons_Load(int icon, int slot) {
 }
 
 void MenuIcons_SetPalette(int icon) {
+    if (icon < 0 || icon >= MENUICON_COUNT)
+        return;
     for (int i = 0; i < 16; i++) {
-        const uint16_t c = icon >= 15 ? (uint16_t)((S2Palette_LevelIconsExtra[((icon - 15) * 16 + i) * 2] << 8) | S2Palette_LevelIconsExtra[((icon - 15) * 16 + i) * 2 + 1])
-                                      : (uint16_t)((S2Palette_LevelIcons[(icon * 16 + i) * 2] << 8) | S2Palette_LevelIcons[(icon * 16 + i) * 2 + 1]);
+        const uint16_t c = (uint16_t)((S2Palette_LevelIcons[(icon * 16 + i) * 2] << 8) | S2Palette_LevelIcons[(icon * 16 + i) * 2 + 1]);
         dry_palette[2][i] = dry_palette_dup[2][i] = c;
     }
 }
