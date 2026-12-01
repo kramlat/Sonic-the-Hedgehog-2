@@ -313,8 +313,8 @@ static const ZoneBox zone_boxes[] = {
     // the second page: four more zones, not usable yet (Hill Top, Hidden Palace / Cyber City, Sand Shower)
     { "  HILL TOP  ", "ZONE ", 24,  2,  LEVEL_ID(ZoneId_HTZ, 0), false },
     { "HIDDEN PALACE", "ZONE ", 36,  3,  LEVEL_ID(ZoneId_HPZ, 0), false },
-    { " CYBER CITY ", "ZONE ", -1,  0,  LEVEL_ID(ZoneId_EHZ, 0), false }, // (no icon yet: a blank box)
-    { " SAND SHOWER", "ZONE ", -1,  0,  LEVEL_ID(ZoneId_SSZ, 0), false }, // (none yet either)
+    { " CYBER CITY ", "ZONE ", 192, 16, LEVEL_ID(ZoneId_EHZ, 0), false },
+    { " SAND SHOWER", "ZONE ", 180, 15, LEVEL_ID(ZoneId_SSZ, 0), false },
 };
 #define BOX_COUNT ((int)(sizeof(zone_boxes) / sizeof(zone_boxes[0])))
 #define PAGE_COUNT ((BOX_COUNT + PER_PAGE - 1) / PER_PAGE)
