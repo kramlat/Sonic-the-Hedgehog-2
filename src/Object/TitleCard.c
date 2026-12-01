@@ -622,7 +622,7 @@ void Obj_TitleCard(Sst *self) {
     case 2: // each element: waits its frames, then slides in; the curtain draws the bars
         if (self->subtype == TCE_ACT) {
             const int z = LEVEL_ZONE(level_id);
-            if (z == ZoneId_SCZ || z == ZoneId_SFZ || z == ZoneId_DEZ) { // (the zones that are not played in acts have no number)
+            if (z == ZoneId_SCZ || z == ZoneId_SFZ || z == ZoneId_DEZ || (z == ZoneId_HPZ && !true_two_player)) { // (the zones that are not played in acts have no number; Hidden Palace has an act only in the 2 player versus: act 2 is played only there)
                 Sst_Delete(self);
                 return;
             }

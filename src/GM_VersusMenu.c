@@ -299,15 +299,21 @@ typedef struct {
     int icon;             // the word of VsMenu2's map where its icon starts
     int palette;          // its line of the level icons' palettes
     uint16_t level;       // LEVEL_ID, or SPECIAL_STAGE
+    bool usable;          // false: shown (with a blank box) but not to be picked yet: the second page's zones are not made for the versus play
 } ZoneBox;
 
 #define SPECIAL_STAGE 0xFFFF
 
 static const ZoneBox zone_boxes[] = {
-    { "EMERALD HILL", "ZONE ", 0,   0,  LEVEL_ID(ZoneId_EHZ, 0) },
-    { " MYSTIC CAVE", "ZONE ", 60,  5,  LEVEL_ID(ZoneId_MCZ, 0) },
-    { "CASINO NIGHT", "ZONE ", 72,  6,  LEVEL_ID(ZoneId_CNZ, 0) },
-    { "   SPECIAL   ", "STAGE", 144, 12, SPECIAL_STAGE },
+    { "EMERALD HILL", "ZONE ", 0,   0,  LEVEL_ID(ZoneId_EHZ, 0), true },
+    { " MYSTIC CAVE", "ZONE ", 60,  5,  LEVEL_ID(ZoneId_MCZ, 0), true },
+    { "CASINO NIGHT", "ZONE ", 72,  6,  LEVEL_ID(ZoneId_CNZ, 0), true },
+    { "   SPECIAL   ", "STAGE", 144, 12, SPECIAL_STAGE, true },
+    // the second page: four more zones, not usable yet (Hill Top, Hidden Palace / Cyber City, Sand Shower)
+    { "  HILL TOP  ", "ZONE ", 0,   0,  LEVEL_ID(ZoneId_HTZ, 0), false },
+    { "HIDDEN PAL. ", "ZONE ", 0,   0,  LEVEL_ID(ZoneId_HPZ, 0), false },
+    { " CYBER CITY ", "ZONE ", 0,   0,  LEVEL_ID(ZoneId_EHZ, 0), false },
+    { " SAND SHOWER", "ZONE ", 0,   0,  LEVEL_ID(ZoneId_SSZ, 0), false },
 };
 #define BOX_COUNT ((int)(sizeof(zone_boxes) / sizeof(zone_boxes[0])))
 #define PAGE_COUNT ((BOX_COUNT + PER_PAGE - 1) / PER_PAGE)
@@ -334,7 +340,7 @@ static void DrawBox(int box, int slot, bool selected) {
     // The one chosen shows its icon, the others a blank box, a played one the crossed-out icon
     const int icon = zone_played[box] >= 0 ? PLAYED_ICON : z->icon;
     for (int i = 0; i < ICON_WORDS; i++) // (the ones not chosen are a blank box until played, like Beta 4's)
-        cells[(6 + i / 4) * BOX_W + 6 + i % 4] = (!selected && zone_played[box] < 0) ? (0x2000 | (FRAME_TILE + 0x0B)) : MenuIcons_Word(icon + i);
+        cells[(6 + i / 4) * BOX_W + 6 + i % 4] = ((!selected && zone_played[box] < 0) || !z->usable) ? (0x2000 | (FRAME_TILE + 0x0B)) : MenuIcons_Word(icon + i);
     for (int y = 0; y < BOX_H; y++)
         for (int x = 0; x < BOX_W; x++)
             Plane_Put(&screen1p.plane_a, Cell(origin_row[slot] + y, origin_col[slot] + x), cells[y * BOX_W + x]);
@@ -351,7 +357,7 @@ static void DrawPage(int page, int current) {
 static bool ZoneMenu(const VsFlow *played) {
     int current = 0;
     for (int i = 0; i < BOX_COUNT; i++) {
-        zone_played[i] = (played != NULL && VsFlow_ZonePlayed(played, i)) ? 1 : -1;
+        zone_played[i] = (played != NULL && i < VS_ZONES && VsFlow_ZonePlayed(played, i)) ? 1 : -1; // (the second page's zones are not in a match yet)
         if (zone_played[current] >= 0 && zone_played[i] < 0)
             current = i; // (the first that is left)
     }
@@ -373,8 +379,18 @@ static bool ZoneMenu(const VsFlow *played) {
         const int slot = current % PER_PAGE;
         if (press & (JPAD_UP | JPAD_DOWN))
             next = page * PER_PAGE + (slot ^ 2);   // (Up and Down: the box above or below)
-        if (press & (JPAD_LEFT | JPAD_RIGHT))
-            next = page * PER_PAGE + (slot ^ 1);   // (Left and Right: the box beside)
+        if (press & JPAD_RIGHT) { // (Right: the box beside, or from the right column the page after, at the same row: the pages go round)
+            if (slot & 1)
+                next = ((page + 1) % PAGE_COUNT) * PER_PAGE + (slot - 1);
+            else
+                next = page * PER_PAGE + slot + 1;
+        }
+        if (press & JPAD_LEFT) {
+            if (slot & 1)
+                next = page * PER_PAGE + slot - 1;
+            else
+                next = ((page + PAGE_COUNT - 1) % PAGE_COUNT) * PER_PAGE + slot + 1;
+        }
         if (next < BOX_COUNT && next != current)
             current = next;
         if ((press & JPAD_B) && played == NULL)
@@ -382,6 +398,10 @@ static bool ZoneMenu(const VsFlow *played) {
         if (press & JPAD_START) {
             if (zone_played[current] >= 0) {
                 PlaySound(sfx_Error); // (played: it cannot be picked again, Beta 4's $ED)
+                continue;
+            }
+            if (!zone_boxes[current].usable) {
+                PlaySound(sfx_Error); // (not made for the versus play yet)
                 continue;
             }
             PlaySound(sfx_Lamppost);
