@@ -1,3 +1,4 @@
+#include "DebugPeek.h"
 #include "SstLoad.h"
 #include "Object/Bridge.h"
 #include "Object/CNZBoss.h"
@@ -413,3 +414,12 @@ const SstCode sst_object_codes[0x100] = {
 	[ObjId_Helix] = Obj_Helix,
 	[ObjId_Explosion] = Obj_ObjectHit,
 };
+
+// What the editor calls the subtypes of the objects whose subtypes pick what they are (DebugPeek.h): the monitors', the icon they show
+const char *Peek_SubtypeName(int id, int subtype) {
+    if (id == 0x26) {
+        static const char *const monitor[10] = { "Static", "Sonic (extra life)", "Tails (extra life)", "Eggman (hurts)", "Rings", "Speed shoes", "Shield", "Invincibility", "Random (\"?\")", "Spring (teleporter)" };
+        return subtype >= 0 && subtype < 10 ? monitor[subtype] : (const char *)0;
+    }
+    return (const char *)0;
+}
