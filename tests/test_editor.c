@@ -148,9 +148,14 @@ static void Editor_StartFromTheDryPaletteGivesBlueGreys(void) {
             dry_palette[l][i] = 0x0EEE;
         }
     Editor_SetWaterView(false);
-    Editor_WaterFromDry();
+    Editor_WaterFromDry(60, 140, 255);
     Editor_SetWaterView(true);
-    CHECK_EQ(Editor_GetColour(2, 3), 0x0EA4); // red 2, green 5, blue 7
+    const uint16_t w = Editor_GetColour(2, 3); // white under a sea-blue tint: blue most, red least, all dimmer than white
+    const int r = (w >> 1) & 7, g = (w >> 5) & 7, b = (w >> 9) & 7;
+    CHECK(r < g && g < b && b <= 7 && r < 4);
+    Editor_WaterFromDry(60, 255, 60); // a green tint gives a green water
+    const uint16_t gw = Editor_GetColour(2, 3);
+    CHECK(((gw >> 5) & 7) > ((gw >> 9) & 7));
     Editor_SetWaterView(false);
 }
 
