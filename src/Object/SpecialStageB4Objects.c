@@ -69,6 +69,9 @@ static uint16_t miles_wait;
 static int segments_seen_step = -1;
 static int gate_step = -1;    // the gate's row (-1: none)
 static int gate_waiting;
+static int vs_finish;        // the versus stage's last round has shown its words: frames until the stage is over (the music fades meanwhile: Obj5A_Handshake, Obj5A_RingCheckTrigger)
+static bool gate_fail_fade;  // an early gate failed: the music fades $30 frames before the stage ends
+static int vs_tie_timer;     // a round was a draw: frames until the next round's words or, after the third, the end
 static int pass_pending;     // a checkpoint was passed: frames until the next one's words
 static bool pad_locked;
 static int end_timer, end_state;
@@ -123,6 +126,8 @@ void SS4Stage_Begin(int stage, bool versus_play) {
     gate_step = -1;
     gate_waiting = 0;
     pass_pending = 0;
+    vs_finish = vs_tie_timer = 0;
+    gate_fail_fade = false;
     pad_locked = false;
     end_state = 0;
 }
@@ -601,12 +606,12 @@ void Obj_SS4Emblem(Sst *self) {
         self->y_pos.f.u = y;
     }
     if (--self->own.u16[1] == 0) {
-        if (hand && versus) { // loc_31C7A: the third round ends the stage, any other has the words of the next one
+        if (hand && versus) { // the final's Obj5A_Handshake: the third round fades the music and ends the stage $30 frames later, any other has the words that say what the next one asks (MOST RINGS WINS; Beta 4 had WIN TWICE WIN ALL here)
             if (round_count >= 3) {
-                PlayMusic(bgm_Stop);
-                over = true;
+                PlayMusic(bgm_Fade);
+                vs_finish = 0x30;
             } else {
-                VersusSentence(0x12);
+                VersusSentence(0xA);
             }
         }
         Sst_Delete(self);
@@ -644,12 +649,9 @@ static void EndVersusRound(void) { // loc_31B0C on, the versus branch: the round
     round_rings[round_count][1] = (uint16_t)miles;
     w2.rings[0] = w2.rings[1] = 0;
     round_count++;
-    if (sonic == miles) { // (a draw: only its words, and after the third round the stage is over at once)
+    if (sonic == miles) { // (a draw: only its words; $46 frames on, the next round's words, or after the third round the stage is over, with no fade: the final's Obj5A_MostRingsWin and Obj5A_RingCheckTrigger)
         VersusSentence(0x10);
-        if (round_count >= 3) {
-            PlayMusic(bgm_Stop);
-            over = true;
-        }
+        vs_tie_timer = 0x46;
         return;
     }
     const bool sonic_won = sonic > miles;
@@ -676,6 +678,7 @@ static void EndGate(void) {
     if (failed) {
         SpawnSentence(3, 0x5E, 0x68);
         end_state = 4;
+        gate_fail_fade = true;
         end_timer = 0x46 + 0x30; // (the final: the hand and words stay $46 frames, then $30 more before the rings are checked and the stage ends: Obj5A_Handshake, Obj5A_RingCheckTrigger)
     } else {
         SpawnSentence(2, 0x74, 0x68);
@@ -790,6 +793,8 @@ static void RunEnd(void) {
         }
         break;
     case 4: // loc_32328: not enough: the stage ends
+        if (gate_fail_fade && end_timer == 0x31)
+            PlayMusic(bgm_Fade); // (the final: the hand has gone, the music fades, $30 frames and the rings are checked)
         if (--end_timer < 0) {
             PlayMusic(bgm_Stop);
             over = true;
@@ -823,6 +828,18 @@ void Obj_SS4Controller(Sst *self) {
         GateColours(gate_step >= 0);
     if (pass_pending && --pass_pending == 0)
         ShowRequirement();
+    if (vs_tie_timer && --vs_tie_timer == 0) {
+        if (round_count >= 3) {
+            PlayMusic(bgm_Stop);
+            over = true;
+        } else {
+            VersusSentence(0xA);
+        }
+    }
+    if (vs_finish && --vs_finish == 0) {
+        PlayMusic(bgm_Stop);
+        over = true;
+    }
     for (int i = 0; i < SS4_ITEM_MAX; i++) { // an object for each item that is in the pool
         if (items.item[i].kind == SS4Kind_None)
             continue;
