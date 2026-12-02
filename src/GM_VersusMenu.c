@@ -14,6 +14,8 @@
 #include "Backend/NetPlay.h"
 #include "VersusFlow.h"
 #include "VersusNet.h"
+#include "Backend/Voice.h"
+#include "Object/HUD.h"
 #include "MathUtil.h"
 #include <time.h>
 #include "MenuBackground.h"
@@ -140,7 +142,21 @@ static void ColourRow(int row, int first, int last, uint16_t line) {
     }
 }
 
+// The voice chat's microphones on the zone menu and the results pages: the host's in the upper left, the guest's in the upper right, lit while that player's voice is on (ours: the microphone is open; theirs: heard)
+static void VoiceIcons(void) {
+    const bool guest = versus_guest != 0;
+    const bool ours = Voice_Talking(), theirs = Voice_Hearing();
+    if (guest ? theirs : ours)
+        HUD_DrawTalk((int16_t)(0x80 + 8), 0x88);
+    if (guest ? ours : theirs)
+        HUD_DrawTalk((int16_t)(0x80 + SCREEN_WIDTH - 24), 0x88);
+}
+
 static void Frame(void) {
+    if (VersusNet_Active()) {
+        VoiceIcons();
+        BuildSprites(NULL);
+    }
     vbla_routine = 0x04;
     WaitForVBla();
     MenuBackground_Animate();
@@ -737,6 +753,7 @@ void VersusResults_Show(const VsFlow *f, VsPage page, const VsPlayerStats *p1, c
         WaitForVBla();
         MenuBackground_Animate();
         ExecuteObjects();
+        VoiceIcons();
         BuildSprites(NULL);
         if (jpad1_press1 & JPAD_START)
             break;
