@@ -889,6 +889,12 @@
     ],
     "WZ_FM1": [
       {
+        "smpsPan": [
+          "panCenter",
+          "0x0"
+        ]
+      },
+      {
         "smpsSetvoice": "0x0"
       },
       {
@@ -1666,6 +1672,12 @@
     ],
     "WZ_FM2": [
       {
+        "smpsPan": [
+          "panLeft",
+          "0x0"
+        ]
+      },
+      {
         "smpsSetvoice": "0x1"
       },
       {
@@ -1815,6 +1827,12 @@
     ],
     "WZ_FM3": [
       {
+        "smpsPan": [
+          "panRight",
+          "0x0"
+        ]
+      },
+      {
         "smpsSetvoice": "0x2"
       },
       {
@@ -1955,6 +1973,12 @@
       }
     ],
     "WZ_FM4": [
+      {
+        "smpsPan": [
+          "panRight",
+          "0x0"
+        ]
+      },
       {
         "smpsSetvoice": "0x3"
       },
@@ -3020,6 +3044,12 @@
       }
     ],
     "WZ_FM5": [
+      {
+        "smpsPan": [
+          "panCenter",
+          "0x0"
+        ]
+      },
       {
         "smpsSetvoice": "0x4"
       },

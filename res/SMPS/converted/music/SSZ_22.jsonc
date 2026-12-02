@@ -39,7 +39,7 @@
       "smpsHeaderFM": [
         "SSZ_FM2",
         "0x0",
-        "0x0"
+        "0x30"
       ]
     },
     {
@@ -1024,6 +1024,12 @@
       }
     ],
     "SSZ_FM1": [
+      {
+        "smpsPan": [
+          "panCenter",
+          "0x0"
+        ]
+      },
       {
         "smpsSetvoice": "0x0"
       },
@@ -2277,6 +2283,12 @@
     ],
     "SSZ_FM2": [
       {
+        "smpsPan": [
+          "panCenter",
+          "0x0"
+        ]
+      },
+      {
         "smpsSetvoice": "0x1"
       },
       {
@@ -2287,11 +2299,38 @@
           },
           {
             "note": "A4",
-            "duration": "0x5"
+            "duration": "0x1"
+          },
+          {
+            "smpsPan": [
+              "panRight",
+              "0x0"
+            ]
+          },
+          "smpsNoAttack",
+          {
+            "note": "A4",
+            "duration": "0x3"
+          },
+          {
+            "smpsAlterVol": "0xF8"
+          },
+          "smpsNoAttack",
+          {
+            "note": "A4",
+            "duration": "0x1"
           },
           {
             "note": "A4",
-            "duration": "0x4"
+            "duration": "0x3"
+          },
+          {
+            "smpsAlterVol": "0xFB"
+          },
+          "smpsNoAttack",
+          {
+            "note": "A4",
+            "duration": "0x1"
           },
           {
             "note": "A4",
@@ -2303,7 +2342,15 @@
           },
           {
             "note": "A4",
-            "duration": "0x3"
+            "duration": "0x1"
+          },
+          {
+            "smpsAlterVol": "0xFD"
+          },
+          "smpsNoAttack",
+          {
+            "note": "A4",
+            "duration": "0x2"
           },
           {
             "note": "A4",
@@ -2311,14 +2358,284 @@
           },
           {
             "note": "Rst",
-            "duration": "0x3"
+            "duration": "0x1"
+          },
+          {
+            "smpsAlterVol": "0xFD"
+          },
+          {
+            "note": "Rst",
+            "duration": "0x2"
+          },
+          {
+            "smpsAlterVol": "0xFE"
           },
           {
             "note": "A4",
             "duration": "0x4"
           },
           {
+            "smpsAlterVol": "0xFF"
+          },
+          {
             "note": "A4",
+            "duration": "0x1"
+          },
+          {
+            "smpsAlterVol": "0xFE"
+          },
+          {
+            "note": "Rst",
+            "duration": "0x2"
+          },
+          {
+            "note": "A4",
+            "duration": "0x3"
+          },
+          {
+            "smpsAlterVol": "0xFF"
+          },
+          "smpsNoAttack",
+          {
+            "note": "A4",
+            "duration": "0x1"
+          },
+          {
+            "note": "A4",
+            "duration": "0x1"
+          },
+          {
+            "note": "Rst",
+            "duration": "0x1"
+          },
+          {
+            "smpsAlterVol": "0xFE"
+          },
+          {
+            "note": "Rst",
+            "duration": "0x2"
+          },
+          {
+            "smpsAlterVol": "0xFF"
+          },
+          {
+            "note": "A4",
+            "duration": "0x3"
+          },
+          {
+            "note": "A4",
+            "duration": "0x1"
+          },
+          {
+            "smpsAlterVol": "0xFE"
+          },
+          {
+            "note": "Rst",
+            "duration": "0x2"
+          },
+          {
+            "note": "Rst",
+            "duration": "0x1"
+          },
+          {
+            "smpsAlterVol": "0xFE"
+          },
+          {
+            "note": "A4",
+            "duration": "0x3"
+          },
+          {
+            "smpsAlterVol": "0xFF"
+          },
+          "smpsNoAttack",
+          {
+            "note": "A4",
+            "duration": "0x1"
+          },
+          {
+            "note": "A4",
+            "duration": "0x1"
+          },
+          {
+            "note": "Rst",
+            "duration": "0x1"
+          },
+          {
+            "smpsAlterVol": "0xFF"
+          },
+          {
+            "note": "Rst",
+            "duration": "0x1"
+          },
+          {
+            "note": "Rst",
+            "duration": "0x1"
+          },
+          {
+            "smpsAlterVol": "0xFF"
+          },
+          {
+            "note": "A4",
+            "duration": "0x2"
+          },
+          {
+            "smpsAlterVol": "0xFF"
+          },
+          "smpsNoAttack",
+          {
+            "note": "A4",
+            "duration": "0x1"
+          },
+          "smpsNoAttack",
+          {
+            "note": "A4",
+            "duration": "0x1"
+          },
+          {
+            "note": "A4",
+            "duration": "0x1"
+          },
+          {
+            "note": "Rst",
+            "duration": "0x1"
+          },
+          {
+            "smpsAlterVol": "0xFF"
+          },
+          {
+            "note": "Rst",
+            "duration": "0x1"
+          },
+          {
+            "smpsAlterVol": "0xFF"
+          },
+          {
+            "note": "A4",
+            "duration": "0x1"
+          },
+          {
+            "smpsAlterVol": "0xFF"
+          },
+          "smpsNoAttack",
+          {
+            "note": "A4",
+            "duration": "0x1"
+          },
+          "smpsNoAttack",
+          {
+            "note": "A4",
+            "duration": "0x1"
+          },
+          {
+            "smpsAlterVol": "0xFF"
+          },
+          "smpsNoAttack",
+          {
+            "note": "A4",
+            "duration": "0x1"
+          },
+          {
+            "note": "A4",
+            "duration": "0x1"
+          },
+          {
+            "note": "Rst",
+            "duration": "0x1"
+          },
+          {
+            "smpsAlterVol": "0xFF"
+          },
+          {
+            "note": "Rst",
+            "duration": "0x1"
+          },
+          {
+            "note": "Rst",
+            "duration": "0x1"
+          },
+          {
+            "note": "A4",
+            "duration": "0x2"
+          },
+          {
+            "smpsAlterVol": "0xFF"
+          },
+          "smpsNoAttack",
+          {
+            "note": "A4",
+            "duration": "0x1"
+          },
+          {
+            "note": "A4",
+            "duration": "0x1"
+          },
+          {
+            "note": "Rst",
+            "duration": "0x1"
+          },
+          {
+            "note": "Rst",
+            "duration": "0x1"
+          },
+          {
+            "note": "Rst",
+            "duration": "0x1"
+          },
+          {
+            "smpsAlterVol": "0xFF"
+          },
+          {
+            "note": "A4",
+            "duration": "0x2"
+          },
+          "smpsNoAttack",
+          {
+            "note": "A4",
+            "duration": "0x1"
+          },
+          "smpsNoAttack",
+          {
+            "note": "A4",
+            "duration": "0x1"
+          },
+          {
+            "note": "A4",
+            "duration": "0x1"
+          },
+          {
+            "note": "Rst",
+            "duration": "0x1"
+          },
+          {
+            "note": "Rst",
+            "duration": "0x1"
+          },
+          {
+            "note": "A4",
+            "duration": "0x1"
+          },
+          {
+            "smpsAlterVol": "0xFF"
+          },
+          "smpsNoAttack",
+          {
+            "note": "A4",
+            "duration": "0x2"
+          },
+          "smpsNoAttack",
+          {
+            "note": "A4",
+            "duration": "0x1"
+          },
+          {
+            "note": "A4",
+            "duration": "0x1"
+          },
+          {
+            "smpsAlterVol": "0xFF"
+          },
+          {
+            "note": "Rst",
             "duration": "0x1"
           },
           {
@@ -2327,7 +2644,22 @@
           },
           {
             "note": "A4",
-            "duration": "0x4"
+            "duration": "0x1"
+          },
+          "smpsNoAttack",
+          {
+            "note": "A4",
+            "duration": "0x1"
+          },
+          "smpsNoAttack",
+          {
+            "note": "A4",
+            "duration": "0x1"
+          },
+          "smpsNoAttack",
+          {
+            "note": "A4",
+            "duration": "0x1"
           },
           {
             "note": "A4",
@@ -2335,11 +2667,33 @@
           },
           {
             "note": "Rst",
-            "duration": "0x3"
+            "duration": "0x1"
+          },
+          {
+            "smpsAlterVol": "0xFF"
+          },
+          {
+            "note": "Rst",
+            "duration": "0x1"
           },
           {
             "note": "A4",
-            "duration": "0x3"
+            "duration": "0x1"
+          },
+          "smpsNoAttack",
+          {
+            "note": "A4",
+            "duration": "0x1"
+          },
+          "smpsNoAttack",
+          {
+            "note": "A4",
+            "duration": "0x1"
+          },
+          "smpsNoAttack",
+          {
+            "note": "A4",
+            "duration": "0x1"
           },
           {
             "note": "A4",
@@ -2347,11 +2701,38 @@
           },
           {
             "note": "Rst",
-            "duration": "0x3"
+            "duration": "0x1"
+          },
+          {
+            "smpsAlterVol": "0xFF"
+          },
+          {
+            "note": "Rst",
+            "duration": "0x1"
+          },
+          {
+            "note": "Rst",
+            "duration": "0x1"
           },
           {
             "note": "A4",
-            "duration": "0x4"
+            "duration": "0x1"
+          },
+          "smpsNoAttack",
+          {
+            "note": "A4",
+            "duration": "0x1"
+          },
+          {
+            "smpsPan": [
+              "panCenter",
+              "0x0"
+            ]
+          },
+          "smpsNoAttack",
+          {
+            "note": "A4",
+            "duration": "0x2"
           },
           {
             "note": "A4",
@@ -2359,14 +2740,83 @@
           },
           {
             "note": "Rst",
-            "duration": "0x3"
+            "duration": "0x1"
+          },
+          {
+            "note": "Rst",
+            "duration": "0x1"
           },
           {
             "note": "A4",
-            "duration": "0x4"
+            "duration": "0x1"
+          },
+          "smpsNoAttack",
+          {
+            "note": "A4",
+            "duration": "0x1"
+          },
+          {
+            "smpsAlterVol": "0xFF"
+          },
+          "smpsNoAttack",
+          {
+            "note": "A4",
+            "duration": "0x2"
           },
           {
             "note": "A4",
+            "duration": "0x1"
+          },
+          {
+            "note": "Rst",
+            "duration": "0x1"
+          },
+          {
+            "note": "Rst",
+            "duration": "0x1"
+          },
+          {
+            "note": "Rst",
+            "duration": "0x1"
+          },
+          {
+            "note": "A4",
+            "duration": "0x1"
+          },
+          "smpsNoAttack",
+          {
+            "note": "A4",
+            "duration": "0x2"
+          },
+          {
+            "note": "A4",
+            "duration": "0x1"
+          },
+          "smpsNoAttack",
+          {
+            "note": "A4",
+            "duration": "0x2"
+          },
+          "smpsNoAttack",
+          {
+            "note": "A4",
+            "duration": "0x1"
+          },
+          {
+            "note": "A4",
+            "duration": "0x2"
+          },
+          "smpsNoAttack",
+          {
+            "note": "A4",
+            "duration": "0x2"
+          },
+          {
+            "note": "A4",
+            "duration": "0x1"
+          },
+          {
+            "note": "Rst",
             "duration": "0x1"
           },
           {
@@ -2375,123 +2825,12 @@
           },
           {
             "note": "A4",
-            "duration": "0x4"
-          },
-          {
-            "note": "A4",
-            "duration": "0x1"
-          },
-          {
-            "note": "Rst",
-            "duration": "0x3"
-          },
-          {
-            "note": "A4",
-            "duration": "0x3"
-          },
-          {
-            "note": "A4",
-            "duration": "0x1"
-          },
-          {
-            "note": "Rst",
-            "duration": "0x3"
-          },
-          {
-            "note": "A4",
-            "duration": "0x4"
-          },
-          {
-            "note": "A4",
-            "duration": "0x1"
-          },
-          {
-            "note": "Rst",
             "duration": "0x2"
           },
-          {
-            "note": "A4",
-            "duration": "0x4"
-          },
+          "smpsNoAttack",
           {
             "note": "A4",
             "duration": "0x1"
-          },
-          {
-            "note": "Rst",
-            "duration": "0x3"
-          },
-          {
-            "note": "A4",
-            "duration": "0x4"
-          },
-          {
-            "note": "A4",
-            "duration": "0x1"
-          },
-          {
-            "note": "Rst",
-            "duration": "0x2"
-          },
-          {
-            "note": "A4",
-            "duration": "0x4"
-          },
-          {
-            "note": "A4",
-            "duration": "0x1"
-          },
-          {
-            "note": "Rst",
-            "duration": "0x3"
-          },
-          {
-            "note": "A4",
-            "duration": "0x4"
-          },
-          {
-            "note": "A4",
-            "duration": "0x1"
-          },
-          {
-            "note": "Rst",
-            "duration": "0x2"
-          },
-          {
-            "note": "A4",
-            "duration": "0x4"
-          },
-          {
-            "note": "A4",
-            "duration": "0x1"
-          },
-          {
-            "note": "Rst",
-            "duration": "0x3"
-          },
-          {
-            "note": "A4",
-            "duration": "0x3"
-          },
-          {
-            "note": "A4",
-            "duration": "0x4"
-          },
-          {
-            "note": "A4",
-            "duration": "0x4"
-          },
-          {
-            "note": "A4",
-            "duration": "0x1"
-          },
-          {
-            "note": "Rst",
-            "duration": "0x3"
-          },
-          {
-            "note": "A4",
-            "duration": "0x3"
           },
           {
             "note": "A4",
@@ -3275,7 +3614,17 @@
           },
           {
             "note": "Rst",
-            "duration": "0x13"
+            "duration": "0x12"
+          },
+          {
+            "smpsPan": [
+              "panLeft",
+              "0x0"
+            ]
+          },
+          {
+            "note": "Rst",
+            "duration": "0x1"
           },
           {
             "note": "B3",
@@ -3284,66 +3633,6 @@
           {
             "note": "B3",
             "duration": "0x3"
-          },
-          {
-            "note": "B3",
-            "duration": "0x1"
-          },
-          {
-            "note": "Rst",
-            "duration": "0x3"
-          },
-          {
-            "note": "B3",
-            "duration": "0x4"
-          },
-          {
-            "note": "B3",
-            "duration": "0x1"
-          },
-          {
-            "note": "Rst",
-            "duration": "0x3"
-          },
-          {
-            "note": "B3",
-            "duration": "0x3"
-          },
-          {
-            "note": "B3",
-            "duration": "0x1"
-          },
-          {
-            "note": "Rst",
-            "duration": "0x3"
-          },
-          {
-            "note": "B3",
-            "duration": "0x4"
-          },
-          {
-            "note": "B3",
-            "duration": "0x1"
-          },
-          {
-            "note": "Rst",
-            "duration": "0x3"
-          },
-          {
-            "note": "B3",
-            "duration": "0x3"
-          },
-          {
-            "note": "B3",
-            "duration": "0x1"
-          },
-          {
-            "note": "Rst",
-            "duration": "0x3"
-          },
-          {
-            "note": "B3",
-            "duration": "0x4"
           },
           {
             "note": "B3",
@@ -3354,6 +3643,255 @@
             "duration": "0x2"
           },
           {
+            "note": "Rst",
+            "duration": "0x1"
+          },
+          {
+            "note": "B3",
+            "duration": "0x1"
+          },
+          "smpsNoAttack",
+          {
+            "note": "B3",
+            "duration": "0x1"
+          },
+          "smpsNoAttack",
+          {
+            "note": "B3",
+            "duration": "0x2"
+          },
+          {
+            "note": "B3",
+            "duration": "0x1"
+          },
+          {
+            "note": "Rst",
+            "duration": "0x3"
+          },
+          {
+            "note": "B3",
+            "duration": "0x2"
+          },
+          "smpsNoAttack",
+          {
+            "note": "B3",
+            "duration": "0x1"
+          },
+          {
+            "note": "B3",
+            "duration": "0x1"
+          },
+          {
+            "note": "Rst",
+            "duration": "0x1"
+          },
+          {
+            "note": "Rst",
+            "duration": "0x1"
+          },
+          {
+            "note": "Rst",
+            "duration": "0x1"
+          },
+          {
+            "note": "B3",
+            "duration": "0x2"
+          },
+          "smpsNoAttack",
+          {
+            "note": "B3",
+            "duration": "0x2"
+          },
+          {
+            "note": "B3",
+            "duration": "0x1"
+          },
+          {
+            "note": "Rst",
+            "duration": "0x2"
+          },
+          {
+            "note": "Rst",
+            "duration": "0x1"
+          },
+          {
+            "note": "B3",
+            "duration": "0x1"
+          },
+          "smpsNoAttack",
+          {
+            "note": "B3",
+            "duration": "0x1"
+          },
+          "smpsNoAttack",
+          {
+            "note": "B3",
+            "duration": "0x1"
+          },
+          {
+            "note": "B3",
+            "duration": "0x1"
+          },
+          {
+            "smpsPan": [
+              "panCenter",
+              "0x0"
+            ]
+          },
+          {
+            "note": "Rst",
+            "duration": "0x2"
+          },
+          {
+            "note": "Rst",
+            "duration": "0x1"
+          },
+          {
+            "note": "B3",
+            "duration": "0x1"
+          },
+          "smpsNoAttack",
+          {
+            "note": "B3",
+            "duration": "0x1"
+          },
+          "smpsNoAttack",
+          {
+            "note": "B3",
+            "duration": "0x2"
+          },
+          {
+            "note": "B3",
+            "duration": "0x1"
+          },
+          {
+            "note": "Rst",
+            "duration": "0x1"
+          },
+          {
+            "note": "Rst",
+            "duration": "0x1"
+          },
+          {
+            "note": "B3",
+            "duration": "0x1"
+          },
+          "smpsNoAttack",
+          {
+            "note": "B3",
+            "duration": "0x2"
+          },
+          "smpsNoAttack",
+          {
+            "note": "B3",
+            "duration": "0x1"
+          },
+          {
+            "note": "B3",
+            "duration": "0x1"
+          },
+          {
+            "note": "Rst",
+            "duration": "0x1"
+          },
+          {
+            "note": "Rst",
+            "duration": "0x2"
+          },
+          {
+            "note": "B3",
+            "duration": "0x1"
+          },
+          "smpsNoAttack",
+          {
+            "note": "B3",
+            "duration": "0x1"
+          },
+          "smpsNoAttack",
+          {
+            "note": "B3",
+            "duration": "0x1"
+          },
+          {
+            "note": "B3",
+            "duration": "0x1"
+          },
+          {
+            "note": "Rst",
+            "duration": "0x2"
+          },
+          {
+            "note": "Rst",
+            "duration": "0x1"
+          },
+          {
+            "note": "B3",
+            "duration": "0x1"
+          },
+          {
+            "smpsPan": [
+              "panRight",
+              "0x0"
+            ]
+          },
+          "smpsNoAttack",
+          {
+            "note": "B3",
+            "duration": "0x1"
+          },
+          "smpsNoAttack",
+          {
+            "note": "B3",
+            "duration": "0x1"
+          },
+          "smpsNoAttack",
+          {
+            "note": "B3",
+            "duration": "0x1"
+          },
+          {
+            "note": "B3",
+            "duration": "0x1"
+          },
+          {
+            "note": "Rst",
+            "duration": "0x1"
+          },
+          {
+            "note": "Rst",
+            "duration": "0x2"
+          },
+          {
+            "note": "B3",
+            "duration": "0x1"
+          },
+          "smpsNoAttack",
+          {
+            "note": "B3",
+            "duration": "0x1"
+          },
+          "smpsNoAttack",
+          {
+            "note": "B3",
+            "duration": "0x1"
+          },
+          {
+            "note": "B3",
+            "duration": "0x1"
+          },
+          {
+            "note": "Rst",
+            "duration": "0x1"
+          },
+          {
+            "note": "Rst",
+            "duration": "0x1"
+          },
+          {
+            "note": "Rst",
+            "duration": "0x1"
+          },
+          {
             "note": "B3",
             "duration": "0x4"
           },
@@ -3375,55 +3913,17 @@
           },
           {
             "note": "Rst",
-            "duration": "0x3"
-          },
-          {
-            "note": "B3",
-            "duration": "0x4"
-          },
-          {
-            "note": "B3",
             "duration": "0x1"
           },
           {
-            "note": "Rst",
-            "duration": "0x3"
-          },
-          {
-            "note": "B3",
-            "duration": "0x3"
-          },
-          {
-            "note": "B3",
-            "duration": "0x1"
+            "smpsPan": [
+              "panCenter",
+              "0x0"
+            ]
           },
           {
             "note": "Rst",
-            "duration": "0x3"
-          },
-          {
-            "note": "B3",
-            "duration": "0x4"
-          },
-          {
-            "note": "B3",
-            "duration": "0x1"
-          },
-          {
-            "note": "Rst",
-            "duration": "0x3"
-          },
-          {
-            "note": "B3",
-            "duration": "0x3"
-          },
-          {
-            "note": "B3",
-            "duration": "0x1"
-          },
-          {
-            "note": "Rst",
-            "duration": "0x3"
+            "duration": "0x2"
           },
           {
             "note": "B3",
@@ -3792,11 +4292,20 @@
           {
             "note": "Rst",
             "duration": "0x6A"
+          },
+          {
+            "smpsAlterVol": "0x30"
           }
         ]
       }
     ],
     "SSZ_FM3": [
+      {
+        "smpsPan": [
+          "panCenter",
+          "0x0"
+        ]
+      },
       {
         "smpsSetvoice": "0x2"
       },
@@ -4103,6 +4612,12 @@
       }
     ],
     "SSZ_FM4": [
+      {
+        "smpsPan": [
+          "panLeft",
+          "0x0"
+        ]
+      },
       {
         "smpsSetvoice": "0x3"
       },
@@ -5042,6 +5557,12 @@
       }
     ],
     "SSZ_FM5": [
+      {
+        "smpsPan": [
+          "panLeft",
+          "0x0"
+        ]
+      },
       {
         "smpsSetvoice": "0x4"
       },
