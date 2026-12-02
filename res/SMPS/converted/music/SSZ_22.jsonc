@@ -1252,12 +1252,8 @@
       {
         "smpsJump": [
           {
-            "note": "Fs2",
-            "duration": "0x9"
-          },
-          {
             "note": "Rst",
-            "duration": "0x3"
+            "duration": "0xC"
           },
           {
             "note": "Fs2",
@@ -4891,7 +4887,7 @@
       {
         "smpsJump": [
           {
-            "note": "Fs5",
+            "note": "Rst",
             "duration": "0x7F"
           },
           {
@@ -6099,7 +6095,7 @@
       {
         "smpsJump": [
           {
-            "note": "Cs6",
+            "note": "Rst",
             "duration": "0x17"
           },
           {
@@ -6562,7 +6558,7 @@
       {
         "smpsJump": [
           {
-            "note": "Fs6",
+            "note": "Rst",
             "duration": "0x19"
           },
           {
