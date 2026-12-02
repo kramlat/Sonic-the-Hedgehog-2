@@ -46,13 +46,14 @@ struct TitleCard_Config {
 #define ORDER_ACTS 4
 static const uint16_t order_one_player[ORDER_ZONES][ORDER_ACTS] = {
     [ZoneId_EHZ] = { LEVEL_ID(ZoneId_EHZ, 1), LEVEL_ID(ZoneId_CPZ, 0), LEVEL_END, LEVEL_END },
-    [ZoneId_WZ]  = { LEVEL_ID(ZoneId_WZ, 1),  LEVEL_END,               LEVEL_END, LEVEL_END },
-    [ZoneId_SSZ] = { LEVEL_ID(ZoneId_SSZ, 1), LEVEL_END,               LEVEL_END, LEVEL_END },
+    [ZoneId_WZ]  = { LEVEL_ID(ZoneId_WZ, 1),  LEVEL_ID(ZoneId_CPZ, 0), LEVEL_END, LEVEL_END }, // (a secret zone goes on to what follows the zone its entrance is in: Emerald Hill's CPZ)
+    [ZoneId_SSZ] = { LEVEL_ID(ZoneId_SSZ, 1), LEVEL_ID(ZoneId_MCZ, 0), LEVEL_END, LEVEL_END }, // (entrance in Hill Top: Mystic Cave follows)
     [ZoneId_MTZ] = { LEVEL_ID(ZoneId_MTZ, 1), LEVEL_ID(ZoneId_MTZ, 2), LEVEL_ID(ZoneId_SCZ, 0), LEVEL_END },
     [ZoneId_SFZ] = { LEVEL_ID(ZoneId_SFZ, 1), LEVEL_ID(ZoneId_DEZ, 0), LEVEL_END, LEVEL_END },
     [ZoneId_HTZ] = { LEVEL_ID(ZoneId_HTZ, 1), LEVEL_ID(ZoneId_MCZ, 0), LEVEL_END, LEVEL_END },
-    [ZoneId_HPZ] = { LEVEL_ID(ZoneId_HPZ, 1), LEVEL_END,               LEVEL_END, LEVEL_END },
-    [ZoneId_GCZ] = { LEVEL_ID(ZoneId_GCZ, 1), LEVEL_END,               LEVEL_END, LEVEL_END },
+    [ZoneId_HPZ] = { LEVEL_ID(ZoneId_OOZ, 0), LEVEL_END,               LEVEL_END, LEVEL_END }, // (entrance in Mystic Cave: Oil Ocean follows; act 2 is the versus play's only)
+    [ZoneId_GCZ] = { LEVEL_ID(ZoneId_GCZ, 1), LEVEL_ID(ZoneId_SCZ, 0), LEVEL_END, LEVEL_END }, // (entrance in Metropolis: Sky Chase follows)
+    [ZoneId_OWZ] = { LEVEL_ID(ZoneId_OWZ, 1), LEVEL_ID(ZoneId_CNZ, 0), LEVEL_END, LEVEL_END }, // (entrance in Aquatic Ruin: Casino Night follows)
     [ZoneId_OOZ] = { LEVEL_ID(ZoneId_OOZ, 1), LEVEL_ID(ZoneId_MTZ, 0), LEVEL_END, LEVEL_END },
     [ZoneId_MCZ] = { LEVEL_ID(ZoneId_MCZ, 1), LEVEL_ID(ZoneId_OOZ, 0), LEVEL_END, LEVEL_END },
     [ZoneId_CNZ] = { LEVEL_ID(ZoneId_CNZ, 1), LEVEL_ID(ZoneId_HTZ, 0), LEVEL_END, LEVEL_END },
