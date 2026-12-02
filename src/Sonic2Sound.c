@@ -11,6 +11,8 @@
 #include "Resource/Music/S2Mus_OOz_84.h"
 #include "Resource/Music/S2Mus_Mz_85.h"
 #include "Resource/Music/S2Mus_MzSwap.h"
+#include "Resource/Music/S2Mus_WZ_21.h"
+#include "Resource/Music/S2Mus_SSZ_22.h"
 #include "Resource/Music/S2Mus_HTz_86.h"
 #include "Resource/Music/S2Mus_NGHz_87.h"
 #include "Resource/Music/S2Mus_OOz_88.h"
@@ -43,6 +45,8 @@
 #include "Resource/Music/S2Mus_OOz_84_json.h"
 #include "Resource/Music/S2Mus_Mz_85_json.h"
 #include "Resource/Music/S2Mus_MzSwap_json.h"
+#include "Resource/Music/S2Mus_WZ_21_json.h"
+#include "Resource/Music/S2Mus_SSZ_22_json.h"
 #include "Resource/Music/S2Mus_HTz_86_json.h"
 #include "Resource/Music/S2Mus_NGHz_87_json.h"
 #include "Resource/Music/S2Mus_OOz_88_json.h"
@@ -297,6 +301,8 @@ static const uint8_t *const sound_table[0x100] = {
     [mus_Credits] = S2Mus_Credt_9E,
     [mus_Drowning] = S2Mus_Drowning_9F,
     [mus_MzSwap] = S2Mus_MzSwap,
+    [mus_WZ] = S2Mus_WZ_21,
+    [mus_SSZ] = S2Mus_SSZ_22,
 
     [sfx_Jump] = S2Sfx_A0,
     [sfx_Lamppost] = S2Sfx_A1,
@@ -428,6 +434,8 @@ static const char *const sound_table_json[0x100] = {
     [mus_Credits] = S2Mus_Credt_9E_json,
     [mus_Drowning] = S2Mus_Drowning_9F_json,
     [mus_MzSwap] = S2Mus_MzSwap_json,
+    [mus_WZ] = S2Mus_WZ_21_json,
+    [mus_SSZ] = S2Mus_SSZ_22_json,
 
     [sfx_Jump] = S2Sfx_A0_json,
     [sfx_Lamppost] = S2Sfx_A1_json,
@@ -547,6 +555,8 @@ static const uint8_t sound_table_driver_ver[0x100] = {
     [mus_HPZ] = SOUND_DRIVER_VERSION_2_TEMPO,
     [mus_Drowning] = SOUND_DRIVER_VERSION_2_TEMPO,
     [mus_MzSwap] = SOUND_DRIVER_VERSION_2_TEMPO,
+    [mus_WZ] = SOUND_DRIVER_VERSION_2_TEMPO,
+    [mus_SSZ] = SOUND_DRIVER_VERSION_2_TEMPO,
     [mus_Menu] = SOUND_DRIVER_VERSION_2_TEMPO,
     [mus_SpecStg] = SOUND_DRIVER_VERSION_2_TEMPO,
     [mus_Boss] = SOUND_DRIVER_VERSION_2_TEMPO,
@@ -617,6 +627,8 @@ static const SoundInspectEntry inspect_entries[] = {
     INSPECT_ENTRY(mus_Credits, 1, "Credits"),
     INSPECT_ENTRY(mus_Drowning, 1, "Drowning"),
     INSPECT_ENTRY(mus_MzSwap, 1, "Metropolis (major/minor swapped)"),
+    INSPECT_ENTRY(mus_WZ, 1, "Wood Zone"),
+    INSPECT_ENTRY(mus_SSZ, 1, "Sand Shower"),
     INSPECT_ENTRY(sfx_Jump, 0, "Jump"),
     INSPECT_ENTRY(sfx_Lamppost, 0, "Lamppost"),
     INSPECT_ENTRY(sfx_Unk_A2, 0, "Unused A2"),
@@ -719,7 +731,7 @@ const SoundBank game_sound_bank = {
     .songs_json = sound_table_json,
     .driver_version = sound_table_driver_ver,
     .music_first = mus_VsResults,
-    .music_last = mus_MzSwap,
+    .music_last = mus_SSZ,
     .sfx_first = sfx_Jump,
     .special_last = SOUND_ID_LAST, // (every effect up to Tails' flight's $EE, the final game's $EB before it, the alpha's $E1-$E9 included: they were left out when $E1-$E9 came in, so they played into the music's own channels, with no priority)
     .command_first = bgm_Fade,

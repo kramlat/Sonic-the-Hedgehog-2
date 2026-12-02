@@ -232,7 +232,7 @@ static void Music_EveryFinalTrackHasASongAndZonesFollowTheAlphasPlaylist(void) {
         CHECK(game_sound_bank.songs_json[id] != NULL);
     }
     CHECK_EQ(game_sound_bank.music_first, 1);
-    CHECK_EQ(game_sound_bank.music_last, 0x20);
+    CHECK_EQ(game_sound_bank.music_last, 0x22); // ($20 Cyber City's, $21 Wood Zone's, $22 Sand Shower's)
     CHECK(game_sound_bank.songs[0x1E] != game_sound_bank.songs[0x10]); // $9E is the credits theme, the final game's (M4 has it: the prototype and the alpha have a copy of $90 there), $9F (the last) an empty song
     CHECK(game_sound_bank.songs[0x1E] != game_sound_bank.songs[0x1F]);
     CHECK(game_sound_bank.songs[sfx_LaserBurst] != NULL && game_sound_bank.songs[sfx_Scatter] != NULL); // $EA and $EB, the final game's: the pre-beta has them
@@ -248,9 +248,13 @@ static void Music_EveryFinalTrackHasASongAndZonesFollowTheAlphasPlaylist(void) {
         else if (zone == 14)
             CHECK_EQ(Level_Music(LEVEL_ID(zone, 0)), mus_DEZ); // Death Egg (the slot Cyber City left) has its final music, $8A, as in Beta 4 (the pre-beta's list has $8F for it)
         else if (zone == 10)
-            CHECK_EQ(Level_Music(LEVEL_ID(zone, 0)), mus_OOZ); // Oil Ocean has its final music (the alpha's list has Casino Night's 2P theme there; Sand Shower's slot, $03, has the same song (id 4) until it gets its own)
+            CHECK_EQ(Level_Music(LEVEL_ID(zone, 0)), mus_OOZ); // Oil Ocean has its final music (the alpha's list has Casino Night's 2P theme there)
         else if (zone == 5)
             CHECK_EQ(Level_Music(LEVEL_ID(zone, 0)), mus_EHZ2P); // Ocean Wind (an empty template zone for now) plays the Emerald Hill 2P theme, the best fit for the time being
+        else if (zone == 2)
+            CHECK_EQ(Level_Music(LEVEL_ID(zone, 0)), mus_WZ); // Wood Zone has its own song ($21, the user's, converted from FL Studio by flp2smps)
+        else if (zone == 3)
+            CHECK_EQ(Level_Music(LEVEL_ID(zone, 0)), mus_SSZ); // Sand Shower too ($22)
         else if (zone == 6)
             CHECK_EQ(Level_Music(LEVEL_ID(zone, 0)), mus_WFZ); // Sky Fortress (the pre-beta's zone $06: its music list has $8F there; the alpha's slot has the Emerald Hill 2P theme)
         else

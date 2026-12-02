@@ -151,7 +151,7 @@ static void CheckCodes(int id) {
 
 static void PlaySoundTest(void) {
     const int id = sound_test; // (the number is the engine's own sound id: music from 01, effects after it, silence past the last one)
-    if (id >= mus_VsResults && id <= mus_Drowning || id == mus_MzSwap)
+    if ((id >= mus_VsResults && id <= mus_Drowning) || (id >= mus_MzSwap && id <= mus_SSZ))
         PlayMusic((uint8_t)id);
     else if (id >= sfx_Jump && id <= SOUND_ID_LAST)
         PlaySound((uint8_t)id);
