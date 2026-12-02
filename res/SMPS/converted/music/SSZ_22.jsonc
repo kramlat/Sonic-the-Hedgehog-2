@@ -1022,7 +1022,7 @@
           },
           {
             "note": "Rst",
-            "duration": "0x62"
+            "duration": "0x2"
           }
         ]
       }
@@ -2280,11 +2280,7 @@
           },
           {
             "note": "Fs2",
-            "duration": "0x19"
-          },
-          {
-            "note": "Rst",
-            "duration": "0x5F"
+            "duration": "0x18"
           }
         ]
       }
@@ -4303,7 +4299,7 @@
           },
           {
             "note": "Rst",
-            "duration": "0x6A"
+            "duration": "0xA"
           }
         ]
       }
@@ -4608,11 +4604,7 @@
           },
           {
             "note": "Rst",
-            "duration": "0x7F"
-          },
-          {
-            "note": "Rst",
-            "duration": "0x36"
+            "duration": "0x55"
           },
           {
             "smpsAlterNote": "0x0"
@@ -5555,11 +5547,7 @@
           },
           {
             "note": "Rst",
-            "duration": "0x7F"
-          },
-          {
-            "note": "Rst",
-            "duration": "0x3B"
+            "duration": "0x5A"
           }
         ]
       }
@@ -6078,7 +6066,7 @@
           },
           {
             "note": "Rst",
-            "duration": "0x79"
+            "duration": "0x19"
           }
         ]
       }
@@ -6541,7 +6529,7 @@
           },
           {
             "note": "Rst",
-            "duration": "0x6A"
+            "duration": "0xA"
           }
         ]
       }
@@ -6936,7 +6924,7 @@
           },
           {
             "note": "Rst",
-            "duration": "0x61"
+            "duration": "0x1"
           }
         ]
       }
@@ -7593,11 +7581,7 @@
           },
           {
             "note": "Rst",
-            "duration": "0x7F"
-          },
-          {
-            "note": "Rst",
-            "duration": "0x15"
+            "duration": "0x34"
           }
         ]
       }
