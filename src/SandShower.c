@@ -19,6 +19,10 @@
 #define SAND_DEPTH 0x30
 #define SAND_SINK_SPEED 0x40 // (a quarter of a pixel a frame: $30 pixels take about 3 seconds)
 #define SAND_JUMP_SPEED 0x410 // (5/8 of a jump's $680)
+#define SKIM_SPEED 0x600 // (full speed: running this fast across the top of quicksand holds him up as a floor would)
+#define SKIM_REACH 6 // (how far his feet may be below the top for the sand to hold him)
+#define TOP_REACH 0x18 // (this near the top of the sand a jump is a full one, and a jump that is rising gets its boost to clear the top)
+#define TOP_BOOST 0x500
 #define FALL_JUMP_SPEED 0x4E0 // (3/4 of it: a fall of sand flows past him and holds him less than sand that sinks him or pulls him aside)
 
 #define FLOW_SPEED 0x180 // (a pixel and a half a frame, the way a sand fall carries a character)
@@ -63,7 +67,10 @@ static int16_t SandTop(int16_t x, int16_t y) {
 }
 
 // A jump from inside sand, started by hand (the character is in the air, where his own jump does not run): `velocity` is the vertical speed it gives (negative up), rolled up
+static bool jumping_out[2]; // a jump from inside sand that is still to get its boost at the top
+
 static void SandJump(Sst *chr, bool sonic, int16_t velocity) {
+    jumping_out[sonic ? 0 : 1] = true;
     chr->y_vel = velocity;
     PlaySound(sfx_Jump);
     if (!((chr->status & SST_PSTATUS_IN_BALL) != 0)) {
@@ -99,13 +106,25 @@ static void SandCharacter(Sst *chr, uint8_t pressed, bool sonic) {
         if (!((chr->status & SST_PSTATUS_IN_AIR) != 0))
             return; // (what is under him is the level's own floor: the bottom of the sand, or a wall's foot)
 
+        const int16_t top = SandTop(chr->x_pos.f.u, feet), depth = (int16_t)(feet - top);
+        if (!jump && chr->y_vel >= 0 && depth <= SKIM_REACH && (chr->x_vel >= SKIM_SPEED || chr->x_vel <= -SKIM_SPEED)) {
+            // at full speed across the top, the sand is a floor to him: no sinking, and nothing slows him
+            chr->y_pos.f.u = (int16_t)(top - chr->y_radius + 1);
+            chr->y_vel = 0;
+            return;
+        }
+        if (jumping_out[who] && chr->y_vel < 0 && depth <= TOP_REACH) {
+            jumping_out[who] = false; // (the extra boost at the end of the climb: he comes out of the top of the sand)
+            if (chr->y_vel > -TOP_BOOST)
+                chr->y_vel = -TOP_BOOST;
+        }
         if (chr->y_vel > SAND_SINK_SPEED)
             chr->y_vel = SAND_SINK_SPEED;
         else if (chr->y_vel < 0)
             chr->y_vel = (int16_t)(chr->y_vel - (chr->y_vel >> 5)); // (the sand slows him as he rises)
         chr->x_vel = (int16_t)(chr->x_vel - (chr->x_vel >> 4));
         if (jump)
-            SandJump(chr, sonic, (int16_t)-SAND_JUMP_SPEED);
+            SandJump(chr, sonic, depth <= TOP_REACH ? (int16_t)-JUMP_SPEED : (int16_t)-SAND_JUMP_SPEED); // (a full jump when he is near the top already)
         return;
     }
 
@@ -134,6 +153,8 @@ static void SandCharacter(Sst *chr, uint8_t pressed, bool sonic) {
         leaving_hold[who] = false;
     const int before = last_kind[who];
     last_kind[who] = (uint8_t)kind;
+    if (kind == KindNone || kind == KindHold)
+        jumping_out[who] = false;
     if (!((chr->status & SST_PSTATUS_IN_AIR) != 0) || kind == KindNone)
         return;
 
@@ -142,6 +163,11 @@ static void SandCharacter(Sst *chr, uint8_t pressed, bool sonic) {
             chr->x_vel = 0; // (the sand that held him lets go of him at once)
         const int16_t target = y_flip ? -FLOW_SPEED : FLOW_SPEED;
         chr->y_vel = (int16_t)(chr->y_vel + ((target - chr->y_vel) >> 3));
+        if (jumping_out[who] && chr->y_vel < 0 && !IsFall(SandWord(chr->x_pos.f.u, (int16_t)(chr->y_pos.f.u - chr->y_radius - 2)) & META_TILE)) {
+            jumping_out[who] = false; // (the top of the fall: the extra boost that takes him out of it)
+            if (chr->y_vel > -TOP_BOOST)
+                chr->y_vel = -TOP_BOOST;
+        }
         chr->x_vel = (int16_t)(chr->x_vel - (chr->x_vel >> 6)); // (a quarter of the drag of quicksand's: falling sand gives less resistance than quicksand and sand that pulls aside)
         if (jump) { // at the end of the fall (nothing of it ahead of him) the jump is a high one
             const int16_t probe = y_flip ? (int16_t)(chr->y_pos.f.u - chr->y_radius - 2) : (int16_t)(feet + 2);

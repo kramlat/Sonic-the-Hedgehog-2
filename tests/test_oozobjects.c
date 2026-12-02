@@ -156,6 +156,21 @@ static void SSZ_AJumpInTheSandTakesHimUpWeakly(void) {
     SandOff();
 }
 
+static void SSZ_FullSpeedAcrossTheTopOfQuicksandHoldsHimUpAndAJumpFromTheTopIsFull(void) {
+    SandOn();
+    player->y_pos.f.u = (int16_t)(0x84 - player->y_radius); // (feet in the first row)
+    player->y_vel = 0x100;
+    player->x_vel = 0x600;
+    SandShower_LevelMisc();
+    CHECK_EQ(player->y_vel, 0); // (held up: not sinking)
+    CHECK_EQ(player->x_vel, 0x600); // (and not slowed)
+    jpad1_press2 = JPAD_A;
+    SandShower_LevelMisc();
+    CHECK_EQ(player->y_vel, -0x680); // (a jump from the top is a full one)
+    jpad1_press2 = 0;
+    SandOff();
+}
+
 static void SandPut(uint16_t word) { // the whole test chunk is that cell word
     for (int i = 0; i < 64; i++) {
         level_map128[0x80 * 0xFE + i * 2] = (uint8_t)(word >> 8);
@@ -228,7 +243,7 @@ static void SSZ_ASandFallLetsGoWhereASidewaysOneTakesOverAndAJumpAtItsEndIsHigh(
     player->y_vel = 0;
     jpad1_press2 = JPAD_A;
     SandShower_LevelMisc();
-    CHECK_EQ(player->y_vel, -0x410);
+    CHECK_EQ(player->y_vel, -0x4E0);
     player->status &= (uint8_t)~SST_PSTATUS_IN_BALL;
     for (int i = 48; i < 64; i++) // (the last two rows of the chunk are empty: the fall ends above them)
         level_map128[0x80 * 0xFE + i * 2 + 1] = 0;
@@ -642,6 +657,7 @@ void RegisterOOZObjectTests(void) {
     RUN_TEST(SSZ_SandSinksACharacterSlowlyAndHoldsItBack);
     RUN_TEST(SSZ_SandIsIgnoredOutsideIt);
     RUN_TEST(SSZ_AJumpInTheSandTakesHimUpWeakly);
+    RUN_TEST(SSZ_FullSpeedAcrossTheTopOfQuicksandHoldsHimUpAndAJumpFromTheTopIsFull);
     RUN_TEST(SSZ_SandKillsAtThirtyTwoPixelsOfDepthAndNotBefore);
     RUN_TEST(SSZ_AFallTurnsIntoTheSidewaysSandBesideItsEnd);
     RUN_TEST(SSZ_TheDoorOpensAsYouComeUpToItAndShutsBehindYou);
