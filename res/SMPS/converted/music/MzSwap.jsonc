@@ -94,331 +94,331 @@
   "voices": [
     {
       "smpsVcAlgorithm": "0x4",
-      "smpsVcFeedback": "0x7",
+      "smpsVcFeedback": "0x6",
       "smpsVcUnusedBits": "0x0",
       "operators": [
         {
           "smpsVcDetune": "0x3",
-          "smpsVcCoarseFreq": "0x0",
+          "smpsVcCoarseFreq": "0x1",
           "smpsVcRateScale": "0x1",
-          "smpsVcAttackRate": "0x13",
+          "smpsVcAttackRate": "0x1F",
           "smpsVcAmpMod": "0x0",
-          "smpsVcDecayRate1": "0x0",
+          "smpsVcDecayRate1": "0x1",
           "smpsVcDecayRate2": "0x0",
-          "smpsVcDecayLevel": "0x0",
-          "smpsVcReleaseRate": "0xD",
-          "smpsVcTotalLevel": "0x80"
-        },
-        {
-          "smpsVcDetune": "0x5",
-          "smpsVcCoarseFreq": "0x0",
-          "smpsVcRateScale": "0x1",
-          "smpsVcAttackRate": "0x12",
-          "smpsVcAmpMod": "0x0",
-          "smpsVcDecayRate1": "0x8",
-          "smpsVcDecayRate2": "0x4",
           "smpsVcDecayLevel": "0x1",
-          "smpsVcReleaseRate": "0x0",
-          "smpsVcTotalLevel": "0xB"
+          "smpsVcReleaseRate": "0x7",
+          "smpsVcTotalLevel": "0x6"
         },
         {
-          "smpsVcDetune": "0x5",
+          "smpsVcDetune": "0x0",
           "smpsVcCoarseFreq": "0x2",
           "smpsVcRateScale": "0x1",
-          "smpsVcAttackRate": "0x13",
+          "smpsVcAttackRate": "0x1F",
           "smpsVcAmpMod": "0x0",
-          "smpsVcDecayRate1": "0x0",
-          "smpsVcDecayRate2": "0x0",
-          "smpsVcDecayLevel": "0x0",
-          "smpsVcReleaseRate": "0xB",
-          "smpsVcTotalLevel": "0x80"
+          "smpsVcDecayRate1": "0xE",
+          "smpsVcDecayRate2": "0x3",
+          "smpsVcDecayLevel": "0x6",
+          "smpsVcReleaseRate": "0x6",
+          "smpsVcTotalLevel": "0x22"
         },
         {
-          "smpsVcDetune": "0x3",
+          "smpsVcDetune": "0x7",
           "smpsVcCoarseFreq": "0x1",
           "smpsVcRateScale": "0x1",
-          "smpsVcAttackRate": "0x12",
+          "smpsVcAttackRate": "0x1F",
           "smpsVcAmpMod": "0x0",
-          "smpsVcDecayRate1": "0x8",
-          "smpsVcDecayRate2": "0x4",
+          "smpsVcDecayRate1": "0x1",
+          "smpsVcDecayRate2": "0x0",
           "smpsVcDecayLevel": "0x1",
-          "smpsVcReleaseRate": "0x0",
-          "smpsVcTotalLevel": "0x19"
-        }
-      ]
-    },
-    {
-      "smpsVcAlgorithm": "0x2",
-      "smpsVcFeedback": "0x7",
-      "smpsVcUnusedBits": "0x0",
-      "operators": [
+          "smpsVcReleaseRate": "0x7",
+          "smpsVcTotalLevel": "0x2"
+        },
         {
           "smpsVcDetune": "0x0",
           "smpsVcCoarseFreq": "0x1",
           "smpsVcRateScale": "0x1",
-          "smpsVcAttackRate": "0x13",
-          "smpsVcAmpMod": "0x0",
-          "smpsVcDecayRate1": "0x3",
-          "smpsVcDecayRate2": "0x1",
-          "smpsVcDecayLevel": "0x0",
-          "smpsVcReleaseRate": "0xF",
-          "smpsVcTotalLevel": "0x80"
-        },
-        {
-          "smpsVcDetune": "0x0",
-          "smpsVcCoarseFreq": "0x1",
-          "smpsVcRateScale": "0x2",
-          "smpsVcAttackRate": "0xD",
-          "smpsVcAmpMod": "0x0",
-          "smpsVcDecayRate1": "0xE",
-          "smpsVcDecayRate2": "0x0",
-          "smpsVcDecayLevel": "0x1",
-          "smpsVcReleaseRate": "0xF",
-          "smpsVcTotalLevel": "0x27"
-        },
-        {
-          "smpsVcDetune": "0x0",
-          "smpsVcCoarseFreq": "0x7",
-          "smpsVcRateScale": "0x2",
-          "smpsVcAttackRate": "0xE",
-          "smpsVcAmpMod": "0x0",
-          "smpsVcDecayRate1": "0xE",
-          "smpsVcDecayRate2": "0x0",
-          "smpsVcDecayLevel": "0xF",
-          "smpsVcReleaseRate": "0xF",
-          "smpsVcTotalLevel": "0x28"
-        },
-        {
-          "smpsVcDetune": "0x0",
-          "smpsVcCoarseFreq": "0x1",
-          "smpsVcRateScale": "0x2",
-          "smpsVcAttackRate": "0xE",
-          "smpsVcAmpMod": "0x0",
-          "smpsVcDecayRate1": "0xE",
-          "smpsVcDecayRate2": "0x0",
-          "smpsVcDecayLevel": "0x1",
-          "smpsVcReleaseRate": "0xF",
-          "smpsVcTotalLevel": "0x17"
-        }
-      ]
-    },
-    {
-      "smpsVcAlgorithm": "0x2",
-      "smpsVcFeedback": "0x7",
-      "smpsVcUnusedBits": "0x0",
-      "operators": [
-        {
-          "smpsVcDetune": "0x3",
-          "smpsVcCoarseFreq": "0x1",
-          "smpsVcRateScale": "0x0",
           "smpsVcAttackRate": "0x1F",
           "smpsVcAmpMod": "0x0",
-          "smpsVcDecayRate1": "0x4",
-          "smpsVcDecayRate2": "0x2",
-          "smpsVcDecayLevel": "0x2",
-          "smpsVcReleaseRate": "0xF",
-          "smpsVcTotalLevel": "0x80"
-        },
-        {
-          "smpsVcDetune": "0x0",
-          "smpsVcCoarseFreq": "0x1",
-          "smpsVcRateScale": "0x0",
-          "smpsVcAttackRate": "0x1F",
-          "smpsVcAmpMod": "0x0",
-          "smpsVcDecayRate1": "0x4",
+          "smpsVcDecayRate1": "0xC",
           "smpsVcDecayRate2": "0x3",
           "smpsVcDecayLevel": "0x5",
-          "smpsVcReleaseRate": "0xF",
-          "smpsVcTotalLevel": "0x11"
-        },
-        {
-          "smpsVcDetune": "0x4",
-          "smpsVcCoarseFreq": "0x0",
-          "smpsVcRateScale": "0x0",
-          "smpsVcAttackRate": "0x1F",
-          "smpsVcAmpMod": "0x0",
-          "smpsVcDecayRate1": "0x4",
-          "smpsVcDecayRate2": "0x4",
-          "smpsVcDecayLevel": "0x1",
-          "smpsVcReleaseRate": "0xF",
-          "smpsVcTotalLevel": "0x5"
-        },
-        {
-          "smpsVcDetune": "0x0",
-          "smpsVcCoarseFreq": "0x1",
-          "smpsVcRateScale": "0x0",
-          "smpsVcAttackRate": "0x1F",
-          "smpsVcAmpMod": "0x0",
-          "smpsVcDecayRate1": "0xB",
-          "smpsVcDecayRate2": "0x2",
-          "smpsVcDecayLevel": "0x5",
-          "smpsVcReleaseRate": "0xF",
+          "smpsVcReleaseRate": "0x6",
           "smpsVcTotalLevel": "0x18"
         }
       ]
     },
     {
-      "smpsVcAlgorithm": "0x1",
+      "smpsVcAlgorithm": "0x4",
+      "smpsVcFeedback": "0x7",
+      "smpsVcUnusedBits": "0x0",
+      "operators": [
+        {
+          "smpsVcDetune": "0x3",
+          "smpsVcCoarseFreq": "0x1",
+          "smpsVcRateScale": "0x1",
+          "smpsVcAttackRate": "0x1F",
+          "smpsVcAmpMod": "0x0",
+          "smpsVcDecayRate1": "0x4",
+          "smpsVcDecayRate2": "0x1",
+          "smpsVcDecayLevel": "0x2",
+          "smpsVcReleaseRate": "0x8",
+          "smpsVcTotalLevel": "0x0"
+        },
+        {
+          "smpsVcDetune": "0x0",
+          "smpsVcCoarseFreq": "0x2",
+          "smpsVcRateScale": "0x1",
+          "smpsVcAttackRate": "0x1F",
+          "smpsVcAmpMod": "0x0",
+          "smpsVcDecayRate1": "0x10",
+          "smpsVcDecayRate2": "0x4",
+          "smpsVcDecayLevel": "0x6",
+          "smpsVcReleaseRate": "0x7",
+          "smpsVcTotalLevel": "0x20"
+        },
+        {
+          "smpsVcDetune": "0x7",
+          "smpsVcCoarseFreq": "0x1",
+          "smpsVcRateScale": "0x1",
+          "smpsVcAttackRate": "0x1F",
+          "smpsVcAmpMod": "0x0",
+          "smpsVcDecayRate1": "0x4",
+          "smpsVcDecayRate2": "0x1",
+          "smpsVcDecayLevel": "0x2",
+          "smpsVcReleaseRate": "0x8",
+          "smpsVcTotalLevel": "0x0"
+        },
+        {
+          "smpsVcDetune": "0x0",
+          "smpsVcCoarseFreq": "0x1",
+          "smpsVcRateScale": "0x1",
+          "smpsVcAttackRate": "0x1F",
+          "smpsVcAmpMod": "0x0",
+          "smpsVcDecayRate1": "0x10",
+          "smpsVcDecayRate2": "0x4",
+          "smpsVcDecayLevel": "0x6",
+          "smpsVcReleaseRate": "0x7",
+          "smpsVcTotalLevel": "0x1A"
+        }
+      ]
+    },
+    {
+      "smpsVcAlgorithm": "0x4",
+      "smpsVcFeedback": "0x7",
+      "smpsVcUnusedBits": "0x0",
+      "operators": [
+        {
+          "smpsVcDetune": "0x3",
+          "smpsVcCoarseFreq": "0x1",
+          "smpsVcRateScale": "0x1",
+          "smpsVcAttackRate": "0x1F",
+          "smpsVcAmpMod": "0x0",
+          "smpsVcDecayRate1": "0x4",
+          "smpsVcDecayRate2": "0x1",
+          "smpsVcDecayLevel": "0x2",
+          "smpsVcReleaseRate": "0x8",
+          "smpsVcTotalLevel": "0x0"
+        },
+        {
+          "smpsVcDetune": "0x0",
+          "smpsVcCoarseFreq": "0x3",
+          "smpsVcRateScale": "0x1",
+          "smpsVcAttackRate": "0x1F",
+          "smpsVcAmpMod": "0x0",
+          "smpsVcDecayRate1": "0x12",
+          "smpsVcDecayRate2": "0x4",
+          "smpsVcDecayLevel": "0x6",
+          "smpsVcReleaseRate": "0x7",
+          "smpsVcTotalLevel": "0x22"
+        },
+        {
+          "smpsVcDetune": "0x7",
+          "smpsVcCoarseFreq": "0x1",
+          "smpsVcRateScale": "0x1",
+          "smpsVcAttackRate": "0x1F",
+          "smpsVcAmpMod": "0x0",
+          "smpsVcDecayRate1": "0x4",
+          "smpsVcDecayRate2": "0x1",
+          "smpsVcDecayLevel": "0x2",
+          "smpsVcReleaseRate": "0x8",
+          "smpsVcTotalLevel": "0x0"
+        },
+        {
+          "smpsVcDetune": "0x0",
+          "smpsVcCoarseFreq": "0x1",
+          "smpsVcRateScale": "0x1",
+          "smpsVcAttackRate": "0x1F",
+          "smpsVcAmpMod": "0x0",
+          "smpsVcDecayRate1": "0x10",
+          "smpsVcDecayRate2": "0x4",
+          "smpsVcDecayLevel": "0x6",
+          "smpsVcReleaseRate": "0x7",
+          "smpsVcTotalLevel": "0x1C"
+        }
+      ]
+    },
+    {
+      "smpsVcAlgorithm": "0x4",
       "smpsVcFeedback": "0x5",
       "smpsVcUnusedBits": "0x0",
       "operators": [
         {
-          "smpsVcDetune": "0x5",
-          "smpsVcCoarseFreq": "0x4",
-          "smpsVcRateScale": "0x0",
+          "smpsVcDetune": "0x3",
+          "smpsVcCoarseFreq": "0x1",
+          "smpsVcRateScale": "0x1",
           "smpsVcAttackRate": "0x1F",
           "smpsVcAmpMod": "0x0",
-          "smpsVcDecayRate1": "0x0",
-          "smpsVcDecayRate2": "0x0",
-          "smpsVcDecayLevel": "0x0",
-          "smpsVcReleaseRate": "0xA",
+          "smpsVcDecayRate1": "0x3",
+          "smpsVcDecayRate2": "0x2",
+          "smpsVcDecayLevel": "0x2",
+          "smpsVcReleaseRate": "0xF",
+          "smpsVcTotalLevel": "0x4"
+        },
+        {
+          "smpsVcDetune": "0x0",
+          "smpsVcCoarseFreq": "0x1",
+          "smpsVcRateScale": "0x1",
+          "smpsVcAttackRate": "0x1F",
+          "smpsVcAmpMod": "0x0",
+          "smpsVcDecayRate1": "0x10",
+          "smpsVcDecayRate2": "0x4",
+          "smpsVcDecayLevel": "0x6",
+          "smpsVcReleaseRate": "0xF",
+          "smpsVcTotalLevel": "0x26"
+        },
+        {
+          "smpsVcDetune": "0x0",
+          "smpsVcCoarseFreq": "0x1",
+          "smpsVcRateScale": "0x1",
+          "smpsVcAttackRate": "0x1F",
+          "smpsVcAmpMod": "0x0",
+          "smpsVcDecayRate1": "0x4",
+          "smpsVcDecayRate2": "0x2",
+          "smpsVcDecayLevel": "0x3",
+          "smpsVcReleaseRate": "0xF",
           "smpsVcTotalLevel": "0x0"
         },
         {
-          "smpsVcDetune": "0x5",
-          "smpsVcCoarseFreq": "0x8",
-          "smpsVcRateScale": "0x3",
+          "smpsVcDetune": "0x0",
+          "smpsVcCoarseFreq": "0x1",
+          "smpsVcRateScale": "0x1",
+          "smpsVcAttackRate": "0x1F",
+          "smpsVcAmpMod": "0x0",
+          "smpsVcDecayRate1": "0x12",
+          "smpsVcDecayRate2": "0x4",
+          "smpsVcDecayLevel": "0x7",
+          "smpsVcReleaseRate": "0xF",
+          "smpsVcTotalLevel": "0x12"
+        }
+      ]
+    },
+    {
+      "smpsVcAlgorithm": "0x4",
+      "smpsVcFeedback": "0x7",
+      "smpsVcUnusedBits": "0x0",
+      "operators": [
+        {
+          "smpsVcDetune": "0x3",
+          "smpsVcCoarseFreq": "0x1",
+          "smpsVcRateScale": "0x1",
           "smpsVcAttackRate": "0x1F",
           "smpsVcAmpMod": "0x0",
           "smpsVcDecayRate1": "0x1",
-          "smpsVcDecayRate2": "0x3",
-          "smpsVcDecayLevel": "0x0",
-          "smpsVcReleaseRate": "0x6",
-          "smpsVcTotalLevel": "0x16"
+          "smpsVcDecayRate2": "0x0",
+          "smpsVcDecayLevel": "0x1",
+          "smpsVcReleaseRate": "0x7",
+          "smpsVcTotalLevel": "0x4"
         },
         {
-          "smpsVcDetune": "0x1",
-          "smpsVcCoarseFreq": "0x4",
-          "smpsVcRateScale": "0x0",
+          "smpsVcDetune": "0x3",
+          "smpsVcCoarseFreq": "0x1",
+          "smpsVcRateScale": "0x1",
           "smpsVcAttackRate": "0x1F",
           "smpsVcAmpMod": "0x0",
-          "smpsVcDecayRate1": "0x0",
-          "smpsVcDecayRate2": "0x0",
-          "smpsVcDecayLevel": "0x0",
+          "smpsVcDecayRate1": "0x8",
+          "smpsVcDecayRate2": "0x2",
+          "smpsVcDecayLevel": "0x3",
           "smpsVcReleaseRate": "0x6",
           "smpsVcTotalLevel": "0x1C"
         },
         {
-          "smpsVcDetune": "0x1",
-          "smpsVcCoarseFreq": "0x6",
-          "smpsVcRateScale": "0x0",
+          "smpsVcDetune": "0x7",
+          "smpsVcCoarseFreq": "0x1",
+          "smpsVcRateScale": "0x1",
           "smpsVcAttackRate": "0x1F",
           "smpsVcAmpMod": "0x0",
-          "smpsVcDecayRate1": "0x0",
+          "smpsVcDecayRate1": "0x1",
           "smpsVcDecayRate2": "0x0",
-          "smpsVcDecayLevel": "0x0",
+          "smpsVcDecayLevel": "0x1",
+          "smpsVcReleaseRate": "0x7",
+          "smpsVcTotalLevel": "0x0"
+        },
+        {
+          "smpsVcDetune": "0x0",
+          "smpsVcCoarseFreq": "0x1",
+          "smpsVcRateScale": "0x1",
+          "smpsVcAttackRate": "0x1F",
+          "smpsVcAmpMod": "0x0",
+          "smpsVcDecayRate1": "0xA",
+          "smpsVcDecayRate2": "0x2",
+          "smpsVcDecayLevel": "0x4",
           "smpsVcReleaseRate": "0x6",
-          "smpsVcTotalLevel": "0x1B"
+          "smpsVcTotalLevel": "0x14"
         }
       ]
     },
     {
-      "smpsVcAlgorithm": "0x0",
-      "smpsVcFeedback": "0x1",
+      "smpsVcAlgorithm": "0x4",
+      "smpsVcFeedback": "0x7",
       "smpsVcUnusedBits": "0x0",
       "operators": [
         {
-          "smpsVcDetune": "0x0",
-          "smpsVcCoarseFreq": "0x0",
+          "smpsVcDetune": "0x3",
+          "smpsVcCoarseFreq": "0x1",
           "smpsVcRateScale": "0x1",
           "smpsVcAttackRate": "0x1F",
           "smpsVcAmpMod": "0x0",
-          "smpsVcDecayRate1": "0xA",
-          "smpsVcDecayRate2": "0x3",
-          "smpsVcDecayLevel": "0x2",
-          "smpsVcReleaseRate": "0xF",
-          "smpsVcTotalLevel": "0x84"
+          "smpsVcDecayRate1": "0x1",
+          "smpsVcDecayRate2": "0x0",
+          "smpsVcDecayLevel": "0x1",
+          "smpsVcReleaseRate": "0x7",
+          "smpsVcTotalLevel": "0x4"
         },
         {
           "smpsVcDetune": "0x3",
-          "smpsVcCoarseFreq": "0x0",
+          "smpsVcCoarseFreq": "0x1",
           "smpsVcRateScale": "0x1",
           "smpsVcAttackRate": "0x1F",
           "smpsVcAmpMod": "0x0",
-          "smpsVcDecayRate1": "0xA",
-          "smpsVcDecayRate2": "0x4",
-          "smpsVcDecayLevel": "0x2",
-          "smpsVcReleaseRate": "0xF",
-          "smpsVcTotalLevel": "0xE"
+          "smpsVcDecayRate1": "0x8",
+          "smpsVcDecayRate2": "0x2",
+          "smpsVcDecayLevel": "0x3",
+          "smpsVcReleaseRate": "0x6",
+          "smpsVcTotalLevel": "0x1A"
         },
         {
           "smpsVcDetune": "0x7",
-          "smpsVcCoarseFreq": "0x0",
-          "smpsVcRateScale": "0x0",
+          "smpsVcCoarseFreq": "0x1",
+          "smpsVcRateScale": "0x1",
           "smpsVcAttackRate": "0x1F",
           "smpsVcAmpMod": "0x0",
-          "smpsVcDecayRate1": "0xE",
-          "smpsVcDecayRate2": "0x4",
-          "smpsVcDecayLevel": "0x2",
-          "smpsVcReleaseRate": "0xF",
-          "smpsVcTotalLevel": "0x30"
+          "smpsVcDecayRate1": "0x1",
+          "smpsVcDecayRate2": "0x0",
+          "smpsVcDecayLevel": "0x1",
+          "smpsVcReleaseRate": "0x7",
+          "smpsVcTotalLevel": "0x0"
         },
         {
           "smpsVcDetune": "0x0",
-          "smpsVcCoarseFreq": "0x9",
-          "smpsVcRateScale": "0x0",
-          "smpsVcAttackRate": "0x1F",
-          "smpsVcAmpMod": "0x0",
-          "smpsVcDecayRate1": "0x12",
-          "smpsVcDecayRate2": "0x0",
-          "smpsVcDecayLevel": "0x2",
-          "smpsVcReleaseRate": "0xF",
-          "smpsVcTotalLevel": "0x25"
-        }
-      ]
-    },
-    {
-      "smpsVcAlgorithm": "0x0",
-      "smpsVcFeedback": "0x1",
-      "smpsVcUnusedBits": "0x0",
-      "operators": [
-        {
-          "smpsVcDetune": "0x0",
-          "smpsVcCoarseFreq": "0x0",
+          "smpsVcCoarseFreq": "0x1",
           "smpsVcRateScale": "0x1",
           "smpsVcAttackRate": "0x1F",
           "smpsVcAmpMod": "0x0",
           "smpsVcDecayRate1": "0xA",
-          "smpsVcDecayRate2": "0x3",
-          "smpsVcDecayLevel": "0x2",
-          "smpsVcReleaseRate": "0xF",
-          "smpsVcTotalLevel": "0x84"
-        },
-        {
-          "smpsVcDetune": "0x3",
-          "smpsVcCoarseFreq": "0x0",
-          "smpsVcRateScale": "0x1",
-          "smpsVcAttackRate": "0x1F",
-          "smpsVcAmpMod": "0x0",
-          "smpsVcDecayRate1": "0xA",
-          "smpsVcDecayRate2": "0x4",
-          "smpsVcDecayLevel": "0x2",
-          "smpsVcReleaseRate": "0xF",
-          "smpsVcTotalLevel": "0x13"
-        },
-        {
-          "smpsVcDetune": "0x7",
-          "smpsVcCoarseFreq": "0x0",
-          "smpsVcRateScale": "0x0",
-          "smpsVcAttackRate": "0x1F",
-          "smpsVcAmpMod": "0x0",
-          "smpsVcDecayRate1": "0xE",
-          "smpsVcDecayRate2": "0x4",
-          "smpsVcDecayLevel": "0x2",
-          "smpsVcReleaseRate": "0xF",
-          "smpsVcTotalLevel": "0x30"
-        },
-        {
-          "smpsVcDetune": "0x0",
-          "smpsVcCoarseFreq": "0x9",
-          "smpsVcRateScale": "0x0",
-          "smpsVcAttackRate": "0x1F",
-          "smpsVcAmpMod": "0x0",
-          "smpsVcDecayRate1": "0x12",
-          "smpsVcDecayRate2": "0x0",
-          "smpsVcDecayLevel": "0x2",
-          "smpsVcReleaseRate": "0xF",
-          "smpsVcTotalLevel": "0x25"
+          "smpsVcDecayRate2": "0x2",
+          "smpsVcDecayLevel": "0x4",
+          "smpsVcReleaseRate": "0x6",
+          "smpsVcTotalLevel": "0x10"
         }
       ]
     }
@@ -2817,26 +2817,26 @@
     ],
     "MTZ_Call00": [
       {
-        "note": "Kick",
+        "note": "PsytranceKick",
         "duration": "0xC"
       },
       {
         "note": "LowTom"
       },
       {
-        "note": "Snare"
+        "note": "PsytranceSnare"
       },
       {
-        "note": "Kick"
+        "note": "PsytranceKick"
       },
       {
-        "note": "Kick"
+        "note": "PsytranceKick"
       },
       {
         "note": "FloorTom"
       },
       {
-        "note": "Snare"
+        "note": "PsytranceSnare"
       },
       {
         "note": "Scratch",
@@ -2851,29 +2851,29 @@
         "duration": "0x2"
       },
       {
-        "note": "Kick",
+        "note": "PsytranceKick",
         "duration": "0xC"
       },
       {
         "note": "LowTom"
       },
       {
-        "note": "Snare"
+        "note": "PsytranceSnare"
       },
       {
-        "note": "Kick"
+        "note": "PsytranceKick"
       },
       {
-        "note": "Kick"
+        "note": "PsytranceKick"
       },
       {
         "note": "FloorTom"
       },
       {
-        "note": "Snare"
+        "note": "PsytranceSnare"
       },
       {
-        "note": "Clap"
+        "note": "ReverseCymbal"
       }
     ],
     "MTZ_DAC": [
@@ -2898,26 +2898,26 @@
             ]
           },
           {
-            "note": "Kick",
+            "note": "PsytranceKick",
             "duration": "0xC"
           },
           {
             "note": "LowTom"
           },
           {
-            "note": "Snare"
+            "note": "PsytranceSnare"
           },
           {
-            "note": "Kick"
+            "note": "PsytranceKick"
           },
           {
-            "note": "Kick"
+            "note": "PsytranceKick"
           },
           {
             "note": "FloorTom"
           },
           {
-            "note": "Snare"
+            "note": "PsytranceSnare"
           },
           {
             "note": "Scratch",
@@ -2932,7 +2932,7 @@
             "duration": "0x2"
           },
           {
-            "note": "Kick",
+            "note": "PsytranceKick",
             "duration": "0xC"
           },
           {
@@ -2954,7 +2954,7 @@
             "note": "Rst"
           },
           {
-            "note": "Clap"
+            "note": "ReverseCymbal"
           }
         ]
       }
