@@ -34,6 +34,7 @@
 #include "Object/HPZObjects.h"
 #include "Object/HPZSpinner.h"
 #include "Object/HPZTrolley.h"
+#include "Object/CCZPropeller.h"
 #include "Object/BrassEggman.h"
 #include "Object/PaletteChanger.h"
 #include "Object/EndingScenery.h"
@@ -378,6 +379,7 @@ const SstCode sst_object_codes[0x100] = {
 	[0xC7] = Obj_DEZFinalBoss,
 	[0xD9] = Obj_SFZHang,
 	[0xFE] = Obj_HPZSpinner, // (Hidden Palace's spinner: a slot near the end that nothing else uses)
+	[0xF0] = Obj_CCZPropeller, // (Cyber City's blower: the fan blades that sit on its purple bases; a slot nothing else uses)
 	[0xFC] = Obj_HPZTrolley, // (Hidden Palace's cable trolley: a slot near the end that nothing else uses)
 	[0xFB] = Obj_BrassEggman, // (Hidden Palace's boss, the Brass Eggman: a slot near the end that nothing else uses)
 	[ObjId_PaletteChanger] = Obj_PaletteChanger, // (the final's palette changing handler, : the ending's and the title's)
@@ -421,5 +423,7 @@ const char *Peek_SubtypeName(int id, int subtype) {
         static const char *const monitor[10] = { "Static", "Sonic (extra life)", "Tails (extra life)", "Eggman (hurts)", "Rings", "Speed shoes", "Shield", "Invincibility", "Random (\"?\")", "Spring (teleporter)" };
         return subtype >= 0 && subtype < 10 ? monitor[subtype] : (const char *)0;
     }
+    if (id == 0xF0)
+        return CCZPropeller_SubtypeName(subtype);
     return (const char *)0;
 }

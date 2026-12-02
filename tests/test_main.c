@@ -32,6 +32,7 @@ void RegisterHPZSpinnerTests(void);
 void RegisterDrowningTests(void);
 void RegisterCoopTailsTests(void);
 void RegisterHPZTrolleyTests(void);
+void RegisterCCZPropellerTests(void);
 void RegisterBrassEggmanTests(void);
 void RegisterEndingTests(void);
 void RegisterSuperSonicTests(void);
@@ -97,6 +98,7 @@ int main(void) {
     RegisterDrowningTests();
     RegisterCoopTailsTests();
     RegisterHPZTrolleyTests();
+    RegisterCCZPropellerTests();
     RegisterBrassEggmanTests();
     RegisterEndingTests();
     RegisterSuperSonicTests();

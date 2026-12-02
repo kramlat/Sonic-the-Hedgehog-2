@@ -946,6 +946,7 @@ sources:
   - "src/Object/HPZObjects.c"
   - "src/Object/HPZSpinner.c"
   - "src/Object/HPZTrolley.c"
+  - "src/Object/CCZPropeller.c"
   - "src/Object/BrassEggman.c"
   - "src/Object/PaletteChanger.c"
   - "src/Object/EndingCutScene.c"

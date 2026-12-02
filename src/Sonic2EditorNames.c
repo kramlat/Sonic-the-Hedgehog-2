@@ -197,6 +197,7 @@ static const char *const object_names[0x100] = {
     [0xD9] = "SFZ Hang",
     [0xDC] = "CNZ Ring Prize",
     [0xE0] = "Jellygnite",
+    [0xF0] = "CCZ Propeller",
     [0xFB] = "Brass Eggman",
     [0xFC] = "HPZ Trolley",
     [0xFE] = "HPZ Spinner",
