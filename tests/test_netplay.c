@@ -195,6 +195,26 @@ static void Netplay_StoppingTellsTheOtherSide(void) {
     NetPlay_Destroy(guest);
 }
 
+// Voice packets cross the session in both directions, in order, from the moment it is ready
+static void Netplay_VoicePacketsCrossBothWays(void) {
+    NetPlay *host = NetPlay_Create(), *guest = NetPlay_Create();
+    Connect(host, guest, NULL);
+    CHECK(PumpUntil(host, guest, NETPLAY_READY, NETPLAY_READY));
+    const uint8_t a[3] = { 1, 2, 3 }, b[2] = { 9, 8 };
+    CHECK(NetPlay_SendVoice(host, a, sizeof(a)));
+    CHECK(NetPlay_SendVoice(host, b, sizeof(b)));
+    CHECK(NetPlay_SendVoice(guest, b, sizeof(b)));
+    PumpBoth(host, guest, 300);
+    uint8_t out[16];
+    CHECK(NetPlay_RecvVoice(guest, out, sizeof(out)) == 3 && out[0] == 1 && out[2] == 3);
+    CHECK(NetPlay_RecvVoice(guest, out, sizeof(out)) == 2 && out[0] == 9);
+    CHECK(NetPlay_RecvVoice(guest, out, sizeof(out)) == 0);
+    CHECK(NetPlay_RecvVoice(host, out, sizeof(out)) == 2 && out[1] == 8);
+    CHECK(!NetPlay_SendVoice(host, a, 0));
+    NetPlay_Destroy(host);
+    NetPlay_Destroy(guest);
+}
+
 // Finding the host by the session code: the host announces on a UDP port (the tests use their own); the guest hears the tag of its code and joins
 static void Netplay_TheGuestFindsTheHostByTheCode(void) {
     NetPlay *host = NetPlay_Create(), *guest = NetPlay_Create();
@@ -236,6 +256,7 @@ void RegisterNetplayTests(void) {
     RUN_TEST(Netplay_TheTwoSidesRunInLockstep);
     RUN_TEST(Netplay_ADifferenceInTheGamesEndsTheMatch);
     RUN_TEST(Netplay_StoppingTellsTheOtherSide);
+    RUN_TEST(Netplay_VoicePacketsCrossBothWays);
     RUN_TEST(Netplay_TheGuestFindsTheHostByTheCode);
     RUN_TEST(Netplay_AWrongCodeOrAnotherGameFindsNobody);
 }

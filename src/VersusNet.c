@@ -4,6 +4,7 @@
 #include <stddef.h>
 #include "Game.h"
 #include "Backend/Joypad.h"
+#include "Backend/Voice.h"
 #include "MathUtil.h"
 #include "ObjectSst.h"
 #include "Object.h"
@@ -54,10 +55,12 @@ void VersusNet_Adopt(NetPlay *net) {
     VersusNet_Release();
     session = net;
     joypad_net_hook = Hook;
+    Voice_Attach(net); // (the voice chat, if the Options screen has it on)
 }
 
 void VersusNet_Release(void) {
     joypad_net_hook = NULL;
+    Voice_Detach();
     if (session != NULL) {
         NetPlay_Stop(session);
         NetPlay_Destroy(session);

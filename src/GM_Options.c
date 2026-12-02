@@ -14,6 +14,7 @@
 #include "SoundIds.h"
 #include "PLC.h"
 #include "SplitScreen.h"
+#include "Backend/Voice.h"
 extern bool hud_player_two; // (Object/HUD.c)
 
 #include "Resource/S2Menu/MenuBox.h"
@@ -33,16 +34,18 @@ static int sound_test = 0; // ($00-$FF: the sound id itself, as the number shows
 #define BOX_W 22
 #define BOX_H 8
 #define BOX_COL 9
-#define BOX_COUNT 3
+#define BOX_COUNT 4
 #define FONT_TILE 0x10
 #define BOX_TILE 0x70
 #define WORD_YELLOW 0x6000
 
-static const char *const box_title[BOX_COUNT] = { "* PLAYER SELECT *", "* VS MODE ITEMS *", "*  SOUND TEST   *" };
+static const char *const box_title[BOX_COUNT] = { "* PLAYER SELECT *", "* VS MODE ITEMS *", "*  SOUND TEST   *", "* VOICE CHAT    *" };
+static const char *const voice_text[3] = { "OFF            ", "PUSH TO TALK   ", "OPEN MIC       " };
 static const char *const player_text[3] = { "SONIC AND TAILS", "SONIC ALONE    ", "TAILS ALONE    " };
 static const char *const items_text[2] = { "ALL KINDS ITEMS", "TELEPORT ONLY  " };
-static const int box_row[BOX_COUNT] = { 3, 11, 19 };
-static const int box_choices[BOX_COUNT] = { 3, 2, 0x100 };
+static const int box_row[BOX_COUNT] = { 3, 11, 19, 27 }; // (the fourth is below the screen: the screen scrolls down to it)
+static const int box_choices[BOX_COUNT] = { 3, 2, 0x100, 3 };
+static int scroll_px;
 
 static uint16_t box_selected[BOX_W * BOX_H], box_plain[BOX_W * BOX_H];
 
@@ -65,8 +68,18 @@ static size_t Cell(int row, int col) {
     return (size_t)PLANE_WIDEADD + PLANE_TALLADD + (size_t)row * PLANE_ROW_BYTES + (size_t)col * 2;
 }
 
+// A cell of the plane, going round past its last row (the 32-row plane is the screen's height: the fourth box's bottom rows are the first rows again). They are drawn only once the screen has scrolled past the rows
+// they are on (otherwise they would show at the top); -1 is a cell that is not to be drawn
+static long WrappedCell(int row, int col) {
+    const int total = row + (int)(PLANE_TALLADD / PLANE_ROW_BYTES);
+    if (total < PLANE_HEIGHT)
+        return (long)Cell(row, col);
+    const int wrapped = total - PLANE_HEIGHT;
+    return scroll_px >= (wrapped + 1) * 8 ? (long)((size_t)PLANE_WIDEADD + (size_t)wrapped * PLANE_ROW_BYTES + (size_t)col * 2) : -1;
+}
+
 static int Value(int box) {
-    return box == 0 ? options_player : box == 1 ? options_vs_items : sound_test;
+    return box == 0 ? options_player : box == 1 ? options_vs_items : box == 2 ? sound_test : (int)Voice_GetMode();
 }
 
 static void DrawBox(int box, bool selected) {
@@ -78,6 +91,8 @@ static void DrawBox(int box, bool selected) {
         PutText(cells, 4 * BOX_W + 3, player_text[options_player], line);
     else if (box == 1)
         PutText(cells, 4 * BOX_W + 3, items_text[options_vs_items], line);
+    else if (box == 3)
+        PutText(cells, 4 * BOX_W + 3, voice_text[Voice_GetMode()], line);
     else {
         PutText(cells, 4 * BOX_W + 3, "      00       ", line);
         for (int n = 0; n < 2; n++) { // (the number in hex: the digits' tiles, then A-F after the colon, as the final's HexDump does)
@@ -86,8 +101,11 @@ static void DrawBox(int box, bool selected) {
         }
     }
     for (int y = 0; y < BOX_H; y++)
-        for (int x = 0; x < BOX_W; x++)
-            Plane_Put(&screen1p.plane_a, Cell(box_row[box] + y, BOX_COL + x), cells[y * BOX_W + x]);
+        for (int x = 0; x < BOX_W; x++) {
+            const long at = WrappedCell(box_row[box] + y, BOX_COL + x);
+            if (at >= 0)
+                Plane_Put(&screen1p.plane_a, (size_t)at, cells[y * BOX_W + x]);
+        }
 }
 
 static void DrawAll(int current) {
@@ -158,6 +176,8 @@ OptionsResult Options_Run(void) {
     LevelScroll_BackgroundReset();
 
     int current = 0;
+    scroll_px = 0;
+    vid_scrpos_y_dup = 0;
     DrawAll(current);
     PlayMusic(mus_Menu);
     PaletteFadeIn();
@@ -182,18 +202,27 @@ OptionsResult Options_Run(void) {
             options_player = (uint8_t)v;
         else if (current == 1)
             options_vs_items = (uint8_t)v;
-        else
+        else if (current == 2)
             sound_test = v;
+        else
+            Voice_SetMode((VoiceMode)v);
         if (current == 2 && (press & (JPAD_B | JPAD_C))) {
             PlaySoundTest();
             CheckCodes(sound_test);
         }
+        // the screen scrolls to the fourth box and back, 8 pixels a frame (the last row of the box, row 34, is the screen's bottom edge)
+        const int rows_hidden = box_row[BOX_COUNT - 1] + BOX_H + 1 - (SCREEN_HEIGHT / 8);
+        const int target = current == BOX_COUNT - 1 && rows_hidden > 0 ? rows_hidden * 8 : 0;
+        scroll_px += scroll_px < target ? (target - scroll_px < 8 ? target - scroll_px : 8) : scroll_px > target ? -(scroll_px - target < 8 ? scroll_px - target : 8) : 0;
+        vid_scrpos_y_dup = (int16_t)scroll_px;
         DrawAll(current);
         if (press & JPAD_START)
             break;
     }
     const bool coop = current == 0 && (jpad1_hold1 & JPAD_A);
     PaletteFadeOut();
+    vid_scrpos_y_dup = 0;
+    scroll_px = 0;
     if (coop)
         return Options_StartCoop;
     return current == 0 ? Options_Start1P : current == 1 ? Options_StartVersus : Options_Sega;
