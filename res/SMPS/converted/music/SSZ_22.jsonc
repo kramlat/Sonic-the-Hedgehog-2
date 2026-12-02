@@ -67,7 +67,7 @@
       "smpsHeaderPSG": [
         "SSZ_PSG1",
         "0xDC",
-        "0x0",
+        "0x8",
         "0x0",
         "0x0"
       ]
@@ -76,7 +76,7 @@
       "smpsHeaderPSG": [
         "SSZ_PSG2",
         "0xDC",
-        "0x0",
+        "0x8",
         "0x0",
         "0x0"
       ]
@@ -85,7 +85,7 @@
       "smpsHeaderPSG": [
         "SSZ_PSG3",
         "0xDC",
-        "0x0",
+        "0x8",
         "0x0",
         "0x0"
       ]
