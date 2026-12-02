@@ -458,6 +458,7 @@ static void RegisterZones(void) {
         return;
     done = true;
     ScrollEngine_SetZone(ZoneId_WZ, -1, &(ScrollZone){ .background_event = Deform_WZ });
+    ScrollEngine_SetZone(ZoneId_OWZ, -1, &(ScrollZone){ .background_event = Deform_WZ }); // (Ocean Wind scrolls as Wood does until it has a background of its own)
     ScrollEngine_SetZone(ZoneId_MTZ, -1, &(ScrollZone){ .background_event = Deform_WZ });
     ScrollEngine_SetZone(ZoneId_OOZ, -1, &(ScrollZone){ .background_event = Deform_OOZ });
     ScrollEngine_SetZone(ZoneId_MCZ, -1, &(ScrollZone){ .background_event = Deform_MCZ });
@@ -508,7 +509,7 @@ static ScrollBands band_view[2];
 static const BandLayer *LayerOfZone(void)
 {
 	switch (LEVEL_ZONE(level_id)) {
-	case ZoneId_WZ: case ZoneId_MTZ: case ZoneId_GCZ: case ZoneId_OOZ: case ZoneId_SSZ:
+	case ZoneId_WZ: case ZoneId_OWZ: case ZoneId_MTZ: case ZoneId_GCZ: case ZoneId_OOZ: case ZoneId_SSZ:
 		return &plain_layer;
 	case ZoneId_HTZ:
 		return &columns_layer;
@@ -607,6 +608,7 @@ void BgScrollSpeed(int16_t x, int16_t y) {
             bg_scrpos_x.v = 0;
             break;
 
+        case ZoneId_OWZ: /* Ocean Wind: Wood's until it has a background of its own */
         case ZoneId_WZ: /* Wood: a quarter of the height (and $400 down), an eighth of the width */
             bg_scrpos_y.f.u = (int16_t)((y >> 2) + 0x400);
             bg_scrpos_x.f.u = (int16_t)(x >> 3);

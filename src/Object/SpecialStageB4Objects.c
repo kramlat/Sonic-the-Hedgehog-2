@@ -648,6 +648,7 @@ static void EndVersusRound(void) { // loc_31B0C on, the versus branch: the round
     round_rings[round_count][0] = (uint16_t)sonic;
     round_rings[round_count][1] = (uint16_t)miles;
     w2.rings[0] = w2.rings[1] = 0;
+    memset(w2.digits, 0, sizeof(w2.digits)); // (the HUD's digits start again too: the spill takes its count from them, and a stale count took rings off a zero)
     round_count++;
     if (sonic == miles) { // (a draw: only its words; $46 frames on, the next round's words, or after the third round the stage is over, with no fade: the final's Obj5A_MostRingsWin and Obj5A_RingCheckTrigger)
         VersusSentence(0x10);
