@@ -1252,8 +1252,12 @@
       {
         "smpsJump": [
           {
+            "note": "Fs2",
+            "duration": "0x9"
+          },
+          {
             "note": "Rst",
-            "duration": "0xC"
+            "duration": "0x3"
           },
           {
             "note": "Fs2",
@@ -4882,14 +4886,15 @@
       },
       {
         "note": "Fs5",
+        "duration": "0x7F"
+      },
+      "smpsNoAttack",
+      {
+        "note": "Fs5",
         "duration": "0x2E"
       },
       {
         "smpsJump": [
-          {
-            "note": "Rst",
-            "duration": "0x7F"
-          },
           {
             "note": "Rst",
             "duration": "0x7F"
@@ -5544,6 +5549,10 @@
           {
             "note": "Rst",
             "duration": "0x5A"
+          },
+          {
+            "note": "Rst",
+            "duration": "0x7F"
           }
         ]
       }
@@ -6095,7 +6104,7 @@
       {
         "smpsJump": [
           {
-            "note": "Rst",
+            "note": "Cs6",
             "duration": "0x17"
           },
           {
@@ -6558,7 +6567,7 @@
       {
         "smpsJump": [
           {
-            "note": "Rst",
+            "note": "Fs6",
             "duration": "0x19"
           },
           {
