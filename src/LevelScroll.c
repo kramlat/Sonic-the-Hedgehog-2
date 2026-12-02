@@ -15,6 +15,7 @@
 #include "Game.h"
 
 #include "Object/Sonic.h"
+#include "Object/Tails.h"
 
 //Level scroll state
 uint8_t nobgscroll, bgscrollvert;
@@ -705,10 +706,18 @@ static void MoveBehindMid(int16_t push_amount) {
 	SetScreenPosition(target_x);
 }
 
+extern bool hud_player_two; // (Object/HUD.c)
+extern uint8_t true_two_player; // (Game.h)
+// The character the one view follows: the player's, or on the guest's machine of an online versus (player 2) Tails
+static Sst *CameraTarget(void) {
+	return (true_two_player && hud_player_two && !SplitScreen_Active()) ? TAILS_OBJ : player;
+}
+
 void MoveScreenHoriz(void) {
+	const Sst *cam_target = CameraTarget();
 	const int16_t follow = SplitScreen_FollowX(); // (144, or the middle of a half-width view)
 	int16_t distance_to_player;
-	if (cam_x_delay) {
+	if (cam_x_delay && cam_target == player) {
 		// Lagging camera after a Spin Dash release: use Sonic's position
 		// from a few frames ago (tracked in track_sonic/track_pos, the
 		// same buffer ShieldInvincibility uses to trail behind Sonic)
@@ -721,7 +730,7 @@ void MoveScreenHoriz(void) {
 		int16_t tracked_x = track_sonic[index >> 2][0];
 		distance_to_player = (int16_t)(tracked_x & 0x3FFF) - scrpos_x.f.u;
 	} else {
-		distance_to_player = player->x_pos.f.u - scrpos_x.f.u;
+		distance_to_player = cam_target->x_pos.f.u - scrpos_x.f.u;
 	}
 #if SCP_FIX_BUGS
 	int16_t push_left = distance_to_player - follow;
@@ -759,7 +768,7 @@ static void LimitScrollTop(dword_s *scroll) {
 		if (scroll->f.u <= -0x100) 	{
 			// Perform vertical wrapping
 			scroll->f.u &= level_screen_y_wrap; // (the drum's height: the layout's height words, 16 rows unless the level says more)
-			player->y_pos.f.u &= level_screen_y_wrap;
+			CameraTarget()->y_pos.f.u &= level_screen_y_wrap;
 			scrpos_y.f.u &= level_screen_y_wrap;
 			bg_scrpos_y.f.u &= level_screen_y_wrap >> 1;
 		} else
@@ -772,7 +781,7 @@ static void LimitScrollBottom(dword_s *scroll) {
 		if ((scroll->f.u - (level_screen_y_wrap + 1)) >= 0) {
 			// Perform vertical wrapping
 			scroll->f.u -= level_screen_y_wrap + 1;
-			player->y_pos.f.u &= level_screen_y_wrap;
+			CameraTarget()->y_pos.f.u &= level_screen_y_wrap;
 			scrpos_y.f.u -= level_screen_y_wrap + 1;
 			bg_scrpos_y.f.u &= level_screen_y_wrap >> 1;
 		} else
@@ -787,8 +796,9 @@ static bool LevelWrapsVertically(void) {
 }
 
 void ScrollVertical(void) {
+	Sst *cam_target = CameraTarget();
 	dword_s scroll;
-	int16_t y = player->y_pos.f.u - scrpos_y.f.u;
+	int16_t y = cam_target->y_pos.f.u - scrpos_y.f.u;
 	uint16_t speed = 0;
 	bool force_snap = false;
 
@@ -796,10 +806,10 @@ void ScrollVertical(void) {
 	if (LevelWrapsVertically())
 		y &= level_screen_y_wrap;
 
-	if (((player->status & SST_PSTATUS_IN_BALL) != 0))
+	if (((cam_target->status & SST_PSTATUS_IN_BALL) != 0))
 		y -= 5;
 
-	if (((player->status & SST_PSTATUS_IN_AIR) != 0)) {
+	if (((cam_target->status & SST_PSTATUS_IN_AIR) != 0)) {
 		y += 32 - look_shift;
 		if (y < 0 || (y - 64) >= 0)
 			speed = 0x1000;
@@ -814,7 +824,7 @@ void ScrollVertical(void) {
 		y -= look_shift;
 		if (y != 0) {
 			if (look_shift == (96 + SCREEN_TALLADD2)) {
-				uint16_t inertia_abs = (player->ground_vel < 0) ? -player->ground_vel : player->ground_vel;
+				uint16_t inertia_abs = (cam_target->ground_vel < 0) ? -cam_target->ground_vel : cam_target->ground_vel;
 				speed = (inertia_abs < 0x800) ? 0x600 : 0x1000;
 			}
 			else {

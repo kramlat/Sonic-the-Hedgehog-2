@@ -458,7 +458,7 @@ bool VersusMenu_Run(void) {
         NetPlay *net = NetPlay_Create();
         WaitResult wait;
         if (choice == Session_Host) {
-            if (!NetPlay_Host(net, GAME_NAME, NULL, 0, NULL, 4)) {
+            if (!NetPlay_Host(net, GAME_NAME, NULL, 0, NULL, 2)) {
                 NetPlay_Destroy(net);
                 ErrorScreen(false);
                 continue;
