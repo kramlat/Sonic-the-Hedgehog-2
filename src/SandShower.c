@@ -19,6 +19,7 @@
 #define SAND_DEPTH 0x30
 #define SAND_SINK_SPEED 0x40 // (a quarter of a pixel a frame: $30 pixels take about 3 seconds)
 #define SAND_JUMP_SPEED 0x410 // (5/8 of a jump's $680)
+#define FALL_JUMP_SPEED 0x4E0 // (3/4 of it: a fall of sand flows past him and holds him less than sand that sinks him or pulls him aside)
 
 #define FLOW_SPEED 0x180 // (a pixel and a half a frame, the way a sand fall carries a character)
 #define HOLD_SPEED 0x200 // (two pixels a frame, the way sand that holds carries him)
@@ -141,10 +142,10 @@ static void SandCharacter(Sst *chr, uint8_t pressed, bool sonic) {
             chr->x_vel = 0; // (the sand that held him lets go of him at once)
         const int16_t target = y_flip ? -FLOW_SPEED : FLOW_SPEED;
         chr->y_vel = (int16_t)(chr->y_vel + ((target - chr->y_vel) >> 3));
-        chr->x_vel = (int16_t)(chr->x_vel - (chr->x_vel >> 4));
+        chr->x_vel = (int16_t)(chr->x_vel - (chr->x_vel >> 6)); // (a quarter of the drag of quicksand's: falling sand gives less resistance than quicksand and sand that pulls aside)
         if (jump) { // at the end of the fall (nothing of it ahead of him) the jump is a high one
             const int16_t probe = y_flip ? (int16_t)(chr->y_pos.f.u - chr->y_radius - 2) : (int16_t)(feet + 2);
-            SandJump(chr, sonic, IsFall(SandWord(chr->x_pos.f.u, probe) & META_TILE) ? (int16_t)-SAND_JUMP_SPEED : (int16_t)-JUMP_SPEED);
+            SandJump(chr, sonic, IsFall(SandWord(chr->x_pos.f.u, probe) & META_TILE) ? (int16_t)-FALL_JUMP_SPEED : (int16_t)-JUMP_SPEED);
         }
     } else { // sand that holds: he sticks to it and is carried sideways, until he jumps out of it: down, or up if the block is flipped in Y
         if (leaving_hold[who])
