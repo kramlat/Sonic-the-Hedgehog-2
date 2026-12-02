@@ -31,6 +31,7 @@
 #include "Resource/S2Art/NGHZWaterfall3.h"
 #include "Resource/S2Art/CPZAnimBack.h"
 #include "Resource/S2Art/SSZCactusTop.h"
+#include "Resource/S2Art/SSZQuicksand.h"
 
 #include "Resource/Art/CNZSymbols.h"
 
@@ -118,8 +119,10 @@ static const AnimScript AnimCue_ARZ[] = {
 
 // Sand Shower (the staged ani.asm: zoneanimdecl 6, ArtUnc_SSZcactustop, tile $2E8, 5 frames of 5 tiles): the cactus tops, which sway through three drawings and back: 0, 5, 10, 5, 0
 static const uint8_t SSZ1_Frames[] = { 0, 5, 10, 5, 0 };
+static const uint8_t SSZ2_Frames[] = { 0, 45, 90, 135, 180, 225, 270, 315 };
 static const AnimScript AnimCue_SSZ[] = {
     { S2Art_SSZCactusTop, 0x2E8 * 0x20, 5, 5, 6, SSZ1_Frames },
+    { S2Art_SSZQuicksand, 0x155 * 0x20, 8, 45, 5, SSZ2_Frames }, // (the quicksand's 45 tiles: its highlights roll sideways in waves, every row on its own phase; tools/make_ssz_quicksand.pl makes the 8 frames)
 };
 
 static struct {

@@ -199,6 +199,7 @@ resources:
   - "S2Art/NGHZWaterfall2"
   - "S2Art/NGHZWaterfall3"
   - "S2Art/SSZCactusTop"
+  - "S2Art/SSZQuicksand"
   - "S2Art/CPZAnimBack"
   # The primary and secondary groups of Emerald Hill and Hill Top (LevelLoadBlock.h; ParadoxEngine/tools/kossplit): the first $1FC tiles and $130 blocks are the same in both, each has its own after them
   - "S2Art/EHZPrimary"
@@ -371,6 +372,7 @@ resources:
   - "S2Objects/GCZ2"
   - "S2Rings/GCZ2"
   - "S2Art/SSZCactusTop"
+  - "S2Art/SSZQuicksand"
   - "S2Art/SSZ"
   - "S2Map16/SSZ"
   - "S2Map128/SSZ"
