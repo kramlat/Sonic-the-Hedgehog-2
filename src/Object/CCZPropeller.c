@@ -9,6 +9,7 @@
 #include "Level.h"
 #include "Backend/VDP.h"
 #include "Object/CharControl.h"
+#include "Object/Sonic.h"
 #include "Object/Tails.h"
 #include "Object/CCZPropellerArt.h"
 #include "SoundIds.h"
@@ -86,9 +87,18 @@ static void Propeller_Blow(Sst *self, Sst *chr, bool horizontal, int dir, int st
     const int along = (horizontal ? dx : dy) * dir;
     if (across < -BLADE_HALF_WIDTH || across > BLADE_HALF_WIDTH || along < 8 || along > reach)
         return;
-    const int speed = (0x400 + strength * 0x140) * (reach - along) / reach + 0x80; // the air thins out with the distance from the blades
-    const int step = 0x90 + strength * 0x20; // (a powerful blower: it beats gravity, which takes $38 a frame, even at its gentlest)
+    const int speed = (0x800 + strength * 0x280) * (reach - along) / reach + 0x100; // the air thins out with the distance from the blades
+    const int step = 0x120 + strength * 0x40; // (a powerful blower: it beats gravity, which takes $38 a frame, many times over, even at its gentlest)
     const bool in_air = (chr->status & SST_PSTATUS_IN_AIR) != 0;
+    if (!horizontal || in_air) { // the pose WFZ's propellers put a character in: arms out, floating, turning
+        Scratch_Sonic *sc = (Scratch_Sonic *)chr->own.u8;
+        if (sc->flip_angle == 0) {
+            sc->flip_angle = 1;
+            chr->anim = 0x0F; // SonAnimId_Float2
+            sc->flips_remaining = 0x7F;
+            sc->flip_speed = 8;
+        }
+    }
     if (!horizontal) {
         if (!in_air) { // (it lifts a character off the ground at any strength)
             chr->status |= SST_PSTATUS_IN_AIR;
