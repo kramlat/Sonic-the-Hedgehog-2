@@ -162,13 +162,13 @@ static void SandCharacter(Sst *chr, uint8_t pressed, bool sonic) {
         if (before == KindHold)
             chr->x_vel = 0; // (the sand that held him lets go of him at once)
         const int16_t target = y_flip ? -FLOW_SPEED : FLOW_SPEED;
-        chr->y_vel = (int16_t)(chr->y_vel + ((target - chr->y_vel) >> 3));
+        chr->y_vel = (int16_t)(chr->y_vel + ((target - chr->y_vel) >> 4)); // (half the pull toward the flow's speed that it had: falling and rising sand give less resistance up and down than quicksand does)
         if (jumping_out[who] && chr->y_vel < 0 && !IsFall(SandWord(chr->x_pos.f.u, (int16_t)(chr->y_pos.f.u - chr->y_radius - 2)) & META_TILE)) {
             jumping_out[who] = false; // (the top of the fall: the extra boost that takes him out of it)
             if (chr->y_vel > -TOP_BOOST)
                 chr->y_vel = -TOP_BOOST;
         }
-        chr->x_vel = (int16_t)(chr->x_vel - (chr->x_vel >> 6)); // (a quarter of the drag of quicksand's: falling sand gives less resistance than quicksand and sand that pulls aside)
+        chr->x_vel = (int16_t)(chr->x_vel - (chr->x_vel >> 4));
         if (jump) { // at the end of the fall (nothing of it ahead of him) the jump is a high one
             const int16_t probe = y_flip ? (int16_t)(chr->y_pos.f.u - chr->y_radius - 2) : (int16_t)(feet + 2);
             SandJump(chr, sonic, IsFall(SandWord(chr->x_pos.f.u, probe) & META_TILE) ? (int16_t)-FALL_JUMP_SPEED : (int16_t)-JUMP_SPEED);
