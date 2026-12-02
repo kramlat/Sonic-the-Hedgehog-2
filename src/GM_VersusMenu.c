@@ -13,6 +13,9 @@
 #include "Backend/VDP.h"
 #include "Backend/NetPlay.h"
 #include "VersusFlow.h"
+#include "VersusNet.h"
+#include "MathUtil.h"
+#include <time.h>
 #include "MenuBackground.h"
 #include "MenuIcons.h"
 #include "SstLoad.h"
@@ -476,28 +479,35 @@ bool VersusMenu_Run(void) {
             hud_player_two = true;
             versus_guest = 1; // (the guest is the second player: his picture has Miles' counter)
         }
-        if (wait == Wait_Done && choice == Session_Host) {
-            // connected: the host picks the zone, the guest waits for it (the start message), then both load
-            if (ZoneMenu(NULL)) {
-                const uint8_t data[2] = { (uint8_t)(level_id >> 8), (uint8_t)level_id };
+        bool adopted = false;
+        if (wait == Wait_Done) {
+            // connected: the host starts the match (the random seed goes with it, so both games draw the same numbers), and from then on the two games are in lockstep: both players move the zone cursor
+            if (choice == Session_Host) {
+                random_seed.v = ((uint32_t)time(NULL) * 2654435761u) | 1u;
+                const uint8_t data[4] = { (uint8_t)(random_seed.v >> 24), (uint8_t)(random_seed.v >> 16), (uint8_t)(random_seed.v >> 8), (uint8_t)random_seed.v };
                 NetPlay_StartMatch(net, data, sizeof(data));
                 wait = WaitFor(net, NETPLAY_RUNNING, 60, S2Menu_TwoPLoading, NULL);
-                result = true;
-            }
-        } else if (wait == Wait_Done) {
-            wait = WaitFor(net, NETPLAY_RUNNING, CONNECT_FRAMES * 6, S2Menu_TwoPLoading, NULL);
-            if (wait == Wait_Done) {
+            } else {
+                wait = WaitFor(net, NETPLAY_RUNNING, CONNECT_FRAMES * 6, S2Menu_TwoPLoading, NULL);
                 size_t size = 0;
                 const uint8_t *data = NetPlay_StartData(net, &size);
-                if (size >= 2)
-                    level_id = (uint16_t)((data[0] << 8) | data[1]);
-                result = true;
+                if (wait == Wait_Done && size >= 4)
+                    random_seed.v = ((uint32_t)data[0] << 24) | ((uint32_t)data[1] << 16) | ((uint32_t)data[2] << 8) | data[3];
+            }
+            if (wait == Wait_Done) {
+                VersusNet_Adopt(net); // (the session lives on until the match ends: it is not destroyed here)
+                adopted = true;
+                result = ZoneMenu(NULL); // (the zone chosen is in both games: the same pads, the same cursor)
             }
         }
-        NetPlay_Stop(net); // (not connected to the game loop yet: the match is played here)
-        NetPlay_Destroy(net);
-        if (result && wait == Wait_Done)
-            break;
+        if (adopted) {
+            if (result)
+                break;
+            VersusNet_Release(); // (B on the zone menu: both go back to the session menu)
+        } else {
+            NetPlay_Stop(net);
+            NetPlay_Destroy(net);
+        }
         result = false;
         if (wait == Wait_Refused || wait == Wait_TimedOut)
             ErrorScreen(wait == Wait_Refused);

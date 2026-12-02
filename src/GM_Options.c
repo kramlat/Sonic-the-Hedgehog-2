@@ -131,8 +131,7 @@ static void CheckCodes(int id) {
 }
 
 uint8_t Options_PlayerChoice(void) {
-    if (versus_guest && true_two_player && !two_player_mode)
-        return 2; // (the guest of an online game is player 2: Tails)
+    // (the guest of an online game is player 2, Tails: both characters are on the field, as for the host, and his picture follows Tails (hud_player_two); he is not "Tails alone")
     if (true_two_player || two_player_mode || demo != 0)
         return 0;
     return options_player;

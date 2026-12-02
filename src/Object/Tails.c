@@ -816,7 +816,8 @@ static void Tails_Control(Sst *self) {
         jpad2_press = jpad1_press2;
         return;
     }
-    if (true_two_player)
+    if (true_two_player) // (a second human has him: no computer plays him, whatever the pad is doing)
+        return;
     if (jpad2_hold & 0x7F)
         control_counter = 0x258;
     switch (cpu_state) {

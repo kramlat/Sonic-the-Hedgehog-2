@@ -1,4 +1,5 @@
 #include "VersusMatch.h"
+#include "VersusNet.h"
 extern uint8_t true_two_player; // (Game.h: the versus play)
 
 #include <string.h>
@@ -83,6 +84,7 @@ static void ShowPage(VsPage page, const VsPlayerStats *p1, const VsPlayerStats *
 }
 
 static void EndMatch(void) {
+    VersusNet_Release(); // (an online match's session ends with it)
     in_match = false;
     ss4_versus = false;
     vs_stats_active = false;

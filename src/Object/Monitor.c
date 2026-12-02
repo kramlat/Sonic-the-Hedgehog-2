@@ -104,8 +104,8 @@ void Obj_Monitor(Sst *self) {
         // Set collision type and animation
         self->collision_flags = 0x46;
         self->anim = self->subtype; // subtype
-        if (true_two_player && options_vs_items)
-            self->anim = 9; // (the versus play: every monitor shows the teleport icon and gives a random item)
+        if (true_two_player)
+            self->anim = options_vs_items ? 9 : 8; // (the versus play, split screen or not: every monitor hides its item behind the "?" (the teleport icon when only that one is played) and gives a random one)
         // Fallthrough
     case 2: // Solid
         Mon_TailsSolid(self);
