@@ -545,8 +545,16 @@ void DynamicLevelEvents(void) {
             OOZBoss_Events(); // (the pre-beta's: Oil Ocean's boss at the end of act 2; act 1 has none)
         break;
     case ZoneId_MCZ:
-        if (LEVEL_ACT(level_id) == 1)
+        if (LEVEL_ACT(level_id) == 1) {
             DHZBoss_Events(); // (the alpha's: Dust Hill's boss at the end of act 2; act 1 has none)
+            // The secret way into Hidden Palace: the pit of act 2 whose spikes were taken out (they were at $1540, $7F0) drops into it, as Sonic 1's Labyrinth act 4 (Scrap Brain act 3) is entered from Scrap Brain
+            // act 2: no lamp post, the level restarts as the other. Not in the versus play, which has its own order
+            if (!true_two_player && player->x_pos.f.u >= 0x14C0 && player->x_pos.f.u < 0x15C0 && player->y_pos.f.u >= 0x7C0) {
+                last_lamp = 0;
+                restart = true;
+                level_id = LEVEL_ID(ZoneId_HPZ, 0);
+            }
+        }
         break;
     case ZoneId_HTZ:
         HTZQuake_Events(); // (the prototype's: Hill Top's earthquake; Nick Arcade's boss arenas are not in it)
