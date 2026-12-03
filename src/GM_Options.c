@@ -176,6 +176,7 @@ OptionsResult Options_Run(void) {
     LevelScroll_BackgroundReset();
 
     int current = 0;
+    title_scroll_free = true;
     scroll_px = 0;
     vid_scrpos_y_dup = 0;
     DrawAll(current);
@@ -219,6 +220,7 @@ OptionsResult Options_Run(void) {
         if (press & JPAD_START)
             break;
     }
+    title_scroll_free = false;
     const bool coop = current == 0 && (jpad1_hold1 & JPAD_A);
     PaletteFadeOut();
     vid_scrpos_y_dup = 0;

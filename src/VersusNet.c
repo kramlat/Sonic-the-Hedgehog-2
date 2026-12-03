@@ -1,6 +1,7 @@
 #define _POSIX_C_SOURCE 200809L
 #include "VersusNet.h"
 #include <time.h>
+#include <stdio.h>
 #include <stddef.h>
 #include "Game.h"
 #include "Backend/Joypad.h"
@@ -38,12 +39,14 @@ static bool Hook(uint8_t *pad1, uint8_t *pad2) {
     for (long waited = 0;; waited++) {
         NetPlay_Poll(session);
         if (NetPlay_Status(session) != NETPLAY_RUNNING) {
+            fprintf(stderr, "versus session ended: %s\n", NetPlay_Reason(session));
             VersusNet_Release(); // (closed: the other side left, or the games went apart)
             return false;
         }
         if (NetPlay_Frame(session, local, pad1, pad2))
             return true;
         if (waited >= STALL_LIMIT_MS) {
+            fprintf(stderr, "versus session ended: no input from the other side for %d ms\n", STALL_LIMIT_MS);
             VersusNet_Release();
             return false;
         }
