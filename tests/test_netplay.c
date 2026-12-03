@@ -143,6 +143,49 @@ static void Netplay_TheTwoSidesRunInLockstep(void) {
     NetPlay_Destroy(guest);
 }
 
+// A connection lost in the middle of a match is made again (the guest reaches the host, which takes it back) and the match goes on where it was: no frame is skipped and no pad is wrong, whichever
+// side lost it
+static void Netplay_ALostConnectionIsMadeAgainAndTheMatchGoesOn(void) {
+    for (int dropper = 0; dropper < 2; dropper++) {
+        NetPlay *host = NetPlay_Create(), *guest = NetPlay_Create();
+        Connect(host, guest, NULL);
+        CHECK(PumpUntil(host, guest, NETPLAY_READY, NETPLAY_READY));
+        CHECK(NetPlay_StartMatch(host, NULL, 0));
+        CHECK(PumpUntil(host, guest, NETPLAY_RUNNING, NETPLAY_RUNNING));
+        const int frames = 300, delay = 3;
+        int host_f = 0, guest_f = 0, bad = 0;
+        bool dropped = false, saw_reconnecting = false;
+        for (int spin = 0; spin < 200000 && (host_f < frames || guest_f < frames); spin++) {
+            NetPlay_Poll(host);
+            NetPlay_Poll(guest);
+            if (!dropped && host_f >= 100) {
+                NetPlay_DropConnection(dropper == 0 ? host : guest);
+                dropped = true;
+            }
+            saw_reconnecting |= NetPlay_Status(host) == NETPLAY_RECONNECTING || NetPlay_Status(guest) == NETPLAY_RECONNECTING;
+            CHECK(NetPlay_Status(host) != NETPLAY_CLOSED && NetPlay_Status(guest) != NETPLAY_CLOSED);
+            if (NetPlay_Status(host) == NETPLAY_CLOSED || NetPlay_Status(guest) == NETPLAY_CLOSED)
+                break;
+            uint8_t p1, p2;
+            if (host_f < frames && NetPlay_Frame(host, (uint8_t)(host_f * 7 + 1), &p1, &p2)) {
+                bad += host_f >= delay && (p1 != (uint8_t)((host_f - delay) * 7 + 1) || p2 != (uint8_t)((host_f - delay) * 5 + 2));
+                host_f++;
+            }
+            if (guest_f < frames && NetPlay_Frame(guest, (uint8_t)(guest_f * 5 + 2), &p1, &p2)) {
+                bad += guest_f >= delay && (p1 != (uint8_t)((guest_f - delay) * 7 + 1) || p2 != (uint8_t)((guest_f - delay) * 5 + 2));
+                guest_f++;
+            }
+            SleepUs(100);
+        }
+        CHECK(saw_reconnecting);
+        CHECK_EQ(host_f, frames);
+        CHECK_EQ(guest_f, frames);
+        CHECK_EQ(bad, 0);
+        NetPlay_Destroy(host);
+        NetPlay_Destroy(guest);
+    }
+}
+
 // Every 60th frame the games' hashes are compared: the same ones go on, a different one ends the match as a desync
 static void Netplay_ADifferenceInTheGamesEndsTheMatch(void) {
     for (int different = 0; different < 2; different++) {
@@ -255,6 +298,7 @@ void RegisterNetplayTests(void) {
     RUN_TEST(Netplay_ASecondGuestAndAnotherGameAreRefused);
     RUN_TEST(Netplay_TheTwoSidesRunInLockstep);
     RUN_TEST(Netplay_ADifferenceInTheGamesEndsTheMatch);
+    RUN_TEST(Netplay_ALostConnectionIsMadeAgainAndTheMatchGoesOn);
     RUN_TEST(Netplay_StoppingTellsTheOtherSide);
     RUN_TEST(Netplay_VoicePacketsCrossBothWays);
     RUN_TEST(Netplay_TheGuestFindsTheHostByTheCode);

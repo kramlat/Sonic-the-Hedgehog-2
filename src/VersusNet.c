@@ -6,14 +6,20 @@
 #include "Game.h"
 #include "Backend/Joypad.h"
 #include "Backend/Voice.h"
+#include "Backend/VDP.h"
+#include "Backend/MegaDrive.h"
+#include <stdlib.h>
 #include "MathUtil.h"
 #include "ObjectSst.h"
 #include "Object.h"
 #include "Object/Tails.h"
 
-#define STALL_LIMIT_MS 8000 // (the other side's input has not come for this long: the session is dropped and the game goes on alone)
+#define BANNER_AFTER_MS 500 // (a wait longer than this says so over the frozen picture)
+
+int Input_HandleEvents(void); // (Backend/SDL2/Input.c)
 
 static NetPlay *session;
+static bool bannered;
 
 static void SleepMs(long ms) {
     struct timespec ts = { 0, ms * 1000000L };
@@ -36,19 +42,29 @@ static bool Hook(uint8_t *pad1, uint8_t *pad2) {
     const uint8_t local = Joypad_GetState1();
     if (gamemode == GameMode_Level && NetPlay_HashDue(session))
         NetPlay_ReportHash(session, StateHash());
+    // Until the frame's pads are both there, the game stays where it is (both pictures frozen): a lost connection is made again and the match goes on where it was (NetPlay gives up after a minute)
     for (long waited = 0;; waited++) {
         NetPlay_Poll(session);
-        if (NetPlay_Status(session) != NETPLAY_RUNNING) {
+        const NetPlayStatus status = NetPlay_Status(session);
+        if (status == NETPLAY_CLOSED || (status != NETPLAY_RUNNING && status != NETPLAY_RECONNECTING)) {
             fprintf(stderr, "versus session ended: %s\n", NetPlay_Reason(session));
-            VersusNet_Release(); // (closed: the other side left, or the games went apart)
+            VersusNet_Release(); // (closed: the other side left for good, or the games went apart)
             return false;
         }
-        if (NetPlay_Frame(session, local, pad1, pad2))
+        if (status == NETPLAY_RUNNING && NetPlay_Frame(session, local, pad1, pad2)) {
+            if (bannered) {
+                Render_SetBanner(NULL);
+                bannered = false;
+            }
             return true;
-        if (waited >= STALL_LIMIT_MS) {
-            fprintf(stderr, "versus session ended: no input from the other side for %d ms\n", STALL_LIMIT_MS);
-            VersusNet_Release();
-            return false;
+        }
+        if (status == NETPLAY_RECONNECTING || waited >= BANNER_AFTER_MS) {
+            Render_SetBanner(status == NETPLAY_RECONNECTING ? "PLEASE WAIT\n\nthe connection dropped: reconnecting" : "PLEASE WAIT\n\nwaiting for the other player");
+            bannered = true;
+        }
+        if (waited % 16 == 15 && Input_HandleEvents()) { // (the window is still answered: closing it quits)
+            MegaDrive_Quit();
+            exit(0);
         }
         SleepMs(1);
     }
@@ -63,6 +79,10 @@ void VersusNet_Adopt(NetPlay *net) {
 
 void VersusNet_Release(void) {
     joypad_net_hook = NULL;
+    if (bannered) {
+        Render_SetBanner(NULL);
+        bannered = false;
+    }
     Voice_Detach();
     if (session != NULL) {
         NetPlay_Stop(session);
