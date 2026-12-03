@@ -645,7 +645,7 @@ void ObjPosLoad(void) {
         // (the slots were cleared as the level began, GM_Level: the objects made since, the title card above all, stay)
         SstLoadCamera sst_camera = SstCamera();
         SstLoad_Init(&sst_object_index, Editor_ObjectLayout(LEVEL_ZONE(level_id), LEVEL_ACT(level_id), level_obj[LEVEL_ZONE(level_id)][LEVEL_ACT(level_id)]), false, &sst_camera);
-        if (camera_split) {
+        if (SplitScreen_TwoCameras()) {
             SstLoadCamera sst_camera2 = SstCamera2();
             SstLoad_UpdateSecond(&sst_camera2);
         }
@@ -653,7 +653,7 @@ void ObjPosLoad(void) {
     } else {
         SstLoadCamera sst_camera = SstCamera();
         SstLoad_Update(&sst_camera);
-        if (camera_split) {
+        if (SplitScreen_TwoCameras()) {
             SstLoadCamera sst_camera2 = SstCamera2();
             SstLoad_UpdateSecond(&sst_camera2);
         } else {
@@ -729,7 +729,7 @@ void Level_MakeWaterSurfaces(void) {
         if (surface != NULL)
             surface->subtype = subtype;
     }
-    if (camera_split) { // the second view has its own three, along its own camera
+    if (SplitScreen_TwoCameras()) { // the second view has its own three, along its own camera
         for (uint8_t i = 0; i < 3; i++) {
             Sst *surface = Sst_Spawn(0x04, 0, 0);
             if (surface != NULL)

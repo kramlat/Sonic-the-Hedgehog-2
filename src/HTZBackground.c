@@ -7,6 +7,7 @@
 #include "Level.h"
 #include "Camera.h"
 #include "LevelScroll.h"
+#include "SplitScreen.h"
 #include "ScrollEngine.h"
 #include "Video.h"
 
@@ -131,7 +132,7 @@ static void AnimateView(int view, int16_t camera_x) {
 void HTZBackground_Animate(void) {
     LoadLevelArt();
     AnimateView(0, (int16_t)scrpos_x.f.u);
-    if (camera_split && p2_bank != NULL)
+    if (SplitScreen_TwoCameras() && p2_bank != NULL)
         AnimateView(1, (int16_t)scrpos_x_p2.f.u);
 }
 

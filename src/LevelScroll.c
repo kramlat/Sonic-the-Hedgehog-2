@@ -706,11 +706,9 @@ static void MoveBehindMid(int16_t push_amount) {
 	SetScreenPosition(target_x);
 }
 
-extern bool hud_player_two; // (Object/HUD.c)
-extern uint8_t true_two_player; // (Game.h)
-// The character the one view follows: the player's, or on the guest's machine of an online versus (player 2) Tails
+// The character the first camera follows: Sonic, on both machines of an online versus too (the game reads this camera: the objects it loads and sees must be the same in both games; the guest is shown the second camera, Tails', SplitScreen.c)
 static Sst *CameraTarget(void) {
-	return (true_two_player && hud_player_two && !SplitScreen_Active()) ? TAILS_OBJ : player;
+	return player;
 }
 
 void MoveScreenHoriz(void) {

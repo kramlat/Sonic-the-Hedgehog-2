@@ -187,8 +187,11 @@ static void HUD_WriteBonus(uint16_t value) {
 
 static bool lives_after_plc; // (the counter's art loads after the base is written and has blank digit tiles: the digits are written again when the queue is empty)
 
+static bool guest_synced; // (the online guest's HUD numbers are written again)
+
 void HUD_Base(void) {
     lives_after_plc = true;
+    guest_synced = false;
     second_synced = false; // (the second view's copy of the words is taken again)
     // Write lives and initial HUD cmd
     HUD_Lives();
@@ -284,11 +287,14 @@ void HUD_Update(void) {
     }
     was_object = is_object;
 
+    // The online guest's picture is Tails': its numbers are the second player's set (below); the game's own counting goes on as on the host's machine, only what is written differs
+    const bool guest = hud_player_two && !two_player_mode && vs_stats_active;
     if (!is_object) {
         // Update score
         if (score_count) {
             score_count = false;
-            HUD_WriteNumber(0xDC80, score, &hud_dec[0], 5);
+            if (!guest)
+                HUD_WriteNumber(0xDC80, score, &hud_dec[0], 5);
         }
 
         // Update rings
@@ -301,7 +307,8 @@ void HUD_Update(void) {
 
             // Update rings count
             ring_count = false;
-            HUD_WriteNumber(0xDF40, rings, &hud_dec[3], 2);
+            if (!guest)
+                HUD_WriteNumber(0xDF40, rings, &hud_dec[3], 2);
         }
 
         // Update time
@@ -321,8 +328,35 @@ void HUD_Update(void) {
                 VsStats_Tick(); // (the second player's clock)
 
             // Write time
-            HUD_WriteNumber2(0xDE40, level_time.min, &hud_dec[5], 0);
-            HUD_WriteNumber2(0xDEC0, level_time.sec, &hud_dec[4], 1);
+            if (!guest) {
+                HUD_WriteNumber2(0xDE40, level_time.min, &hud_dec[5], 0);
+                HUD_WriteNumber2(0xDEC0, level_time.sec, &hud_dec[4], 1);
+            }
+        }
+        if (guest) {
+            static uint32_t g_score;
+            static uint16_t g_rings;
+            static uint8_t g_min, g_sec;
+            uint32_t s;
+            uint16_t r;
+            uint8_t min, sec;
+            VsStats_SecondHud(&s, &r, &min, &sec);
+            if (!guest_synced || s != g_score)
+                HUD_WriteNumber(0xDC80, s, &hud_dec[0], 5);
+            if (!guest_synced || r != g_rings) {
+                if (r == 0)
+                    HUD_WriteCmd(0xDF40, hud_cmd_ringbase, 2);
+                HUD_WriteNumber(0xDF40, r, &hud_dec[3], 2);
+            }
+            if (!guest_synced || min != g_min)
+                HUD_WriteNumber2(0xDE40, min, &hud_dec[5], 0);
+            if (!guest_synced || sec != g_sec)
+                HUD_WriteNumber2(0xDEC0, sec, &hud_dec[4], 1);
+            g_score = s;
+            g_rings = r;
+            g_min = min;
+            g_sec = sec;
+            guest_synced = true;
         }
 
         // Update lives

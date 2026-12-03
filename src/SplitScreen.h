@@ -16,6 +16,8 @@ void SplitScreen_LoadLevel(void);
 
 // Is the level a split screen now?
 bool SplitScreen_Active(void);
+// Whether the game keeps a second camera after Tails: the split screen, and online versus, whose logic is the split screen's (the same on both machines) though each machine shows only one view
+bool SplitScreen_TwoCameras(void);
 // Whether a boss's trigger (the camera's x) has not been reached: by the first view, and in the cooperative game (the split screen with no versus) by either of the two, so the boss comes only when both views can trigger it.
 // If one view has been at the trigger for a minute and the other has not, the one behind is brought to the other (Tails flies in, or Sonic is put beside him)
 bool Boss_Behind(int x);

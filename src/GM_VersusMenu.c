@@ -540,6 +540,7 @@ bool VersusMenu_Run(void) {
 
 // Back to the zone menu in the middle of a match (after a zone's results, while some are left): the played zones have the red X, both players are on the screen, and Start takes the next one
 bool VersusMenu_PickZone(const VsFlow *f) {
+    VDP_ShowSecondView(false);
     chose_special_stage = false;
     EnterScreens();
     Sst_ResetAll(); // (the level's objects and sprites are gone, as the results pages have it)
@@ -728,6 +729,7 @@ static void Obj_VsBanner(Sst *self) {
 void VersusResults_Show(const VsFlow *f, VsPage page, const VsPlayerStats *p1, const VsPlayerStats *p2, const uint16_t ss1[3], const uint16_t ss2[3], int round) {
     static const uint8_t *const maps[5] = { S2Menu_VsActRes, S2Menu_VsLvlRes, S2Menu_VsGblRes, S2Menu_VsSSRes, S2Menu_VsAllSS };
     ClearScreen();
+    VDP_ShowSecondView(false); // (an online guest's level showed the second view: a menu page is the one view again; the next level sets it once more)
     VDP_ClearVRAM(); // (the map's blank cells are tile 0, and tile 0 is what the screen before left in it: the level's or the special stage's art showed through as vertical stripes)
     MenuBackground_LoadCommon();
     VDP_SeekVRAM(0x0C00);

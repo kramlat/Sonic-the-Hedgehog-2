@@ -24,10 +24,8 @@ extern bool hud_player_two; // (Object/HUD.c) the picture is the second player's
 
 // The views each player is in front of the other sprites in (Sst.front_in_view): in the split screen Sonic in the first and Miles in the second; online, with its one picture, the player of this machine
 uint8_t Player_FrontInView(bool miles) {
-    if (two_player_mode)
+    if (two_player_mode || true_two_player) // (online too: each machine shows one of the two views, the guest the second)
         return miles ? 2 : 1;
-    if (true_two_player)
-        return (miles == hud_player_two) ? 1 : 0;
     return 0;
 }
 
@@ -40,6 +38,13 @@ static bool side_by_side;  // the views are next to each other (a wide picture)
 static int16_t view_width; // how wide each view is
 static int16_t follow_x;   // where its camera keeps the player from the view's left edge
 static uint16_t left_limit_p2; // the second camera's left limit: the level's, until something locks it
+// Online versus (the true 2 player mode with no split screen): the game is the split screen's, with its two cameras (the objects are loaded, kept and seen against both, so both machines play the very same game),
+// but there is no split screen: each view is the whole picture and each machine shows one, the host the first (Sonic's), the guest the second (Tails')
+static bool online_views;
+
+bool SplitScreen_TwoCameras(void) {
+    return camera_split || online_views;
+}
 
 bool Boss_Behind(int x) {
     const int a = scrpos_x.f.u;
@@ -85,16 +90,55 @@ static void SplitOff(void) {
     hud_p2_bank = NULL;
     hud_lives_lower_left = false;
     camera_split = false;
+    online_views = false;
+    VDP_ShowSecondView(false);
     sprite_split_screen = SPRITE_SPLIT_NONE;
     VDP_SetSplitScreen(VDP_SPLIT_NONE);
     VDP_SetSplitWater(NULL, NULL, 0, 0);
     DrawTileRemap_Clear();
 }
 
+static void OnlineViews(void) {
+    side_by_side = false;
+    view_width = SCREEN_WIDTH;
+    follow_x = 144; // (each view is the whole picture: Sonic's camera rules)
+    online_views = true;
+    left_limit_p2 = limit_left1;
+    sprite_split_screen = SPRITE_SPLIT_STACKED; // (both sprite tables, each the whole picture; an object is on screen when it is in either view)
+    screen2p.palette = NULL;
+    VDP_SetSplitScreen(VDP_SPLIT_NONE);
+    VDP_ShowSecondView(hud_player_two);
+    scrpos_x_p2.f.u = (int16_t)(TAILS_OBJ->x_pos.f.u - follow_x);
+    if (scrpos_x_p2.f.u < (int16_t)limit_left1)
+        scrpos_x_p2.f.u = (int16_t)limit_left1;
+    if (scrpos_x_p2.f.u > (int16_t)limit_right2)
+        scrpos_x_p2.f.u = (int16_t)limit_right2;
+    scrpos_y_p2 = scrpos_y;
+    if (LEVEL_ZONE(level_id) == ZoneId_HTZ) {
+        VDP_SetReal(VDP_REAL_PLANES);
+        htz_p2_bank = TileBank_Create(0x20);
+        HTZBackground_SetSecondBank(htz_p2_bank);
+        DrawTileRemap_Set(&screen2p.plane_b, 0x500, 0x20, htz_p2_bank);
+    }
+    LevelPlane_Init(&fg_plane, &screen1p.plane_a, &scrpos_x, &scrpos_y, view_width);
+    LevelPlane_Init(&level_plane_p2, &screen2p.plane_a, &scrpos_x_p2, &scrpos_y_p2, view_width);
+    level_plane_p2.xblock = fg_plane.xblock;
+    level_plane_p2.yblock = fg_plane.yblock;
+    LevelPlane_DrawAll(&fg_plane, LEVEL_LAYOUT_PLANE_FG);
+    LevelPlane_DrawAll(&level_plane_p2, LEVEL_LAYOUT_PLANE_FG);
+    DrawChunks(bg_scrpos_x.f.u, bg_scrpos_y.f.u, LEVEL_LAYOUT_PLANE_BG, &screen2p.plane_b);
+    DeformLayersP2_Init();
+    screen2p.vsram.a = scrpos_y_p2.f.u;
+    screen2p.vsram.b = vid_bg_scrpos_y_dup;
+}
+
 void SplitScreen_LoadLevel(void) {
     SplitOff();
-    if (!two_player_mode)
+    if (!two_player_mode) {
+        if (true_two_player)
+            OnlineViews();
         return;
+    }
 
     side_by_side = (SCREEN_WIDTH * 5 >= SCREEN_HEIGHT * 8);
     view_width = side_by_side ? SCREEN_WIDTH / 2 : SCREEN_WIDTH;
@@ -166,7 +210,7 @@ void SplitScreen_SwapPlayers(void) {
     SWAP(uint8_t, t8, a->render_flags, b->render_flags);
     SWAP(uint8_t, t8, a->routine_secondary, b->routine_secondary);
 #undef SWAP
-    if (camera_split) {
+    if (SplitScreen_TwoCameras()) {
         const dword_s sx = scrpos_x, sy = scrpos_y;
         scrpos_x = scrpos_x_p2;
         scrpos_y = scrpos_y_p2;
@@ -190,7 +234,7 @@ void SplitScreen_ShowViews(void) {
 }
 
 void SplitScreen_LockCameras(int16_t x, int16_t half_width) {
-    if (!camera_split) {
+    if (!SplitScreen_TwoCameras()) {
         limit_left2 = limit_right2;
         return;
     }
@@ -204,13 +248,13 @@ void SplitScreen_LockCameras(int16_t x, int16_t half_width) {
 // The level's end, found by the cameras (SignpostArtLoad): a camera that has got to the sign's stretch (end_x) can no longer go back from it. Each view's left limit is its own, so the first camera getting there
 // holds the first view only. True when the end is newly reached by a camera and no other has been held there before (the sign's art is loaded then, once).
 bool SplitScreen_ReachEnd(int16_t end_x) {
-    const bool held = limit_left2 == (uint16_t)end_x || (camera_split && left_limit_p2 == (uint16_t)end_x);
+    const bool held = limit_left2 == (uint16_t)end_x || (SplitScreen_TwoCameras() && left_limit_p2 == (uint16_t)end_x);
     bool reached = false;
     if (scrpos_x.f.u >= end_x && limit_left2 != (uint16_t)end_x) {
         limit_left2 = (uint16_t)end_x;
         reached = true;
     }
-    if (camera_split && scrpos_x_p2.f.u >= end_x && left_limit_p2 != (uint16_t)end_x) {
+    if (SplitScreen_TwoCameras() && scrpos_x_p2.f.u >= end_x && left_limit_p2 != (uint16_t)end_x) {
         left_limit_p2 = (uint16_t)end_x;
         reached = true;
     }
@@ -275,7 +319,7 @@ static void MoveCameraP2(void) {
 }
 
 void SplitScreen_Scroll(void) {
-    if (!camera_split)
+    if (!SplitScreen_TwoCameras())
         return;
     MoveCameraP2();
 
@@ -297,7 +341,7 @@ void SplitScreen_Scroll(void) {
 }
 
 void SplitScreen_VBlank(void) {
-    if (!camera_split)
+    if (!SplitScreen_TwoCameras())
         return;
     LevelPlane_Snapshot(&level_plane_p2);
     Video_UploadHScrollP2();
