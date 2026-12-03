@@ -500,7 +500,7 @@ bool VersusMenu_Run(void) {
             // connected: the host starts the match (the random seed goes with it, so both games draw the same numbers), and from then on the two games are in lockstep: both players move the zone cursor
             if (choice == Session_Host) {
                 random_seed.v = ((uint32_t)time(NULL) * 2654435761u) | 1u;
-                const uint8_t data[4] = { (uint8_t)(random_seed.v >> 24), (uint8_t)(random_seed.v >> 16), (uint8_t)(random_seed.v >> 8), (uint8_t)random_seed.v };
+                const uint8_t data[5] = { (uint8_t)(random_seed.v >> 24), (uint8_t)(random_seed.v >> 16), (uint8_t)(random_seed.v >> 8), (uint8_t)random_seed.v, options_vs_items }; // (the host's VS MODE ITEMS: the monitors must hold the same in both games)
                 NetPlay_StartMatch(net, data, sizeof(data));
                 wait = WaitFor(net, NETPLAY_RUNNING, 60, S2Menu_TwoPLoading, NULL);
             } else {
@@ -509,6 +509,8 @@ bool VersusMenu_Run(void) {
                 const uint8_t *data = NetPlay_StartData(net, &size);
                 if (wait == Wait_Done && size >= 4)
                     random_seed.v = ((uint32_t)data[0] << 24) | ((uint32_t)data[1] << 16) | ((uint32_t)data[2] << 8) | data[3];
+                if (wait == Wait_Done && size >= 5)
+                    options_vs_items = data[4];
             }
             if (wait == Wait_Done) {
                 VersusNet_Adopt(net); // (the session lives on until the match ends: it is not destroyed here)
