@@ -39,6 +39,7 @@ typedef struct {
     int zone;                             // Current_Zone_2P: the box chosen
     int play;                             // $FF89: which act (or special stage round) is being played
     int act;                              // $FE11: the act of the level, 0 or 1
+    uint8_t forfeit[VS_ZONES][VS_PLAYS];  // an entry won by forfeit (the user's rules: the other's time over loses him the act, his game over the zone): the winner, 1 or 2, else 0
 } VsFlow;
 
 typedef enum {
@@ -57,6 +58,10 @@ typedef struct {
 void VsFlow_Reset(VsFlow *f);
 void VsFlow_Choose(VsFlow *f, int zone);                                     // a box was chosen on the zone menu: the first act
 void VsFlow_SetEntry(VsFlow *f, uint16_t entry);                             // what the act (or round) that has just been played gave
+// The act (or round) being played won by forfeit (winner 1 or 2): all five categories to him
+void VsFlow_SetForfeit(VsFlow *f, int winner);
+// A game over: the zone goes to the other player (winner 1 or 2), both its acts, and the match goes on (the user's rule; Beta 4 ended the whole match)
+void VsFlow_ForfeitZone(VsFlow *f, int winner);
 // Start on a results page: where it leads (and the state moves on: the act, the round)
 VsNext VsFlow_Continue(VsFlow *f, VsPage page);
 // Whether a zone box has been played to the end (its results make it unavailable on the zone menu)

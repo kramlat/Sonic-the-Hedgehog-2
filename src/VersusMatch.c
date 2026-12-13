@@ -102,6 +102,8 @@ void VersusMatch_Poll(void) {
     VsPlayerStats stats[2];
     VsStats_Read(stats);
     VsFlow_SetEntry(&flow, VsFlow_ActEntry(&stats[0], &stats[1]));
+    if (VsStats_Forfeit() != 0) // (the other's time over: the act is the winner's)
+        VsFlow_SetForfeit(&flow, VsStats_Forfeit());
     ShowPage(VS_PAGE_ACT, &stats[0], &stats[1]);
 
     VsNext next = VsFlow_Continue(&flow, VS_PAGE_ACT);

@@ -25,9 +25,15 @@ bool VsStats_Has(const struct Sst *chr, int what);
 void VsStats_Read(VsPlayerStats out[2]);        // both, for the results
 void VsStats_StopClock(int player);             // the player has passed the end: his time stops
 
-// The versus end panel: each player passes it on his own. Update looks at both and is true on the frame the first of them has; BothPassed when the second has too; `vs_act_over` is set by the panel a moment after.
+// The versus end panel: each player passes it on his own. Update looks at both and says who has passed it this frame: the first of them (VS_PANEL_FIRST: the final's other spinning sound, and the other has a
+// minute: VsStats_Countdown), or the second (VS_PANEL_SECOND); BothPassed when the second has too; `vs_act_over` is set by the panel a moment after.
 struct Sst;
-bool VsEndPanel_Update(struct Sst *panel);
+enum { VS_PANEL_NONE, VS_PANEL_FIRST, VS_PANEL_SECOND };
+int VsEndPanel_Update(struct Sst *panel);
+// Once a level frame: the minute the second player has once the first has passed the panel (its song for the last 12 seconds). When it runs out he loses the act (a time over: the act only)
+void VsStats_Countdown(void);
+// The act's winner by the other's time over: 1 the first player, 2 the second; 0 when the act was played out
+int VsStats_Forfeit(void);
 bool VsEndPanel_BothPassed(void);
 extern bool vs_act_over;
 

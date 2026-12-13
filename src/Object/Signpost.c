@@ -62,8 +62,8 @@ void Obj_Signpost(Sst *self) {
         // Fallthrough
     case 2: // Wait for contact
         if (true_two_player) { // the versus play: each player passes it on his own, the first one sets it spinning
-            if (VsEndPanel_Update(self)) {
-                PlaySound(sfx_Signpost);
+            if (VsEndPanel_Update(self) == VS_PANEL_FIRST) {
+                PlaySound(sfx_Signpost2P); // (the first to pass it: the 2P spinning sound, sound test ; the other gets the usual one)
                 SuperSonic_EndZone();
                 SplitScreen_LockCameras(self->x_pos.f.u, self->width_pixels);
                 self->routine = 4;
@@ -82,7 +82,8 @@ void Obj_Signpost(Sst *self) {
         break;
     case 4: // Spinning
         if (true_two_player)
-            VsEndPanel_Update(self); // (the other player may pass it while it spins)
+            if (VsEndPanel_Update(self) == VS_PANEL_SECOND) // (the other player may pass it while it spins)
+                PlaySound(sfx_Signpost);
         // Handle spinning animation
         if (--own->spin_time < 0) {
             // Do next animation and increment routine when stopped spinning
@@ -121,8 +122,10 @@ void Obj_Signpost(Sst *self) {
         break;
     case 6: // Player run
         if (true_two_player) { // the versus play: the act is over when both have passed it (and a moment after the last)
-            if (VsEndPanel_Update(self))
+            if (VsEndPanel_Update(self) == VS_PANEL_SECOND) {
+                PlaySound(sfx_Signpost);
                 break;
+            }
             if (VsEndPanel_BothPassed() && ++own->spin_time > 180)
                 vs_act_over = true;
             break;

@@ -186,7 +186,46 @@ static void VsStats_TheSecondPlayersClockStopsOnItsOwn(void) {
     ring_collected_hook = NULL;
 }
 
+static void DummyCode(Sst *self) { (void)self; }
+
+// The end panel: the first to pass it is told apart from the second (their sounds), and the other then has a minute; when it runs out he loses the act (the user's rule: a time over costs the act only)
+static void VsPanel_TheOtherHasAMinuteThenLosesTheAct(void) {
+    for (int second_makes_it = 0; second_makes_it < 2; second_makes_it++) {
+        level_id = LEVEL_ID(ZoneId_EHZ, 0);
+        time_count = 1;
+        VsStats_Begin();
+        Sst panel = { 0 };
+        panel.x_pos.f.u = 0x1000;
+        void (*saved_player)(Sst *) = player->code, (*saved_tails)(Sst *) = TAILS_OBJ->code;
+        player->code = DummyCode;
+        TAILS_OBJ->code = DummyCode;
+        player->x_pos.f.u = 0x1008;
+        TAILS_OBJ->x_pos.f.u = 0x0100;
+        CHECK_EQ(VsEndPanel_Update(&panel), VS_PANEL_FIRST);
+        CHECK_EQ(VsEndPanel_Update(&panel), VS_PANEL_NONE);
+        for (int f = 0; f < 60 * 60 - 1; f++)
+            VsStats_Countdown();
+        CHECK(!VsEndPanel_BothPassed());
+        CHECK_EQ(VsStats_Forfeit(), 0);
+        if (second_makes_it) {
+            TAILS_OBJ->x_pos.f.u = 0x1004;
+            CHECK_EQ(VsEndPanel_Update(&panel), VS_PANEL_SECOND);
+            VsStats_Countdown();
+            CHECK_EQ(VsStats_Forfeit(), 0); // (he made it in time)
+        } else {
+            VsStats_Countdown();
+            CHECK_EQ(VsStats_Forfeit(), 1); // (the first player wins the act)
+        }
+        CHECK(VsEndPanel_BothPassed());
+        player->code = saved_player;
+        TAILS_OBJ->code = saved_tails;
+        vs_stats_active = false;
+        ring_collected_hook = NULL;
+    }
+}
+
 void RegisterVersusStatsTests(void) {
+    RUN_TEST(VsPanel_TheOtherHasAMinuteThenLosesTheAct);
     RUN_TEST(VsStats_TheSecondPlayersCountersAreHisOwn);
     RUN_TEST(VsStats_TheSecondPlayersClockStopsOnItsOwn);
     RUN_TEST(VsMatch_TheActsResultsHaveBothPlayersScoresAndLeadToTheSecondAct);

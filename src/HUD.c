@@ -324,8 +324,6 @@ void HUD_Update(void) {
                 }
             }
 
-            if (vs_stats_active)
-                VsStats_Tick(); // (the second player's clock)
 
             // Write time
             if (!guest) {
@@ -333,6 +331,8 @@ void HUD_Update(void) {
                 HUD_WriteNumber2(0xDEC0, level_time.sec, &hud_dec[4], 1);
             }
         }
+        if (vs_stats_active)
+            VsStats_Tick(); // (the second player's clock: it runs on its own, also once the first has passed the end panel and stopped his)
         if (guest) {
             static uint32_t g_score;
             static uint16_t g_rings;

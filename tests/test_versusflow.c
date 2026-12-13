@@ -84,7 +84,31 @@ static void VsFlow_WhenNothingIsLeftTheGlobalResultsAndTheSegaScreenFollow(void)
     CHECK_EQ(n.what, VSNEXT_SEGA);
 }
 
+// The user's rules: a time over loses the act only, a game over the zone (both its acts) only; the match goes on
+static void VsFlow_AForfeitDecidesTheActOrTheZoneNotTheMatch(void) {
+    VsFlow f;
+    VsFlow_Reset(&f);
+    VsFlow_Choose(&f, 0);
+    VsFlow_SetEntry(&f, (1 << 8) | 4); // (the numbers favour P2...)
+    VsFlow_SetForfeit(&f, 1);           // (...but P2 timed out)
+    CHECK_EQ(VsFlow_EntryWinner(f.results[0][0]), VS_P1);
+    CHECK_EQ(f.forfeit[0][0], 1);
+    CHECK_EQ(VsFlow_Continue(&f, VS_PAGE_ACT).what, VSNEXT_ACT2);
+
+    VsFlow_Reset(&f);
+    VsFlow_Choose(&f, 2);
+    VsFlow_ForfeitZone(&f, 2); // (P1's game over in act 1: the zone is P2's, no second act)
+    CHECK_EQ(VsFlow_EntryWinner(f.results[2][0]), VS_P2);
+    CHECK_EQ(VsFlow_EntryWinner(f.results[2][1]), VS_P2);
+    VsNext n = VsFlow_Continue(&f, VS_PAGE_ACT);
+    CHECK_EQ(n.what, VSNEXT_PAGE);
+    CHECK_EQ(n.page, VS_PAGE_LEVEL);
+    CHECK(VsFlow_ZonePlayed(&f, 2));
+    CHECK_EQ(VsFlow_Continue(&f, VS_PAGE_LEVEL).what, VSNEXT_ZONE_MENU); // (the match goes on)
+}
+
 void RegisterVersusFlowTests(void) {
+    RUN_TEST(VsFlow_AForfeitDecidesTheActOrTheZoneNotTheMatch);
     RUN_TEST(VsFlow_ThePlayerWithMoreCategoriesWinsTheAct);
     RUN_TEST(VsFlow_AZoneIsPlayedInTwoActsAndAWinnerGoesToTheLevelResults);
     RUN_TEST(VsFlow_ATiedZoneGoesToTheSpecialStageAndThenToTheLevelResults);

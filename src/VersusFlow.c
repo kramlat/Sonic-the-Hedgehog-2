@@ -118,3 +118,18 @@ VsNext VsFlow_Continue(VsFlow *f, VsPage page) {
     }
     return (VsNext){ VSNEXT_ZONE_MENU, 0 };
 }
+
+void VsFlow_SetForfeit(VsFlow *f, int winner) {
+    f->results[f->zone][f->play] = winner == 1 ? (5 << 8) : 5;
+    f->forfeit[f->zone][f->play] = (uint8_t)winner;
+}
+
+void VsFlow_ForfeitZone(VsFlow *f, int winner) {
+    const int plays = f->zone == 3 ? VS_PLAYS : 2;
+    for (int p = f->play; p < plays; p++) {
+        f->results[f->zone][p] = winner == 1 ? (5 << 8) : 5;
+        f->forfeit[f->zone][p] = (uint8_t)winner;
+    }
+    f->play = plays - 1;
+    f->act = 1; // (no second act: the zone is decided)
+}

@@ -5,11 +5,16 @@
 #include "ObjectSst.h"
 #include "Object.h"
 #include "Object/Tails.h"
+#include "EngineSound.h"
+#include "SoundIds.h"
 #include <string.h>
 
 bool vs_stats_active;
 bool vs_act_over;
 static bool passed[2];
+static int countdown;        // frames the other player has left once the first has passed the end panel (the final's Loser_Time_Left: a minute); 0 when none runs
+static bool countdown_song;   // its song is playing (the last 12 seconds)
+static int forfeit;           // the act's winner by the other's time over (1 the first player, 2 the second), 0 when the act is played out
 
 typedef struct {
     uint32_t score;
@@ -34,6 +39,9 @@ void VsStats_Begin(void) {
     vs_stats_active = true;
     vs_act_over = false;
     memset(passed, 0, sizeof(passed));
+    countdown = 0;
+    countdown_song = false;
+    forfeit = 0;
     ring_collected_hook = VsStats_RingCollected;
 }
 
@@ -134,7 +142,7 @@ void VsStats_Read(VsPlayerStats out[2]) {
         VsStats_Swap();
 }
 
-bool VsEndPanel_Update(Sst *panel) {
+int VsEndPanel_Update(Sst *panel) {
     const bool none_before = !passed[0] && !passed[1];
     bool any = false;
     for (int p = 0; p < 2; p++) {
@@ -145,7 +153,43 @@ bool VsEndPanel_Update(Sst *panel) {
             any = true;
         }
     }
-    return none_before && any;
+    if (!any)
+        return VS_PANEL_NONE;
+    if (none_before) {
+        if (!(passed[0] && passed[1]))
+            countdown = 60 * 60; // (the other has a minute)
+        return VS_PANEL_FIRST;
+    }
+    countdown = 0; // (the other has made it)
+    if (countdown_song) {
+        countdown_song = false;
+        PlayMusic(Level_Music(level_id)); // (the final's: the zone's song again)
+    }
+    return VS_PANEL_SECOND;
+}
+
+void VsStats_Countdown(void) {
+    if (!vs_stats_active || countdown == 0)
+        return;
+    if (--countdown == 12 * 60 && !countdown_song) {
+        countdown_song = true;
+        PlayMusic(mus_Drowning); // (MusID_Countdown, F)
+    }
+    if (countdown > 0)
+        return;
+    // Time over: the one who has not passed loses the act by it (the user's rule: the act only, not the match, and no life); the act ends as if he had passed
+    const int loser = passed[0] ? 1 : 0;
+    passed[loser] = true;
+    VsStats_StopClock(loser);
+    forfeit = loser == 1 ? 1 : 2;
+    if (countdown_song) {
+        countdown_song = false;
+        PlayMusic(Level_Music(level_id));
+    }
+}
+
+int VsStats_Forfeit(void) {
+    return forfeit;
 }
 
 bool VsEndPanel_BothPassed(void) {

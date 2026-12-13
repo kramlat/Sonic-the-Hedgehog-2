@@ -669,6 +669,10 @@ static void FillPage(const VsFlow *f, VsPage page, const VsPlayerStats *a, const
         RWinner(0x4A4, Cmp(a->rings, b->rings), tally);
         RWinner(0x544, Cmp(a->total_rings, b->total_rings), tally);
         RWinner(0x5E4, Cmp(a->items, b->items), tally);
+        if (f->forfeit[f->zone][f->play] != 0) { // (won by the other's time over: the act is his whatever the numbers say)
+            tally[0] = f->forfeit[f->zone][f->play] == 1 ? 5 : 0;
+            tally[1] = 5 - tally[0];
+        }
         RNum3(0x706, (unsigned)tally[0], 0);
         RNum3(0x70E, (unsigned)tally[1], 0);
         break;

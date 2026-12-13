@@ -33,6 +33,7 @@ bool TitleCard_ArtClashes(PlcId plc); // TitleCard.c
 #include "LevelDraw.h"
 #include "LevelScroll.h"
 #include "SplitScreen.h"
+#include "VersusStats.h"
 #include "PLC.h"
 #include "Palette.h"
 #include "Sound.h"
@@ -423,6 +424,7 @@ static void DEZ_Events(void) {
 void SFZ_Events(void); // (LevelScroll.c)
 
 void DynamicLevelEvents(void) {
+    VsStats_Countdown(); // (the versus play: the minute the other player has once one has passed the end panel)
     VersusMatch_Poll(); // (the versus play: the results page when both have passed the end panel)
     // (The events follow the first camera and set limits for the whole level, which a split screen has two views of: its levels are the versus ones, without a boss, so the arena of Emerald Hill's act 2 is left out)
     if (camera_split && LEVEL_ZONE(level_id) == ZoneId_EHZ)
