@@ -13,6 +13,7 @@ void Obj_ObjectHit(Sst *self);
 #include "Object/CNZTriangles.h"
 #include "Object/DHZBoss.h"
 #include "Object/Sonic.h"
+#include "VersusStats.h"
 #include "Object/Tails.h"
 #include "Object/SuperSonic.h"
 #include "Object/WaterObjects.h"
@@ -1959,12 +1960,64 @@ static void Sonic_Water(Sst *self) {
 }
 
 // Other functions
+extern uint8_t last_star_p2;          // (Object/StarPost.c: the second player's own star post)
+extern int16_t star_p2_x, star_p2_y;
+
+// The versus play (the final's Obj01_ResetLevel_Part2): a player who has died, with lives left, comes back at once at his own last star post (or where the level starts) with no rings, and the act goes on for
+// both; the other player is not touched. (The level is not started again, which would start the other's act again too.)
+static void VersusRespawn(Sst *self) {
+    Scratch_Sonic *scratch = (Scratch_Sonic *)self->own.u8;
+    const bool second = self == TAILS_OBJ;
+    int16_t x = StartLocArray[LEVEL_ZONE(level_id)][LEVEL_ACT(level_id)][0], y = StartLocArray[LEVEL_ZONE(level_id)][LEVEL_ACT(level_id)][1];
+    if (second && (last_star_p2 & 0x7F)) {
+        x = star_p2_x;
+        y = star_p2_y;
+    } else if (!second && (last_lamp & 0x7F)) {
+        x = (int16_t)lamp_state.spawn.x;
+        y = (int16_t)lamp_state.spawn.y;
+    }
+    self->x_pos.f.u = x;
+    self->y_pos.f.u = y;
+    self->routine = 2;
+    self->x_vel = 0;
+    self->y_vel = 0;
+    self->ground_vel = 0;
+    self->status = SST_PSTATUS_IN_AIR;
+    self->anim = 5;
+    self->art_tile &= (uint16_t)~TILE_PRIORITY_AND;
+    OBJ_CONTROL(self) = 0;
+    scratch->control_lock = 0;
+    rings = 0;          // (his own set is in the game's variables while his object runs)
+    ring_count = 0x80;  // (the HUD's rings again)
+    shield = 0;
+    invincibility = false;
+    shoes = false;
+}
+
 static void GameOver(Sst *self) {
     Scratch_Sonic* scratch = (Scratch_Sonic *)self->own.u8;
 
     // Have we fallen below the screen?
     if ((limit_btm2 + 256 + SCREEN_TALLADD) >= self->y_pos.f.u)
         return;
+
+    if (true_two_player && vs_stats_active) { // the versus play: each player dies on his own (the user's rule: a game over gives the other the zone, not the match)
+        life_count++;
+        if (--lives != 0) {
+            VersusRespawn(self);
+            return;
+        }
+        self->routine = 8; // (gone: no level start again, death_timer 0)
+        scratch->death_timer = 0;
+        VsStats_GameOver(self == TAILS_OBJ ? 1 : 0);
+        Sst_SpawnCode(Obj_GameOverCard, 0, 0); // GAME
+        Sst *over = Sst_SpawnCode(Obj_GameOverCard, 0, 0); // OVER
+        if (over != NULL)
+            over->mapping_frame = 1;
+        PlayMusic(bgm_GameOver);
+        AddPLC(PlcId_GameOver);
+        return;
+    }
 
     // Enter respawn state
     self->y_vel = -0x38; //???

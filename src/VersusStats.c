@@ -15,6 +15,8 @@ static bool passed[2];
 static int countdown;        // frames the other player has left once the first has passed the end panel (the final's Loser_Time_Left: a minute); 0 when none runs
 static bool countdown_song;   // its song is playing (the last 12 seconds)
 static int forfeit;           // the act's winner by the other's time over (1 the first player, 2 the second), 0 when the act is played out
+static uint8_t second_lives;  // the second player's lives between the acts of a match (0: not set, his act starts with the first player's)
+static int zone_winner;       // the zone's winner by the other's game over (1 or 2), 0 when none
 
 typedef struct {
     uint32_t score;
@@ -32,7 +34,7 @@ static uint16_t items[2], total_rings[2];
 void VsStats_Begin(void) {
     memset(&other, 0, sizeof(other));
     other.time_count = 1;
-    other.lives = lives;
+    other.lives = second_lives != 0 ? second_lives : lives;
     second_in = false;
     memset(items, 0, sizeof(items));
     memset(total_rings, 0, sizeof(total_rings));
@@ -42,6 +44,7 @@ void VsStats_Begin(void) {
     countdown = 0;
     countdown_song = false;
     forfeit = 0;
+    zone_winner = 0;
     ring_collected_hook = VsStats_RingCollected;
 }
 
@@ -190,6 +193,42 @@ void VsStats_Countdown(void) {
 
 int VsStats_Forfeit(void) {
     return forfeit;
+}
+
+void VsStats_GameOver(int loser) {
+    if (zone_winner != 0)
+        return; // (the first game over decides it)
+    zone_winner = loser == 0 ? 2 : 1;
+    passed[loser] = true;
+    VsStats_StopClock(loser);
+    countdown = 0;
+    countdown_song = false;
+}
+
+void VsStats_NewMatch(void) {
+    second_lives = 0;
+}
+
+void VsStats_ActOver(void) {
+    second_lives = second_in ? lives : other.lives;
+    if (zone_winner == 1)
+        second_lives = 3; // (his game over cost him the zone: the next one he starts afresh)
+    else if (zone_winner == 2) {
+        if (second_in)
+            other.lives = 3;
+        else
+            lives = 3;
+        life_count = true;
+    }
+}
+
+int VsStats_ZoneWinner(void) {
+    return zone_winner;
+}
+
+void VsStats_GameOverShown(void) {
+    if (vs_stats_active && zone_winner != 0)
+        vs_act_over = true;
 }
 
 bool VsEndPanel_BothPassed(void) {

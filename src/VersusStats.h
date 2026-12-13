@@ -34,6 +34,13 @@ int VsEndPanel_Update(struct Sst *panel);
 void VsStats_Countdown(void);
 // The act's winner by the other's time over: 1 the first player, 2 the second; 0 when the act was played out
 int VsStats_Forfeit(void);
+// A player's game over in the versus play (loser 0 the first, 1 the second): the zone is the other's (the user's rule: the zone, not the match). The act ends once the GAME OVER card has been shown (GameOverShown)
+void VsStats_GameOver(int loser);
+int VsStats_ZoneWinner(void); // 1 or 2, 0 when no one has had a game over
+void VsStats_GameOverShown(void);
+// The lives between the acts of a match: NewMatch as a match starts (both start with the first player's), ActOver when an act ends (the second's kept for the next; a player whose game over cost him the zone gets 3)
+void VsStats_NewMatch(void);
+void VsStats_ActOver(void);
 bool VsEndPanel_BothPassed(void);
 extern bool vs_act_over;
 

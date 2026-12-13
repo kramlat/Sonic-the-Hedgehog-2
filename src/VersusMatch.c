@@ -11,6 +11,7 @@ extern uint8_t true_two_player; // (Game.h: the versus play)
 #include "VersusFlow.h"
 #include "VersusStats.h"
 #include "GM_SpecialTrack.h"
+#include "Object/GameOverCard.h"
 
 extern uint8_t two_player_mode; // (SplitScreen.c)
 
@@ -31,6 +32,7 @@ static int BoxOf(uint8_t level) {
 }
 
 void VersusMatch_Begin(void) {
+    VsStats_NewMatch();
     VsFlow_Reset(&flow);
     VsFlow_Choose(&flow, BoxOf(level_id));
     flow.act = LEVEL_ACT(level_id) & 1;
@@ -38,6 +40,7 @@ void VersusMatch_Begin(void) {
 }
 
 void VersusMatch_BeginSpecial(void) {
+    VsStats_NewMatch();
     VsFlow_Reset(&flow);
     VsFlow_Choose(&flow, 3); // (the fourth box of the zone menu: the special stage itself, three stages)
     in_match = true;
@@ -52,6 +55,7 @@ static void StartSpecial(void) { // the next special stage of the match: the sta
 }
 
 void VersusMatch_LevelStart(void) {
+    game_over_card_hook = true_two_player ? VsStats_GameOverShown : NULL; // (the versus play: a game over ends the act, and the match goes on)
     if (true_two_player) { // (the versus: separate counters for each player; only its flag starts it, not the split screen's)
         VsStats_Begin();
         return;
@@ -104,7 +108,12 @@ void VersusMatch_Poll(void) {
     VsFlow_SetEntry(&flow, VsFlow_ActEntry(&stats[0], &stats[1]));
     if (VsStats_Forfeit() != 0) // (the other's time over: the act is the winner's)
         VsFlow_SetForfeit(&flow, VsStats_Forfeit());
+    if (VsStats_ZoneWinner() != 0) // (the other's game over: this act, and the zone, are the winner's)
+        VsFlow_SetForfeit(&flow, VsStats_ZoneWinner());
     ShowPage(VS_PAGE_ACT, &stats[0], &stats[1]);
+    if (VsStats_ZoneWinner() != 0) // (a game over: the rest of the zone is the other's too)
+        VsFlow_ForfeitZone(&flow, VsStats_ZoneWinner());
+    VsStats_ActOver();
 
     VsNext next = VsFlow_Continue(&flow, VS_PAGE_ACT);
     // The pages that follow the act's (the zone's winner), until something that is not joined yet

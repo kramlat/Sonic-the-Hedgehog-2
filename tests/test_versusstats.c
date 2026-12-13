@@ -224,7 +224,49 @@ static void VsPanel_TheOtherHasAMinuteThenLosesTheAct(void) {
     }
 }
 
+// The versus play: a death with lives left brings the player back at once where the level starts (no star post yet), without his rings, and the act goes on; his last life lost is a game over that gives the
+// other player the zone (the user's rule), the act ending once the GAME OVER card has been shown. A game over's loser starts the next zone with 3 lives.
+static void VsDeath_ARespawnThenAGameOverGivesTheOtherTheZone(void) {
+    level_id = LEVEL_ID(ZoneId_EHZ, 0);
+    const uint8_t saved_ttp = true_two_player;
+    true_two_player = 1;
+    lives = 2;
+    rings = 7;
+    time_count = 1;
+    last_lamp = 0;
+    restart = 0;
+    VsStats_NewMatch();
+    VsStats_Begin();
+    player->routine = 6;
+    player->y_pos.f.u = (int16_t)(limit_btm2 + 0x200 + SCREEN_TALLADD);
+    Player_GameOver(player);
+    CHECK_EQ(lives, 1);
+    CHECK_EQ(player->routine, 2);
+    CHECK_EQ(rings, 0);
+    CHECK_EQ(player->x_pos.f.u, StartLocArray[ZoneId_EHZ][0][0]);
+    CHECK_EQ(player->y_pos.f.u, StartLocArray[ZoneId_EHZ][0][1]);
+    CHECK_EQ(VsStats_ZoneWinner(), 0);
+    player->routine = 6;
+    player->y_pos.f.u = (int16_t)(limit_btm2 + 0x200 + SCREEN_TALLADD);
+    Player_GameOver(player);
+    CHECK_EQ(lives, 0);
+    CHECK_EQ(player->routine, 8);
+    CHECK_EQ(VsStats_ZoneWinner(), 2);
+    CHECK(!restart); // (the level is not started again)
+    CHECK(!vs_act_over);
+    VsStats_GameOverShown();
+    CHECK(vs_act_over);
+    VsStats_ActOver();
+    CHECK_EQ(lives, 3);
+    vs_act_over = false;
+    vs_stats_active = false;
+    ring_collected_hook = NULL;
+    true_two_player = saved_ttp;
+    Sst_ResetAll();
+}
+
 void RegisterVersusStatsTests(void) {
+    RUN_TEST(VsDeath_ARespawnThenAGameOverGivesTheOtherTheZone);
     RUN_TEST(VsPanel_TheOtherHasAMinuteThenLosesTheAct);
     RUN_TEST(VsStats_TheSecondPlayersCountersAreHisOwn);
     RUN_TEST(VsStats_TheSecondPlayersClockStopsOnItsOwn);

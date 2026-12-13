@@ -2551,7 +2551,8 @@ static void Obj_Tails_Run(Sst *self) {
         }
         break;
     case 6: // Dead (fell below the level): back above Sonic once he is well out of sight
-        if (tails_is_player) { // (Tails alone dies as Sonic does: the game over, or the level again, once he has fallen out of sight)
+        if (tails_is_player || (true_two_player && vs_stats_active)) { // (Tails alone dies as Sonic does: the game over, or the level again, once he has fallen out of sight; in the versus play he is a player
+            // with his own lives: he comes back at his own star post, Sonic.c's VersusRespawn, or has his game over)
             Player_GameOver(self);
             Sst_MoveSprite(self);
             Tails_Animate(self);
