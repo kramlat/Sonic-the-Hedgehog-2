@@ -40,5 +40,7 @@ void SplitScreen_Scroll(void);
 
 // At the vertical blank: draws the second plane's new rows and columns and copies its scroll
 void SplitScreen_VBlank(void);
+// At the vertical blank, after the palette has been written: the teleport's white flash (SplitScreen_SwapPlayers starts it)
+void SplitScreen_TeleportFlash(void);
 
 #endif //_SPLITSCREEN_H

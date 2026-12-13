@@ -17,6 +17,8 @@ extern bool hud_lives_lower_left; // (Object/HUD.c)
 #include "Object/Tails.h"
 #include "Sprites.h"
 #include "Video.h"
+#include "EngineSound.h"
+#include "SoundIds.h"
 
 uint8_t two_player_mode;
 extern uint8_t true_two_player; // (Game.h)
@@ -189,11 +191,18 @@ void SplitScreen_LoadLevel(void) {
     screen2p.vsram.b = vid_bg_scrpos_y_dup;
 }
 
+// The teleport's flash (the final's Teleport_timer,  frames): the picture's palette is white while it is 16 or more
+static uint8_t teleport_timer;
+
 // The random monitor's ("teleport": Beta 4's Monitor_Random): the two players change places, with their speeds and states and their cameras
 void SplitScreen_SwapPlayers(void) {
     Sst *a = player, *b = TAILS_OBJ;
     if (b->code == NULL)
         return;
+    if (a->routine >= 6 || b->routine >= 6) // (the final's teleport_monitor: not while either is dead or coming back)
+        return;
+    teleport_timer = 0x40;
+    PlaySound(sfx_EffectTeleport); // (SndID_Teleport, $EC)
     int32_t t32;
     int16_t t16;
     uint8_t t8;
@@ -338,6 +347,20 @@ void SplitScreen_Scroll(void) {
     // The sea: each view has its own water line against its own camera
     if (Level_HasWater())
         VDP_SetSplitWater(&dry_palette[0][0], &wet_palette[0][0], (int16_t)(wtr_pos1 - scrpos_y.f.u), (int16_t)(wtr_pos1 - scrpos_y_p2.f.u));
+}
+
+void SplitScreen_TeleportFlash(void) {
+    if (teleport_timer == 0 || pause_state)
+        return;
+    teleport_timer--;
+    if (teleport_timer < 16)
+        return;
+    // (Vint_Level: white over the colour RAM the vertical blank has just written, all but the third line's first colour)
+    static const uint16_t white[0x40] = { [0 ... 0x3F] = 0x0EEE };
+    VDP_SeekCRAM(0);
+    VDP_WriteCRAM(white, 0x20);
+    VDP_SeekCRAM(0x21); // (in colours)
+    VDP_WriteCRAM(white, 0x1F);
 }
 
 void SplitScreen_VBlank(void) {

@@ -28,6 +28,7 @@ void LoadTilesFromStart(void) {
 
 void LoadTilesAsYouMove(void) {
     SplitScreen_VBlank();
+    SplitScreen_TeleportFlash();
     LevelScroll_BackgroundDraw(0, &bg_scrpos_x_dup, &bg2_scrpos_x_dup, &bg3_scrpos_x_dup, &bg_scrpos_y_dup);
     LevelPlane_DrawPending(&fg_plane, LEVEL_LAYOUT_PLANE_FG);
 }

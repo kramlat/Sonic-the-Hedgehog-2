@@ -216,8 +216,13 @@ void Obj_Monitor(Sst *self) {
             item->y_pos.f.u = self->y_pos.f.u;
             item->anim = self->anim;
             item->status_tertiary = self->status_tertiary; // (who broke it)
-            if (true_two_player)
+            if (true_two_player) {
                 item->anim = (uint8_t)((frame_count & 7) + 1); // (Monitor_Contents: the item is one of the eight, by the frame's count)
+                if (options_vs_items)
+                    item->anim = 8; // (TELEPORT ONLY)
+                if (item->anim == 8 && VsEndPanel_AnyPassed())
+                    item->anim = 7; // (the final: once either has finished the act, invincibility in its place)
+            }
         }
 
         // Create explosion object

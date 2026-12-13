@@ -16,6 +16,8 @@ extern const uint8_t Art_HUDNum[]; // (HUD.c has it)
 #include "Object/Tails.h"
 #include "Object/InvincibilityStars.h"
 #include "SstLoad.h"
+#include "SplitScreen.h"
+#include "Backend/VDP.h"
 
 // The versus play's own counters for each player: the second player's set is swapped into the game's variables while his object runs.
 
@@ -265,7 +267,32 @@ static void VsDeath_ARespawnThenAGameOverGivesTheOtherTheZone(void) {
     Sst_ResetAll();
 }
 
+// The teleport monitor (the final's teleport_monitor): the players change places and the picture flashes white, but not while either is dead
+static void VsTeleport_SwapsAndFlashesButNotWhileOneIsDead(void) {
+    void (*saved_player)(Sst *) = player->code, (*saved_tails)(Sst *) = TAILS_OBJ->code;
+    player->code = DummyCode;
+    TAILS_OBJ->code = DummyCode;
+    player->routine = TAILS_OBJ->routine = 2;
+    player->x_pos.f.u = 0x100;
+    TAILS_OBJ->x_pos.f.u = 0x900;
+    SplitScreen_SwapPlayers();
+    CHECK_EQ(player->x_pos.f.u, 0x900);
+    CHECK_EQ(TAILS_OBJ->x_pos.f.u, 0x100);
+    SplitScreen_TeleportFlash();
+    CHECK_EQ(VDP_PeekCRAM(0, 5), 0x0EEE);
+    CHECK_EQ(VDP_PeekCRAM(3, 9), 0x0EEE);
+    for (int f = 0; f < 0x40; f++)
+        SplitScreen_TeleportFlash(); // (the flash ends)
+    TAILS_OBJ->routine = 6;
+    SplitScreen_SwapPlayers();
+    CHECK_EQ(player->x_pos.f.u, 0x900); // (Tails is dead: nothing)
+    player->code = saved_player;
+    TAILS_OBJ->code = saved_tails;
+    Sst_ResetAll();
+}
+
 void RegisterVersusStatsTests(void) {
+    RUN_TEST(VsTeleport_SwapsAndFlashesButNotWhileOneIsDead);
     RUN_TEST(VsDeath_ARespawnThenAGameOverGivesTheOtherTheZone);
     RUN_TEST(VsPanel_TheOtherHasAMinuteThenLosesTheAct);
     RUN_TEST(VsStats_TheSecondPlayersCountersAreHisOwn);

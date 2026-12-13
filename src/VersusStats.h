@@ -42,6 +42,7 @@ void VsStats_GameOverShown(void);
 void VsStats_NewMatch(void);
 void VsStats_ActOver(void);
 bool VsEndPanel_BothPassed(void);
+bool VsEndPanel_AnyPassed(void); // (either player has finished the act: the teleport monitor gives invincibility then)
 extern bool vs_act_over;
 
 #endif //_VERSUSSTATS_H

@@ -234,3 +234,7 @@ void VsStats_GameOverShown(void) {
 bool VsEndPanel_BothPassed(void) {
     return passed[0] && passed[1];
 }
+
+bool VsEndPanel_AnyPassed(void) {
+    return vs_stats_active && (passed[0] || passed[1]);
+}
